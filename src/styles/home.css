@@ -1764,7 +1764,6 @@
 .world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 30%); stroke: rgb(71 85 105 / 45%); }
 :root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }
 .world-map-country { cursor: pointer; }
-.world-map-hover-info.is-unlit .world-map-hover-count { color: rgb(203 213 225 / 90%); }
 /* Doraemon 定制：悬停发光点放大发光；左下角信息块显示国家与总节点数。 */
 .world-map-wrap { position: relative; }
 /* Doraemon 定制 v1.0.13：地图自由缩放——SVG 接管触摸手势（捏合/拖动），
@@ -1792,12 +1791,21 @@
 .world-map-point.is-hovered .world-map-dot { r: 8; filter: drop-shadow(0 0 6px rgb(245 158 11 / 95%)); }
 .world-map-point.is-hovered .world-map-ring { r: 14; stroke-width: 2.2; }
 .world-map-point.is-hovered.is-offline .world-map-dot { filter: drop-shadow(0 0 6px rgb(220 38 38 / 95%)); }
-/* Doraemon 定制：信息块加大内边距与行距，统计串词距放宽（数字/online/分隔点/node 之间留呼吸感），不再挤成一团。 */
-.world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px; border-radius: 12px; background: rgb(15 23 42 / 72%); color: #f8fafc; pointer-events: none; backdrop-filter: blur(6px); }
+/* Doraemon 定制：信息块加大内边距与行距，统计串词距放宽（数字/online/分隔点/node 之间留呼吸感），不再挤成一团。
+   v1.0.14：深色海洋压深后信息块深底无边框与海洋糊成一片看不清——
+   改与缩放按钮同风格毛玻璃：深色半透明白底+白边+白字，在线绿提亮；
+   浅色白玻璃+深字，块边界清楚。 */
+.world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px; border-radius: 12px; border: 1px solid rgb(100 116 139 / 35%); background: rgb(255 255 255 / 55%); color: #0f172a; pointer-events: none; box-shadow: 0 6px 20px rgb(15 23 42 / 18%), inset 0 1px 0 rgb(255 255 255 / 65%); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); }
+:root[data-appearance="dark"] .world-map-hover-info { border-color: rgb(255 255 255 / 38%); background: rgb(255 255 255 / 16%); color: #ffffff; box-shadow: 0 6px 22px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 25%); }
 .world-map-hover-name { font-size: 13px; font-weight: 800; line-height: 1.4; letter-spacing: 0.02em; }
-.world-map-hover-count { font-size: 11px; font-weight: 600; color: rgb(226 232 240 / 90%); line-height: 1.5; letter-spacing: 0.03em; word-spacing: 0.22em; }
-.world-map-hover-info.is-online .world-map-hover-count { color: #86efac; }
-.world-map-hover-info.is-offline .world-map-hover-count { color: #fca5a5; }
+.world-map-hover-count { font-size: 11px; font-weight: 700; color: #334155; line-height: 1.5; letter-spacing: 0.03em; word-spacing: 0.22em; }
+:root[data-appearance="dark"] .world-map-hover-count { color: #e2e8f0; }
+.world-map-hover-info.is-online .world-map-hover-count { color: #16a34a; }
+:root[data-appearance="dark"] .world-map-hover-info.is-online .world-map-hover-count { color: #4ade80; }
+.world-map-hover-info.is-offline .world-map-hover-count { color: #dc2626; }
+:root[data-appearance="dark"] .world-map-hover-info.is-offline .world-map-hover-count { color: #f87171; }
+.world-map-hover-info.is-unlit .world-map-hover-count { color: #64748b; }
+:root[data-appearance="dark"] .world-map-hover-info.is-unlit .world-map-hover-count { color: #cbd5e1; }
 .world-map-point .world-map-dot { fill: #f59e0b; stroke: #fff7ed; stroke-width: 1.5; }
 /* Doraemon 定制：光晕只动 transform/opacity 并提示合成层，周期放慢减少整图重绘。 */
 .world-map-point .world-map-halo { fill: rgba(245, 158, 11, 0.35); transform-origin: center; transform-box: fill-box; will-change: transform, opacity; animation: world-map-pulse 2.8s ease-out infinite; }
@@ -1858,9 +1866,12 @@
      点按国家后信息显示在标题行右侧小块，统计串换到下一行，完整不切字。 */
   .world-map-label-sub { display: none; }
   .world-map-hover-info { display: none; }
-  .world-map-head-info { display: inline-flex; margin-left: auto; padding: 3px 9px; border-radius: 999px; background: rgb(15 23 42 / 72%); color: #f8fafc; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
-  .world-map-head-info.is-online { color: #86efac; }
-  .world-map-head-info.is-offline { color: #fca5a5; }
+  .world-map-head-info { display: inline-flex; margin-left: auto; padding: 3px 9px; border-radius: 999px; border: 1px solid rgb(100 116 139 / 35%); background: rgb(255 255 255 / 55%); color: #0f172a; box-shadow: 0 2px 10px rgb(15 23 42 / 15%), inset 0 1px 0 rgb(255 255 255 / 65%); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+  :root[data-appearance="dark"] .world-map-head-info { border-color: rgb(255 255 255 / 38%); background: rgb(255 255 255 / 16%); color: #ffffff; }
+  .world-map-head-info.is-online { color: #16a34a; }
+  :root[data-appearance="dark"] .world-map-head-info.is-online { color: #4ade80; }
+  .world-map-head-info.is-offline { color: #dc2626; }
+  :root[data-appearance="dark"] .world-map-head-info.is-offline { color: #f87171; }
   .world-map-card .world-map-count { flex-basis: 100%; }
   /* Doraemon 定制 v1.0.13：手机缩放按钮横排贴左下角（那里是空海洋；
      桌面竖排右下、信息左下不变），信息块手机隐藏走标题行小块。
