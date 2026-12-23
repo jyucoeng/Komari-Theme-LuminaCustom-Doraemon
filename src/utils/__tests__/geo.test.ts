@@ -7,6 +7,13 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("🇺🇸 Los Angeles")).toBe("US");
   });
 
+  it("rejects non-ISO flag combos, accepts Kosovo XK (v1.0.30)", () => {
+    expect(getCountryCodeFromRegion("🇺🇳")).toBeNull();
+    expect(getDisplayRegionCode("🇺🇳")).toBe("UN");
+    expect(getCountryCodeFromRegion("🇽🇰")).toBe("XK");
+    expect(getCountryCodeFromRegion("XK")).toBe("XK");
+  });
+
   it("resolves English and Chinese region names via aliases", () => {
     expect(getCountryCodeFromRegion("China")).toBe("CN");
     expect(getCountryCodeFromRegion("中国")).toBe("CN");

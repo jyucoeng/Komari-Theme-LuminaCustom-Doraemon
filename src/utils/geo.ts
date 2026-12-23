@@ -12,7 +12,7 @@ const ISO_3166_ALPHA2 = new Set(
     "JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN " +
     "MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT " +
     "PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL " +
-    "TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW"
+    "TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW"
   ).split(" "),
 );
 
@@ -159,7 +159,12 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
   if (!raw) return null;
 
   const emoji = raw.match(FLAG_EMOJI_RE)?.[0];
-  if (emoji) return countryCodeFromFlagEmoji(emoji);
+  if (emoji) {
+    // Doraemon 定制 v1.0.30 追加：旗帜代码也要校验——🇺🇳/🇽🇽 等非 ISO
+    // 组合此前原样返回，地区胶囊多出 UN/XX 怪桶、地图也不点亮；无效归 UN。
+    const code = countryCodeFromFlagEmoji(emoji);
+    return code && ISO_3166_ALPHA2.has(code) ? code : null;
+  }
 
   const normalized = raw
     .toLowerCase()

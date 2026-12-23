@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, starPoints } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, hasWorldMapCoords, starPoints } from "@/utils/worldMap";
 import { WORLD_ALL_COUNTRY_PATHS } from "@/components/node/worldAllCountryPaths";
 import { WORLD_COUNTRY_PATHS } from "@/components/node/worldCountryPaths";
 import { WORLD_LAND_PATH } from "@/components/node/worldLandPath";
@@ -72,6 +72,16 @@ describe("worldMap", () => {
     for (const code of ["LU", "IS", "EE", "MU"]) {
       expect(aggregateWorldMapRegions([{ region: code, online: true }])).toHaveLength(1);
     }
+    // v1.0.30 追加：ISO 剩余地区（马耳他/巴林等）+ 科索沃也有坐标，点在图内。
+    for (const code of ["AQ", "BH", "BV", "CV", "FM", "HM", "IO", "KI", "KM", "LC", "MH", "MT", "NR", "NU", "PN", "TV", "UM", "XK"]) {
+      const [region] = aggregateWorldMapRegions([{ region: code, online: true }]);
+      expect(region?.code, code).toBe(code);
+      expect(region.y, code).toBeGreaterThanOrEqual(0);
+      expect(region.y, code).toBeLessThanOrEqual(395);
+      expect(hasWorldMapCoords(code)).toBe(true);
+    }
+    expect(hasWorldMapCoords("UN")).toBe(false);
+    expect(hasWorldMapCoords(null)).toBe(false);
   });
 
   it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {

@@ -172,7 +172,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-svg.is-zoomed { touch-action: none; cursor: grab; }");
     // v1.0.17：桌面缩放按钮竖排放在左下信息块上方（南太平洋空区），
     // 信息块保持左下不挪，两者错开不重叠。
-    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 86px; display: flex; flex-direction: column;");
+    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column;");
     expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; min-width: 216px; max-width: min(340px, calc(100% - 24px)); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start;");
     expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; right: 10px;");
     expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
@@ -188,6 +188,9 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).not.toContain("background: rgb(15 23 42 / 55%); color: #f8fafc; font-size: 16px;");
     // 手机地图不弹窗：信息在标题行右侧小块，左下角弹窗隐藏。
     expect(homeCss).toContain(".world-map-hover-info { display: none; }");
+    // v1.0.30 追加：光晕/外环不抢邻国点击；手机出标题信息时隐藏统计串防跳动。
+    expect(homeCss).toContain(".world-map-point .world-map-halo, .world-map-point .world-map-ring { pointer-events: none; }");
+    expect(homeCss).toContain(".world-map-card.has-head-info .world-map-count { display: none; }");
     expect(homeCss).toContain(".world-map-head-info { display: inline-flex; max-width: 68%; margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent;"); // v1.0.17 手机在线数去毛玻璃框只留文字
     expect(homeCss).not.toContain("width: 132px;");
     // 手机标题不截断、分组栏隐藏滚动条。

@@ -872,6 +872,13 @@ export function NodeGrid() {
   const sortDirection = sortEnabled ? sort.direction : themeSettings.homeSortDirection;
   const [selectedGroup, setSelectedGroup] = useState(HOME_ALL_GROUP);
   const [selectedRegion, setSelectedRegion] = useState(HOME_ALL_REGION);
+  // Doraemon 定制 v1.0.30 追加：地图是全量分布（不随分组筛选），点国家
+  // 时同步把分组切回全部——此前分组里没有该国节点时选中立刻被下方 effect
+  // 清掉，点地图毫无反应；取消选中（全部）不动分组。
+  const handleMapSelectRegion = useCallback((code: string) => {
+    if (code !== HOME_ALL_REGION) setSelectedGroup(HOME_ALL_GROUP);
+    setSelectedRegion(code);
+  }, []);
   useHomepagePingOverview();
 
   const attentionEnabled = themeSettings.isReady && themeSettings.enableAttentionSort;
@@ -1052,11 +1059,14 @@ export function NodeGrid() {
   }, [regionOptions, selectedRegion]);
 
   // 地区栏被配置关闭(热更新)时,清掉可能残留的地区筛选,否则会留下一个不可见的过滤条件。
+  // Doraemon 定制 v1.0.30 追加：地图还开着时不清除——地图本身就是地区筛选
+  // 入口（能点选也能取消），此前地区栏关、地图开时点国家立刻被清掉。
+  const mapFilterVisible = showHomeOverview && themeSettings.showWorldMap;
   useEffect(() => {
-    if (!themeSettings.showRegionBar && selectedRegion !== HOME_ALL_REGION) {
+    if (!themeSettings.showRegionBar && !mapFilterVisible && selectedRegion !== HOME_ALL_REGION) {
       setSelectedRegion(HOME_ALL_REGION);
     }
-  }, [themeSettings.showRegionBar, selectedRegion]);
+  }, [themeSettings.showRegionBar, mapFilterVisible, selectedRegion]);
 
   useEffect(() => {
     if (!themeSettings.showGroupTabs && selectedGroup !== HOME_ALL_GROUP) {
@@ -1165,7 +1175,7 @@ export function NodeGrid() {
           visibleUuidSet={visibleUuidSet}
           visibleMeta={visibleMeta}
           selectedRegion={selectedRegion}
-          onSelectRegion={setSelectedRegion}
+          onSelectRegion={handleMapSelectRegion}
         />
       )}
     </>
