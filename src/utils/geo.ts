@@ -20,6 +20,21 @@ const ISO_3166_ALPHA2 = new Set(
   ).split(" "),
 );
 
+// v1.0.36 第十轮：地区文本统一归一化——小写、去重音符号（Türkiye→
+// turkiye、Côte d’Ivoire→cote d ivoire）、& 转 and、标点转空格
+// （U.S.A.→u s a、刚果（金）→刚果 金）。别名表与输入走同一套归一化，
+// Intl 生成的全量国家名才能与用户写法对上。
+function normalizeRegionText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9\u3400-\u9fff]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const REGION_ALIASES: Record<string, string> = {
   argentina: "AR",
   america: "US",
@@ -345,6 +360,34 @@ const REGION_ALIASES: Record<string, string> = {
   北韓: "KP",
   南韩: "KR",
   南韓: "KR",
+  // v1.0.36 第十轮：Intl 全量国家名之外的常用写法——英伦四地归 GB
+  // （Northern Ireland 此前被 ireland 子串误判成 IE，England/Scotland/
+  // Wales 此前归 UN）、澳门英文 Macao/Macau、欧盟、刚果金/布简称、
+  // 点分缩写 U.S.A./U.K.（归一化后为 u s a / u k）。
+  england: "GB",
+  scotland: "GB",
+  wales: "GB",
+  "northern ireland": "GB",
+  macao: "MO",
+  macau: "MO",
+  holland: "NL",
+  burma: "MM",
+  "east timor": "TL",
+  "russian federation": "RU",
+  "european union": "EU",
+  "dr congo": "CD",
+  "democratic republic of the congo": "CD",
+  "republic of the congo": "CG",
+  "u s a": "US",
+  "u s": "US",
+  "u k": "GB",
+  欧盟: "EU",
+  中非: "CF",
+  刚果金: "CD",
+  刚果布: "CG",
+  刚果民主共和国: "CD",
+  刚果共和国: "CG",
+  南极: "AQ",
 };
 
 // v1.0.32 第七轮：常见 ISO alpha-3 代码——地区写「JPN/HKG/DEU」或
@@ -389,6 +432,7 @@ const CLOUD_REGION_ALIASES: Record<string, string> = {
   "me south 1": "BH", "me central 1": "AE", "af south 1": "ZA",
   "sa east 1": "BR", "ca central 1": "CA", "ca west 1": "CA",
   "il central 1": "IL", "mx central 1": "MX",
+  "us gov east 1": "US", "us gov west 1": "US",
   // GCP
   "asia northeast1": "JP", "asia northeast2": "JP", "asia northeast3": "KR",
   "asia east1": "TW", "asia east2": "HK",
@@ -405,6 +449,11 @@ const CLOUD_REGION_ALIASES: Record<string, string> = {
   "southamerica east1": "BR", "southamerica west1": "CL",
   "me west1": "IL", "me central1": "QA", "me central2": "SA",
   "africa south1": "ZA",
+  // v1.0.36 第十轮：GCP 美国区此前整表漏掉（us-central1/us-east1 等
+  // 归 UN），Azure australiacentral2 同补。
+  "us central1": "US", "us east1": "US", "us east4": "US", "us east5": "US",
+  "us west1": "US", "us west2": "US", "us west3": "US", "us west4": "US",
+  "us south1": "US", australiacentral2: "AU",
   // Oracle
   "ap tokyo 1": "JP", "ap osaka 1": "JP", "ap seoul 1": "KR",
   "ap chuncheon 1": "KR", "ap sydney 1": "AU", "ap melbourne 1": "AU",
@@ -462,7 +511,13 @@ const CLOUD_REGION_ENTRIES = Object.entries(CLOUD_REGION_ALIASES).sort(
 
 function matchCloudRegion(normalized: string): string | null {
   for (const [key, code] of CLOUD_REGION_ENTRIES) {
-    if (new RegExp(`(^|[^a-z0-9])${key.replace(/ /g, "\\s+")}([^a-z0-9]|$)`).test(normalized)) {
+    // v1.0.36 第十轮：可用区后缀字母（AWS ap-northeast-1a/eu-west-1a、
+    // GCP asia-east1a）此前让整串匹配失败，还会被下方小写代码规则
+    // 误判前缀——eu-west-1a 归 EU（实际爱尔兰）、me-south-1a 归 ME
+    // 黑山（实际巴林）、af-south-1a 归 AF、sa-east-1a 归 SA。
+    // 数字结尾的区域键允许紧跟一个可用区字母再接边界。
+    const azSuffix = /\d$/.test(key) ? "(?:[a-z](?=[^a-z0-9]|$))?" : "";
+    if (new RegExp(`(^|[^a-z0-9])${key.replace(/ /g, "\\s+")}${azSuffix}([^a-z0-9]|$)`).test(normalized)) {
       return code;
     }
   }
@@ -489,24 +544,59 @@ function countryCodeFromFlagEmoji(input: string): string | null {
   );
 }
 
+// v1.0.36 第十轮：全量国家名别名由 Intl 生成（简体/繁体/英文三套，
+// 覆盖全部 ISO 地区）——此前手工表只收常见 VPS 国家，地区写「伊朗/
+// 坦桑尼亚/科索沃/Chad/Kosovo/Iran」等全归 UN、地图不点亮。手工别名
+// 覆盖同名生成项（常用写法优先）；环境不支持 Intl 时退回手工表。
+function intlRegionAliases(): Record<string, string> {
+  const aliases: Record<string, string> = {};
+  try {
+    for (const locale of ["zh-CN", "zh-Hant", "en"]) {
+      const display = new Intl.DisplayNames([locale], { type: "region" });
+      for (const code of ISO_3166_ALPHA2) {
+        const key = normalizeRegionText(display.of(code) ?? "");
+        if (key && !(key in aliases)) aliases[key] = code;
+      }
+    }
+  } catch {
+    // Intl 不可用时只用手工别名表。
+  }
+  return aliases;
+}
+
+const ALL_REGION_ALIASES: Record<string, string> = {
+  ...intlRegionAliases(),
+  ...REGION_ALIASES,
+};
+
 // v1.0.31 第六轮：别名子串匹配表（见 getCountryCodeFromRegion 内注释）。
 // 预排序：长别名优先，同长港/澳/台优先于中国（中国香港→HK）。
-const ALIAS_ENTRIES = Object.entries(REGION_ALIASES).sort(([a, codeA], [b, codeB]) => {
-  if (b.length !== a.length) return b.length - a.length;
-  const rank = (code: string) => (code === "HK" || code === "MO" || code === "TW" ? 0 : code === "CN" ? 2 : 1);
-  return rank(codeA) - rank(codeB);
-});
+// v1.0.36 第十轮：英文别名的词边界正则预编译——别名表扩到七百余项后，
+// 每次解析逐项 new RegExp 会让每台节点的地区判定明显变慢。
+const ALIAS_ENTRIES = Object.entries(ALL_REGION_ALIASES)
+  .sort(([a, codeA], [b, codeB]) => {
+    if (b.length !== a.length) return b.length - a.length;
+    const rank = (code: string) => (code === "HK" || code === "MO" || code === "TW" ? 0 : code === "CN" ? 2 : 1);
+    return rank(codeA) - rank(codeB);
+  })
+  .map(([alias, code]) => ({
+    alias,
+    code,
+    // 英文别名按词边界匹配；两字母代码别名（us/de/hk 等）只在整串
+    // 精确匹配时认，子串阶段跳过，免得普通英文词误判。
+    regex:
+      /^[a-z ]+$/.test(alias) && alias.length > 2
+        ? new RegExp(`\\b${alias.replace(/ /g, "\\s+")}\\b`)
+        : null,
+  }));
 
 function matchAliasInText(normalized: string): string | null {
   // 内蒙古是国内地区，不被「蒙古」子串误判成蒙古国。
   if (normalized.includes("内蒙古") || normalized.includes("内蒙")) return "CN";
-  for (const [alias, code] of ALIAS_ENTRIES) {
-    if (/^[a-z ]+$/.test(alias)) {
-      // 英文别名按词边界匹配；两字母代码别名（us/de/hk 等）只在整串
-      // 已由上方精确匹配处理，子串阶段跳过，免得普通英文词误判。
-      if (alias.length <= 2) continue;
-      if (new RegExp(`\\b${alias.replace(/ /g, "\\s+")}\\b`).test(normalized)) return code;
-    } else if (normalized.includes(alias)) {
+  for (const { alias, code, regex } of ALIAS_ENTRIES) {
+    if (regex) {
+      if (regex.test(normalized)) return code;
+    } else if (!/^[a-z ]+$/.test(alias) && normalized.includes(alias)) {
       return code;
     }
   }
@@ -535,12 +625,8 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
     if (code && ISO_3166_ALPHA2.has(code)) return code;
   }
 
-  const normalized = raw
-    .toLowerCase()
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const aliased = REGION_ALIASES[normalized] ?? REGION_ALIASES[normalized.replace(/\s+/g, "")];
+  const normalized = normalizeRegionText(raw);
+  const aliased = ALL_REGION_ALIASES[normalized] ?? ALL_REGION_ALIASES[normalized.replace(/\s+/g, "")];
   if (aliased) return aliased;
 
   // v1.0.33 第九轮：云区域代码比国家别名更具体，先于子串别名判定

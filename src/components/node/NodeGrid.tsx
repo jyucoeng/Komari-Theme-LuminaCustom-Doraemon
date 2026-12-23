@@ -311,7 +311,7 @@ function HomeOverviewLive({
   visibleMeta,
   selectedRegion,
   onSelectRegion,
-  groupFilterActive,
+  groupFilterKey,
 }: {
   dense: boolean;
   onWarmTraffic: () => void;
@@ -321,7 +321,8 @@ function HomeOverviewLive({
   selectedRegion: string;
   onSelectRegion: (code: string) => void;
   // v1.0.31 第六轮：透传给地图，分组筛选时双击缩放不误重置分组。
-  groupFilterActive: boolean;
+  // v1.0.36 第十轮：传分组名，待定筛选期间切到另一分组也能取消。
+  groupFilterKey: string;
 }) {
   const nodes = useHomeNodeSummaries(true);
   const visibleNodes = useMemo(
@@ -386,7 +387,7 @@ function HomeOverviewLive({
       nameByUuid={nameByUuid}
       selectedRegion={selectedRegion}
       onSelectRegion={onSelectRegion}
-      groupFilterActive={groupFilterActive}
+      groupFilterKey={groupFilterKey}
     />
   );
 }
@@ -399,7 +400,7 @@ function HomeOverviewCards({
   nameByUuid,
   selectedRegion,
   onSelectRegion,
-  groupFilterActive,
+  groupFilterKey,
 }: {
   overview: HomeOverview;
   dense: boolean;
@@ -408,7 +409,7 @@ function HomeOverviewCards({
   nameByUuid: Map<string, string>;
   selectedRegion: string;
   onSelectRegion: (code: string) => void;
-  groupFilterActive: boolean;
+  groupFilterKey: string;
 }) {
   // Doraemon 定制：总览九卡每卡显隐、顺序一个排序框、数值一个共用颜色（主题设置「首页」）。
   const { overviewCards, overviewValueColor: overviewColorSetting, showWorldMap } = useThemeSettings();
@@ -653,7 +654,7 @@ function HomeOverviewCards({
             </div>
           ))}
         </div>
-        {showWorldMap && <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterActive={groupFilterActive} />}
+        {showWorldMap && <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterKey={groupFilterKey} />}
       </section>
       {/* Doraemon 定制：顶部四卡下方的汇总条隐藏（原自定义 Body CSS 隐藏段），
           四卡保留不动。 */}
@@ -1182,7 +1183,7 @@ export function NodeGrid() {
           visibleMeta={visibleMeta}
           selectedRegion={selectedRegion}
           onSelectRegion={handleMapSelectRegion}
-          groupFilterActive={selectedGroup !== HOME_ALL_GROUP}
+          groupFilterKey={selectedGroup}
         />
       )}
     </>

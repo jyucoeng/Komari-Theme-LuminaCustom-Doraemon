@@ -138,4 +138,56 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("server in Frankfurt")).toBeNull();
     expect(getCountryCodeFromRegion("jp_tokyo-2")).toBeNull();
   });
+
+  it("v1.0.36 第十轮：云区域可用区后缀不误判、GCP 美国区可认", () => {
+    // 可用区字母此前让云区域匹配失败并误判前缀（eu→EU/me→ME/af→AF）。
+    expect(getCountryCodeFromRegion("eu-west-1a")).toBe("IE");
+    expect(getCountryCodeFromRegion("eu-west-2a")).toBe("GB");
+    expect(getCountryCodeFromRegion("eu-central-1a")).toBe("DE");
+    expect(getCountryCodeFromRegion("me-south-1a")).toBe("BH");
+    expect(getCountryCodeFromRegion("af-south-1a")).toBe("ZA");
+    expect(getCountryCodeFromRegion("sa-east-1a")).toBe("BR");
+    expect(getCountryCodeFromRegion("ap-northeast-1a")).toBe("JP");
+    expect(getCountryCodeFromRegion("asia-east1a")).toBe("TW");
+    expect(getCountryCodeFromRegion("us-central1")).toBe("US");
+    expect(getCountryCodeFromRegion("us-central1-a")).toBe("US");
+    expect(getCountryCodeFromRegion("us-east1-b")).toBe("US");
+    expect(getCountryCodeFromRegion("australiacentral2")).toBe("AU");
+    expect(getCountryCodeFromRegion("us-gov-east-1")).toBe("US");
+  });
+
+  it("v1.0.36 第十轮：全量国家名（Intl 简/繁/英）可认，北爱尔兰不误判", () => {
+    expect(getCountryCodeFromRegion("Northern Ireland")).toBe("GB");
+    expect(getCountryCodeFromRegion("England")).toBe("GB");
+    expect(getCountryCodeFromRegion("Scotland")).toBe("GB");
+    expect(getCountryCodeFromRegion("Wales")).toBe("GB");
+    expect(getCountryCodeFromRegion("Macao")).toBe("MO");
+    expect(getCountryCodeFromRegion("U.S.A.")).toBe("US");
+    expect(getCountryCodeFromRegion("U.K.")).toBe("GB");
+    expect(getCountryCodeFromRegion("European Union")).toBe("EU");
+    expect(getCountryCodeFromRegion("欧盟")).toBe("EU");
+    expect(getCountryCodeFromRegion("Kosovo")).toBe("XK");
+    expect(getCountryCodeFromRegion("科索沃")).toBe("XK");
+    expect(getCountryCodeFromRegion("Iran")).toBe("IR");
+    expect(getCountryCodeFromRegion("伊朗")).toBe("IR");
+    expect(getCountryCodeFromRegion("Tanzania")).toBe("TZ");
+    expect(getCountryCodeFromRegion("坦桑尼亚")).toBe("TZ");
+    expect(getCountryCodeFromRegion("Chad")).toBe("TD");
+    expect(getCountryCodeFromRegion("Türkiye")).toBe("TR");
+    expect(getCountryCodeFromRegion("Côte d’Ivoire")).toBe("CI");
+    expect(getCountryCodeFromRegion("刚果金")).toBe("CD");
+    expect(getCountryCodeFromRegion("刚果布")).toBe("CG");
+    expect(getCountryCodeFromRegion("中非")).toBe("CF");
+    expect(getCountryCodeFromRegion("南苏丹")).toBe("SS");
+    expect(getCountryCodeFromRegion("尼日尔")).toBe("NE");
+    expect(getCountryCodeFromRegion("几内亚比绍")).toBe("GW");
+    expect(getCountryCodeFromRegion("美属萨摩亚")).toBe("AS");
+    expect(getCountryCodeFromRegion("萨摩亚")).toBe("WS");
+    // 长名优先与既有防误判不被全量表冲掉。
+    expect(getCountryCodeFromRegion("印度尼西亚")).toBe("ID");
+    expect(getCountryCodeFromRegion("内蒙古")).toBe("CN");
+    expect(getCountryCodeFromRegion("中国香港")).toBe("HK");
+    expect(getCountryCodeFromRegion("Indiana")).toBeNull();
+    expect(getCountryCodeFromRegion("server in Frankfurt")).toBeNull();
+  });
 });

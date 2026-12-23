@@ -1736,17 +1736,20 @@
 .world-map-svg { width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; flex: none; min-height: 0; }
 /* Doraemon 定制：精细地图（countries-10m）——国界细线描边（0.38）；
    浅色折中调淡：填充 38%→24%、描边深蓝降为中蓝半透，
-   比旧版清楚、比深蓝版淡雅；深色星空深蓝底+亮蓝国界不变。 */
+   比旧版清楚、比深蓝版淡雅。v1.0.36 深色以浅色为基础优化
+   （浅色不动）：同样走半透填充+中蓝细描边的淡雅路子，不再
+   实底亮描边。 */
 .world-map-svg { border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, rgb(147 197 253 / 14%), transparent 70%); }
 .world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }
-:root[data-appearance="dark"] .world-map-svg { background: radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 70%) 50%, transparent 51%), radial-gradient(1px 1px at 38% 68%, rgb(255 255 255 / 50%) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 64% 18%, rgb(255 255 255 / 60%) 50%, transparent 51%), radial-gradient(1px 1px at 82% 55%, rgb(255 255 255 / 45%) 50%, transparent 51%), radial-gradient(1px 1px at 26% 84%, rgb(255 255 255 / 40%) 50%, transparent 51%), radial-gradient(ellipse at 50% 40%, #0a173d 0%, #040918 72%); }
-/* Doraemon 定制 v1.0.35：深色地图配色调回 v1.0.33（海洋
-   #0a173d/#040918、陆地填充 62%、国界描边收细提亮），v1.0.34
-   拉对比的亮版不保留；轮廓精细度做法保留：non-scaling-stroke
-   缩放/手机拉伸时线宽恒定，fill-rule evenodd 让飞地/内嵌环正确
-   镂空，linejoin/linecap round 让海岸折角圆润，geometricPrecision
-   保几何精度。audit-fixes.css 有覆盖规则，改这里时两处一起改。 */
-:root[data-appearance="dark"] .world-map-land { fill: rgb(63 96 190 / 62%); stroke: rgb(170 208 255 / 95%); stroke-width: 0.3; }
+:root[data-appearance="dark"] .world-map-svg { background: radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 70%) 50%, transparent 51%), radial-gradient(1px 1px at 38% 68%, rgb(255 255 255 / 50%) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 64% 18%, rgb(255 255 255 / 60%) 50%, transparent 51%), radial-gradient(1px 1px at 82% 55%, rgb(255 255 255 / 45%) 50%, transparent 51%), radial-gradient(1px 1px at 26% 84%, rgb(255 255 255 / 40%) 50%, transparent 51%), radial-gradient(ellipse at 50% 40%, rgb(96 140 220 / 16%), transparent 70%), radial-gradient(ellipse at 50% 40%, #0d1d3f 0%, #050b1c 72%); }
+/* Doraemon 定制 v1.0.36：深色地图以浅色为基础优化（浅色不动）——
+   浅色是半透填充 24%+中蓝描边 65%/0.38 的淡雅版，深色同理：
+   陆地填充 62% 实底降为 34% 半透中蓝、近白亮描边 95% 降为
+   中蓝 72%、线宽 0.45 与浅色同档，海洋保留深蓝星空并叠一层
+   与浅色同位置的椭圆柔光。轮廓精细度保留：non-scaling-stroke
+   缩放/手机拉伸线宽恒定，fill-rule evenodd 飞地镂空，圆角连接，
+   geometricPrecision。audit-fixes.css 有覆盖规则，两处同值同步。 */
+:root[data-appearance="dark"] .world-map-land { fill: rgb(96 140 220 / 34%); stroke: rgb(140 180 245 / 72%); stroke-width: 0.45; }
 :root[data-appearance="dark"] .world-map-land,
 :root[data-appearance="dark"] .world-map-country,
 :root[data-appearance="dark"] .world-map-country-all { fill-rule: evenodd; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; shape-rendering: geometricPrecision; }
@@ -1769,10 +1772,10 @@
    填充/描边透明度下调，深色不再亮描边显锯齿，体积不增。 */
 .world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35; stroke-linejoin: round; transition: fill 160ms ease, stroke 160ms ease; }
 .world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 30%); stroke: rgb(71 85 105 / 45%); }
-:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }
+:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(125 160 220 / 28%); stroke: rgb(150 185 240 / 55%); } /* v1.0.36：未点亮悬停同走中蓝半透，与浅色灰蓝悬停同路子，不再近白描边 */
 .world-map-country { cursor: pointer; }
 /* Doraemon 定制 v1.0.30：无精细轮廓的有节点国家由全部国家层高亮，
-   配色与精细轮廓层一致（在线悬停绿/全离线红/未知灰/选中深蓝描边）。 */
+   配色与精细轮廓层一致（在线悬停绿/全离线红/未知灰）。 */
 .world-map-country-all.is-region { cursor: pointer; }
 .world-map-country-all.is-region.is-offline { fill: rgb(220 38 38 / 45%); stroke: rgb(220 38 38 / 85%); }
 .world-map-country-all.is-region.is-unknown { fill: rgb(148 163 184 / 45%); stroke: rgb(100 116 139 / 80%); }
@@ -1780,10 +1783,11 @@
 .world-map-country-all.is-region.is-hovered.is-offline { fill: rgb(220 38 38 / 68%); }
 .world-map-country-all.is-region.is-hovered.is-unknown { fill: rgb(148 163 184 / 68%); }
 :root[data-appearance="dark"] .world-map-country-all.is-region.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
-.world-map-country-all.is-region.is-selected { stroke: #3053d6; stroke-width: 1.6; }
+/* v1.0.36：选中国家不要深蓝描边——国家轮廓保持原配色，选中态
+   只靠节点点外环/圆点深蓝标记（见 .world-map-point.is-selected）。 */
 /* Doraemon 定制：悬停发光点放大发光；左下角信息块显示国家与总节点数。 */
 .world-map-wrap { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* v1.0.30 第三轮：拖地图不选中标题文字、手机长按不弹系统菜单 */
-/* v1.0.30 第三轮：国界/选中描边不随缩放膨胀（放大 4 倍描边仍细线，
+/* v1.0.30 第三轮：国界描边不随缩放膨胀（放大 4 倍描边仍细线，
    手机纵向拉伸也不把横线描边拉粗）。 */
 .world-map-land, .world-map-country, .world-map-country-all { vector-effect: non-scaling-stroke; }
 .world-map-point .world-map-hit { fill: transparent; }

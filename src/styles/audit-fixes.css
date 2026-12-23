@@ -58,14 +58,13 @@
   border-color: rgba(255, 255, 255, 0.32);
 }
 
-/* 5 深色地图：陆地填充提亮、国界线加粗提亮，陆海可分；统计文字
-   两模式都加深加粗（原灰小字偏淡）。v1.0.35 配色调回 v1.0.33
-   （填充 62%、描边 165 200 255/95%、宽 0.55），海洋底在
-   home.css 同步调回；轮廓精细度（evenodd/圆角/non-scaling）保留。 */
+/* 5 深色地图：v1.0.36 以浅色为基础优化（浅色不动）——半透填充
+   34%+中蓝描边 72%/0.45，与 home.css 同值同步；统计文字两模式
+   都加深加粗（原灰小字偏淡）。轮廓精细度保留。 */
 :root[data-appearance="dark"] .world-map-land {
-  fill: rgb(71 105 190 / 62%);
-  stroke: rgb(165 200 255 / 95%);
-  stroke-width: 0.55;
+  fill: rgb(96 140 220 / 34%);
+  stroke: rgb(140 180 245 / 72%);
+  stroke-width: 0.45;
   fill-rule: evenodd;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -402,24 +401,9 @@
 }
 
 /* ── 第三轮审计 ── */
-/* 2 地图选中国家：深蓝描边+点放大，与地区胶囊选中态呼应；拖动跟手靠 CTM 换算（代码）。 */
-:root .world-map-country.is-selected,
-:root .world-map-country.is-selected.is-hovered,
-:root .world-map-country-all.is-region.is-selected.is-hovered {
-  stroke: #3053d6;
-  stroke-width: 1.6;
-}
-/* v1.0.30 第三轮：选中+悬停时悬停绿描边权重更高会盖掉选中深蓝
-   （无精细轮廓地区与深色下尤其），选中描边单独提权重压过悬停。 */
-/* Doraemon 定制 v1.0.30：深色下选中描边此前被深色在线透明描边规则
-   （权重更高）盖掉，选中国家看不出；深色单独补一条更高权重。 */
-:root[data-appearance="dark"] .world-map-country.is-selected,
-:root[data-appearance="dark"] .world-map-country.is-selected.is-hovered.is-online,
-:root[data-appearance="dark"] .world-map-country-all.is-region.is-selected,
-:root[data-appearance="dark"] .world-map-country-all.is-region.is-selected.is-hovered.is-online {
-  stroke: #3053d6;
-  stroke-width: 1.6;
-}
+/* 2 地图选中国家：v1.0.36 起国家轮廓不要深蓝描边（此前选中整块
+   深蓝描边 1.6，浅/深两套规则一并去掉），选中态只靠节点点外环/
+   圆点深蓝标记；拖动跟手靠 CTM 换算（代码）。 */
 :root .world-map-point.is-selected .world-map-dot {
   stroke: #3053d6;
   stroke-width: 2.5;

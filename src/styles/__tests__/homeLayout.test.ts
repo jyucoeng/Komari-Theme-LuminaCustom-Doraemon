@@ -237,7 +237,7 @@ describe("home responsive layout contracts", () => {
     // 旧鼠标坐标不复活悬停、节点点 DOM 顺序稳定+overlay 置顶描边、
     // 键盘即时筛选不重复触发、缩放按钮上滚轮转发缩放地图。
     expect(worldMapSource).toContain("else if (!isModifiedClick(event)) { cancelPendingToggle(); updateHovered(code); }"); // 第九轮修饰键守卫
-    expect(worldMapSource).toContain("baseSelected: selectedRegion, baseGroup: groupFilterActive");
+    expect(worldMapSource).toContain("baseSelected: selectedRegion, baseGroup: groupFilterKey"); // v1.0.36 传分组名，切另一分组也取消待定筛选
     expect(worldMapSource).toContain("if (!el || !svgRef.current?.contains(el))");
     expect(worldMapSource).toContain("lastMouseRef.current = null; updateHovered(focusedCodeRef.current);"); // 第八轮：鼠标离开恢复键盘焦点信息
     expect(worldMapSource).toContain("world-map-point-overlay");
@@ -250,7 +250,7 @@ describe("home responsive layout contracts", () => {
     // 焦点环、缩放/拖动取消待定筛选、窗口回焦恢复焦点信息、悬停
     // 刷新 rAF 合并、未知悬停灰光晕、缩放钮热区外扩、手机命中圈放大。
     expect(worldMapSource).toContain('event.currentTarget.matches(":focus-visible")) ensureRegionVisible(r);');
-    expect(worldMapSource).toContain("if (focusedCode && !regionByCode.has(focusedCode)) updateFocused(null);");
+    expect(worldMapSource).toContain("if (focusedCode && !regionByCode.has(focusedCode)) {"); // v1.0.36 一并清残留悬停信息
     expect(worldMapSource).toContain("const zoomAt = (factor: number, fx = 500, fy = viewH / 2) => {\n    cancelPendingToggle();");
     expect(worldMapSource).toContain('window.addEventListener("focus", onFocus);');
     expect(worldMapSource).toContain("scheduleHoverRefresh(event.clientX, event.clientY);");
@@ -272,6 +272,11 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-svg.is-zoomed:active .world-map-point { cursor: grabbing; }");
     expect(homeCss).toContain("@media (min-width: 1101px) and (max-width: 1320px)");
     expect(homeCss).toContain(".world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; opacity: 0.35; }");
+    // v1.0.36 第十轮：选中国家无深蓝描边、触摸点按即时筛选、
+    // 聚焦地区消失清残留信息。
+    expect(homeCss).not.toContain(".world-map-country-all.is-region.is-selected { stroke: #3053d6;");
+    expect(worldMapSource).toContain('pointerType === "mouse"');
+    expect(worldMapSource).toContain("hoveredCodeRef.current === focusedCode && !lastMouseRef.current");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");
     expect(homeCss).toContain(".home-group-tabs::-webkit-scrollbar");
@@ -330,16 +335,16 @@ describe("home responsive layout contracts", () => {
 
   it("draws the detailed world map with fine border lines", () => {
     // Doraemon 定制：countries-10m 精细轮廓配国界细线；浅色折中调淡
-    // （填充24%+中蓝描边65%），深色 v1.0.35 配色调回 v1.0.33：
-    // 海洋 #0a173d/#040918、陆地填充 62%、描边收细；轮廓精细度
-    // non-scaling + evenodd/圆角连接保留。
+    // （填充24%+中蓝描边65%）不动，深色 v1.0.36 以浅色为基础：
+    // 半透填充 34%+中蓝描边 72%/0.45、海洋叠同位置椭圆柔光；
+    // 轮廓精细度 non-scaling + evenodd/圆角连接保留。
     expect(homeCss).toContain(".world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }");
-    expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(63 96 190 / 62%); stroke: rgb(170 208 255 / 95%); stroke-width: 0.3; }");
-    expect(homeCss).toContain("radial-gradient(ellipse at 50% 40%, #0a173d 0%, #040918 72%)");
+    expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(96 140 220 / 34%); stroke: rgb(140 180 245 / 72%); stroke-width: 0.45; }");
+    expect(homeCss).toContain("radial-gradient(ellipse at 50% 40%, rgb(96 140 220 / 16%), transparent 70%), radial-gradient(ellipse at 50% 40%, #0d1d3f 0%, #050b1c 72%)");
     expect(homeCss).not.toContain(".world-map-land { fill: color-mix(in srgb, var(--accent-500) 16%, transparent); stroke: color-mix(in srgb, var(--accent-500) 65%, transparent); stroke-width: 0.55;");
     // v1.0.13：全国家悬停层换 50m 高精度轮廓+柔化描边，深色不显锯齿。
     expect(homeCss).toContain(".world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35;");
-    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }');
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(125 160 220 / 28%); stroke: rgb(150 185 240 / 55%); }');
     expect(homeCss).not.toContain("stroke: rgb(203 213 225 / 85%)");
   });
 

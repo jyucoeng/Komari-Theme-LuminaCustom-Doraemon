@@ -17,10 +17,10 @@ import { WORLD_LAND_PATH } from "./worldLandPath";
 // 地图只关心每台节点的地区+在线状态，网速/流量变化不重绘 173 条国家
 // 路径与呼吸光晕（此前父级每次推送都整图 diff，用户对卡顿敏感）。
 function worldMapPropsEqual(
-  prev: { nodes: HomeNodeSummary[]; selectedRegion?: string; onSelectRegion?: (code: string) => void; groupFilterActive?: boolean },
-  next: { nodes: HomeNodeSummary[]; selectedRegion?: string; onSelectRegion?: (code: string) => void; groupFilterActive?: boolean },
+  prev: { nodes: HomeNodeSummary[]; selectedRegion?: string; onSelectRegion?: (code: string) => void; groupFilterKey?: string },
+  next: { nodes: HomeNodeSummary[]; selectedRegion?: string; onSelectRegion?: (code: string) => void; groupFilterKey?: string },
 ) {
-  if (prev.selectedRegion !== next.selectedRegion || prev.onSelectRegion !== next.onSelectRegion || prev.groupFilterActive !== next.groupFilterActive) return false;
+  if (prev.selectedRegion !== next.selectedRegion || prev.onSelectRegion !== next.onSelectRegion || prev.groupFilterKey !== next.groupFilterKey) return false;
   if (prev.nodes.length !== next.nodes.length) return false;
   return prev.nodes.every((node, i) => node.region === next.nodes[i].region && node.online === next.nodes[i].online);
 }
@@ -29,7 +29,7 @@ export const WorldMapCard = memo(function WorldMapCard({
   nodes,
   selectedRegion,
   onSelectRegion,
-  groupFilterActive,
+  groupFilterKey,
 }: {
   nodes: HomeNodeSummary[];
   // Doraemon 定制：点国家联动地区筛选（再点同一国家取消），与地区胶囊同一状态。
@@ -37,8 +37,11 @@ export const WorldMapCard = memo(function WorldMapCard({
   onSelectRegion?: (code: string) => void;
   // v1.0.31 第六轮：分组筛选生效时，地图点选会把分组切回全部；此时
   // 鼠标单击延迟一拍再筛选，双击缩放能取消掉，不再误重置分组。
-  groupFilterActive?: boolean;
+  // v1.0.36 第十轮：传分组名而非布尔——待定筛选期间从分组 A 切到
+  // 分组 B 时布尔不变，旧筛选仍会落地把分组重置为全部。
+  groupFilterKey?: string;
 }) {
+  const groupFilterActive = !!groupFilterKey && groupFilterKey !== "__all__";
   const regions = useMemo(() => aggregateWorldMapRegions(nodes), [nodes]);
   const lit = regions.filter((r) => r.state === "online").length;
   // Doraemon 定制 v1.0.30 追加：无坐标/无地区节点在地区胶囊里归 UN 一桶，
@@ -61,7 +64,7 @@ export const WorldMapCard = memo(function WorldMapCard({
   // v1.0.32 第七轮：待定筛选记下调度时的选中地区/分组状态——280ms 内
   // 用户改点地区胶囊/分组标签（外部状态变化）时取消待定，地图的延迟
   // 筛选不再反过来覆盖用户后来的操作。
-  const pendingToggleRef = useRef<{ timer: number; target: string; baseSelected?: string; baseGroup?: boolean } | null>(null);
+  const pendingToggleRef = useRef<{ timer: number; target: string; baseSelected?: string; baseGroup?: string } | null>(null);
   const cancelPendingToggle = useCallback(() => {
     if (pendingToggleRef.current) {
       window.clearTimeout(pendingToggleRef.current.timer);
@@ -71,10 +74,10 @@ export const WorldMapCard = memo(function WorldMapCard({
   useEffect(() => cancelPendingToggle, [cancelPendingToggle]);
   useEffect(() => {
     const pending = pendingToggleRef.current;
-    if (pending && (selectedRegion !== pending.baseSelected || groupFilterActive !== pending.baseGroup)) {
+    if (pending && (selectedRegion !== pending.baseSelected || groupFilterKey !== pending.baseGroup)) {
       cancelPendingToggle();
     }
-  }, [selectedRegion, groupFilterActive, cancelPendingToggle]);
+  }, [selectedRegion, groupFilterKey, cancelPendingToggle]);
   // v1.0.33 第九轮：带修饰键的点击不筛选——Mac Ctrl+点按是右键菜单、
   // Cmd/Alt+点按是系统手势、Shift+双击是缩小地图，此前这些点击都会
   // 先把地区筛选开关一次（Shift+双击缩小完筛选还闪一下）。
@@ -86,7 +89,13 @@ export const WorldMapCard = memo(function WorldMapCard({
     const target = selectedRegion === code ? "__all__" : code;
     // v1.0.32 第七轮：键盘回车/空格即时筛选——此前无 event 被当鼠标
     // 单击，分组筛选时也要等 280ms 才生效，手感像没按上。
-    const isMouse = !immediate && (!event || window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    // v1.0.36 第十轮：触摸/笔点按也即时筛选——此前按设备能力
+    // (hover:hover and pointer:fine) 判定，触屏笔记本上手指点按被
+    // 当鼠标单击延迟 280ms；click 事件本身带 pointerType，按它判定。
+    const pointerType = (event as React.PointerEvent | undefined)?.pointerType;
+    const isMouse = !immediate && (pointerType
+      ? pointerType === "mouse"
+      : !!event && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
     if (!groupFilterActive || !isMouse) {
       cancelPendingToggle();
       onSelectRegion?.(target);
@@ -105,8 +114,8 @@ export const WorldMapCard = memo(function WorldMapCard({
       pendingToggleRef.current = null;
       onSelectRegion?.(target);
     }, 280);
-    pendingToggleRef.current = { timer, target, baseSelected: selectedRegion, baseGroup: groupFilterActive };
-  }, [selectedRegion, onSelectRegion, groupFilterActive, updateHovered, cancelPendingToggle]);
+    pendingToggleRef.current = { timer, target, baseSelected: selectedRegion, baseGroup: groupFilterKey };
+  }, [selectedRegion, onSelectRegion, groupFilterActive, groupFilterKey, updateHovered, cancelPendingToggle]);
   // v1.0.30 第五轮：记下鼠标最后位置——页面滚动/窗口缩放时地图在静止
   // 光标下移动、mousemove 不重发，信息块会停留在旧国家（见下方 scroll 监听）。
   const svgRef = useRef<SVGSVGElement>(null);
@@ -176,9 +185,14 @@ export const WorldMapCard = memo(function WorldMapCard({
   }, [selectedRegion, hoveredCode, updateHovered]);
   // v1.0.32 第八轮：聚焦地区的节点全被删/隐藏时点已卸载、blur 不一定
   // 触发，focusedCode 残留会在该地区日后重现时冒出幽灵焦点环；清掉。
+  // v1.0.36 第十轮：鼠标不在地图上时悬停信息一并清掉——此前信息块
+  // 变「暂无节点」一直挂着，键盘焦点已丢、没人指着它。
   useEffect(() => {
-    if (focusedCode && !regionByCode.has(focusedCode)) updateFocused(null);
-  }, [focusedCode, regionByCode, updateFocused]);
+    if (focusedCode && !regionByCode.has(focusedCode)) {
+      updateFocused(null);
+      if (hoveredCodeRef.current === focusedCode && !lastMouseRef.current) updateHovered(null);
+    }
+  }, [focusedCode, regionByCode, updateFocused, updateHovered]);
   // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
   // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
@@ -513,7 +527,7 @@ export const WorldMapCard = memo(function WorldMapCard({
       Object.entries(WORLD_ALL_COUNTRY_PATHS).map(([code, d]) => {
         const region = regionByCode.get(code);
         // Doraemon 定制 v1.0.30：无精细轮廓的有节点国家（新补坐标的
-        // 卢森堡/冰岛等）由本层承担整块高亮/选中描边，不再只有发光点。
+        // 卢森堡/冰岛等）由本层承担整块高亮，不再只有发光点（选中不描边，靠点标记）。
         const regionClass = region && !WORLD_COUNTRY_PATHS[code]
           ? ` is-region is-${region.state}${hoveredCode === code ? " is-hovered" : ""}${selectedRegion === code ? " is-selected" : ""}`
           : "";

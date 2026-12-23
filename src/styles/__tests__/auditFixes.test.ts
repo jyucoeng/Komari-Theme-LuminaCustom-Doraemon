@@ -25,15 +25,17 @@ describe("v1.0.1 审计修", () => {
     expect(auditCss).toContain("border-width: 1.5px");
     expect(auditCss).toContain("inset 0 0 0 1.5px var(--card-status-offline-border)");
     expect(auditCss).toContain('img[src*="/assets/flags/"]');
-    // v1.0.35：深色地图配色调回 v1.0.33（audit 覆盖值与 home.css
-    // 各自原值），轮廓精细度 non-scaling + evenodd/圆角连接保留。
-    expect(auditCss).toContain("fill: rgb(71 105 190 / 62%)");
-    expect(auditCss).toContain("stroke: rgb(165 200 255 / 95%)");
-    expect(auditCss).toContain("stroke-width: 0.55");
+    // v1.0.36：深色地图以浅色为基础优化（半透填充 34%+中蓝描边
+    // 72%/0.45，audit 与 home.css 同值），浅色不动；轮廓精细度保留。
+    expect(auditCss).toContain("fill: rgb(96 140 220 / 34%)");
+    expect(auditCss).toContain("stroke: rgb(140 180 245 / 72%)");
+    expect(auditCss).toContain("stroke-width: 0.45");
     expect(auditCss).toContain("vector-effect: non-scaling-stroke");
     expect(auditCss).toContain("fill-rule: evenodd");
     expect(auditCss).not.toContain("rgb(82 118 202 / 76%)");
-    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-land { fill: rgb(63 96 190 / 62%); stroke: rgb(170 208 255 / 95%); stroke-width: 0.3; }');
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-land { fill: rgb(96 140 220 / 34%); stroke: rgb(140 180 245 / 72%); stroke-width: 0.45; }');
+    // 浅色地图不动。
+    expect(homeCss).toContain(".world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38;");
     expect(homeCss).toContain("shape-rendering: geometricPrecision");
   });
 
@@ -163,7 +165,10 @@ describe("v1.0.1 第三轮审计修", () => {
     expect(mapSource).toContain("toggleRegion");
     expect(mapSource).toContain('selectedRegion === code ? "__all__" : code');
     expect(mapSource).toContain("getScreenCTM");
-    expect(auditCss).toContain(".world-map-country.is-selected");
+    // v1.0.36：选中国家不要深蓝描边，只靠节点点深蓝标记。
+    expect(auditCss).not.toContain(".world-map-country.is-selected");
+    expect(homeCss).not.toContain(".world-map-country-all.is-region.is-selected {");
+    expect(auditCss).toContain(":root .world-map-point.is-selected .world-map-dot");
   });
 
   it("详情图表悬停不联动（无 cursor.sync）", () => {
