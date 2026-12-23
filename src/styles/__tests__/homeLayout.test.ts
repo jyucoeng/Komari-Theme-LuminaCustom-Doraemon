@@ -208,6 +208,9 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-hover-info.is-unknown .world-map-hover-count { color: #64748b; }");
     expect(homeCss).not.toContain("will-change: transform, opacity; animation: world-map-pulse");
     expect(worldMapSource).toContain("fine-unlit-");
+    // v1.0.38：原生 title tips（全部国家/未点亮补层/精细国家/节点点四处）。
+    expect(worldMapSource.match(/<title>\{/g)).toHaveLength(4);
+    expect(worldMapSource).toContain("暂无节点`");
     expect(worldMapSource).toContain("if (event.ctrlKey) { event.preventDefault(); cancelPendingToggle(); }"); // 第八轮捏合到限也取消待定筛选
     expect(worldMapSource).toContain('className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)}');
     expect(worldMapSource.match(/onMouseLeave/g)).toHaveLength(1); // 只剩 wrap 一处

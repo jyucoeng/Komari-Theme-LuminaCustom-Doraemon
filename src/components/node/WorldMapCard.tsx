@@ -3,8 +3,9 @@
 // 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
 // Doraemon 定制 v1.0.30：国家路径/节点点不设 tabIndex——tabIndex=-1 仍可被
 // 点击聚焦，浏览器按国家包围盒画矩形 focus 蓝框（美国横跨整图）；保留
-// focusable="false"，CSS 再兜底 outline:none。原生 <title> 提示一并去掉，
-// 避免与左下角信息块重复弹两个提示。
+// focusable="false"，CSS 再兜底 outline:none。
+// v1.0.38：国家/节点点加原生 <title> tips，鼠标停留时在光标旁显示
+// 国家名与节点数（用户指定用原生 tips，不做自绘跟随弹层）。
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HomeNodeSummary } from "@/services/wsStore";
 import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, hasWorldMapCoords, nearestWorldMapRegion, starPoints, type WorldMapRegion } from "@/utils/worldMap";
@@ -521,6 +522,11 @@ export const WorldMapCard = memo(function WorldMapCard({
   // 外层 transform，此前每帧重建 240 条国家路径的 VDOM 再 diff；层元素
   // 引用不变时 React 直接跳过子树，平移缩放更跟手（悬停/选中/地区变化
   // 时才重建）。
+  // v1.0.38：原生 title tips 文案与左下角信息块同格式。
+  const regionTitle = (r: WorldMapRegion) =>
+    `${r.name} ${countryEnglishName(r.code)}, ${r.code} · ${r.online}/${r.total} online`;
+  const unlitTitle = (code: string) =>
+    `${countryDisplayName(code)} ${countryEnglishName(code)}, ${code} · 暂无节点`;
   const landLayer = useMemo(() => <path d={WORLD_LAND_PATH} className="world-map-land" />, []);
   const allCountryLayer = useMemo(
     () =>
@@ -543,7 +549,9 @@ export const WorldMapCard = memo(function WorldMapCard({
               if (region) toggleRegion(code, event);
               else if (!isModifiedClick(event)) { cancelPendingToggle(); updateHovered(code); }
             }}
-          />
+          >
+            <title>{region ? regionTitle(region) : unlitTitle(code)}</title>
+          </path>
         );
       }),
     [regionByCode, hoveredCode, selectedRegion, toggleRegion, updateHovered, cancelPendingToggle],
@@ -565,7 +573,9 @@ export const WorldMapCard = memo(function WorldMapCard({
             focusable="false"
             onMouseEnter={() => updateHovered(code)}
             onClick={(event) => { if (!isModifiedClick(event)) { cancelPendingToggle(); updateHovered(code); } }}
-          />
+          >
+            <title>{unlitTitle(code)}</title>
+          </path>
         )),
     [regionByCode, hoveredCode, updateHovered, cancelPendingToggle],
   );
@@ -581,7 +591,9 @@ export const WorldMapCard = memo(function WorldMapCard({
             focusable="false"
             onMouseEnter={() => updateHovered(r.code)}
             onClick={(event) => toggleRegion(r.code, event)}
-          />
+          >
+            <title>{regionTitle(r)}</title>
+          </path>
         ) : null,
       ),
     [regions, hoveredCode, selectedRegion, toggleRegion, updateHovered],
@@ -753,6 +765,7 @@ export const WorldMapCard = memo(function WorldMapCard({
               }}
               transform={`translate(${r.x} ${r.y * stretchY}) scale(${1 / zoom.k})`}
             >
+              <title>{regionTitle(r)}</title>
               {/* v1.0.30 第三轮：圆点反缩放——放大 4 倍时点/光晕/星保持
                   屏幕尺寸不变，不再膨胀盖住邻国（此前 r6 变 r24）。
                   v1.0.33 第九轮：半径走 JSX r 属性不再走 CSS r 几何
