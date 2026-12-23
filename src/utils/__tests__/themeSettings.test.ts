@@ -284,6 +284,11 @@ describe("normalizeThemeSettings", () => {
     expect(base.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
     expect(normalizeThemeSettings({ backgroundImage: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg", backgroundImageMobile: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg" }).backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
     expect(normalizeThemeSettings({ backgroundImage: "https://example.com/bg.jpg" }).backgroundImage).toBe("https://example.com/bg.jpg");
+    // v1.0.10：第三方 php 随机图旧值桌面+移动都迁移本地图（特征匹配）。
+    const legacyRandom = "https://example.com/api/acg/api.php|https://example.com/api/acg/api.php";
+    const migrated = normalizeThemeSettings({ backgroundImage: legacyRandom, backgroundImageMobile: legacyRandom });
+    expect(migrated.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    expect(migrated.backgroundImageMobile).toBe("/images/bg-light.webp|/images/bg-dark.webp");
   });
 
   it("defaults latency bar stops and offline card to current look, honors overrides", () => {

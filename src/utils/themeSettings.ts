@@ -469,10 +469,18 @@ const LEGACY_BACKGROUND_VALUES = new Set([
   "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg",
 ]);
 
+// Doraemon 定制 v1.0.10：第三方 php 随机图旧值按路径特征识别迁移，
+// 代码不保留其完整地址；浅|深两段任一段命中即整组换本地图。
+function isLegacyRandomBackground(url: string): boolean {
+  const parts = url.split("|").map((part) => part.trim()).filter(Boolean);
+  return parts.length > 0 && parts.some((part) => /\/acg\/[^/?#]+\.php(?:[?#].*)?$/i.test(part));
+}
+
 function normalizeBackgroundSetting(value: unknown, isMobile: boolean): string {
   // 设置缺失（未到/旧配置无此键）走默认本地图；显式留空 = 不显示，保留。
   if (value == null) return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
   const url = normalizeBackgroundUrl(value);
+  if (isLegacyRandomBackground(url)) return DEFAULT_THEME_SETTINGS.backgroundImage;
   if (!LEGACY_BACKGROUND_VALUES.has(url)) return url;
   // 移动端旧值迁移为留空，沿用桌面端本地图，不重复下载。
   return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
