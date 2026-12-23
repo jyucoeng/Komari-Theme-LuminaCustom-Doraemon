@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 // Doraemon 定制 v1.0.1：浅/深色审计 13 项回归断言——关键规则不得被后续改动冲掉。
 const auditCss = readFileSync(new URL("../audit-fixes.css", import.meta.url), "utf8");
+const homeCss = readFileSync(new URL("../home.css", import.meta.url), "utf8");
 const indexCss = readFileSync(new URL("../index.css", import.meta.url), "utf8");
 const todaySource = readFileSync(
   new URL("../../components/today/TodayMetricPage.tsx", import.meta.url),
@@ -24,10 +25,15 @@ describe("v1.0.1 审计修", () => {
     expect(auditCss).toContain("border-width: 1.5px");
     expect(auditCss).toContain("inset 0 0 0 1.5px var(--card-status-offline-border)");
     expect(auditCss).toContain('img[src*="/assets/flags/"]');
-    // v1.0.34：深色陆地再提亮、描边加粗，与 home.css 同值。
+    // v1.0.34：深色陆地再提亮，与 home.css 同值；追加轮廓精细度
+    // 描边统一 0.78 non-scaling + evenodd/圆角连接，配色不变。
     expect(auditCss).toContain("fill: rgb(82 118 202 / 76%)");
     expect(auditCss).toContain("stroke: rgb(198 226 255)");
-    expect(auditCss).toContain("stroke-width: 0.8");
+    expect(auditCss).toContain("stroke-width: 0.78");
+    expect(auditCss).toContain("vector-effect: non-scaling-stroke");
+    expect(auditCss).toContain("fill-rule: evenodd");
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-land { fill: rgb(82 118 202 / 76%); stroke: rgb(198 226 255); stroke-width: 0.78; }');
+    expect(homeCss).toContain("shape-rendering: geometricPrecision");
   });
 
   it("mini 不截断、胶囊行只保一行不预留空白、三网选中毛玻璃、柱子降饱和", () => {

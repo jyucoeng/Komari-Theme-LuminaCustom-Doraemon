@@ -331,14 +331,15 @@ describe("home responsive layout contracts", () => {
   it("draws the detailed world map with fine border lines", () => {
     // Doraemon 定制：countries-10m 精细轮廓配国界细线；浅色折中调淡
     // （填充24%+中蓝描边65%），深色 v1.0.34 海洋再压暗、陆地填充
-    // 提亮到 76%、国界描边近白冰蓝加粗 0.8px，手机上国界看得清。
+    // 提亮到 76%、国界描边近白冰蓝；追加轮廓精细度描边统一
+    // 0.78px non-scaling + evenodd/圆角连接，配色保持不变。
     expect(homeCss).toContain(".world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }");
-    expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(82 118 202 / 76%); stroke: rgb(198 226 255); stroke-width: 0.8; }");
+    expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(82 118 202 / 76%); stroke: rgb(198 226 255); stroke-width: 0.78; }");
     expect(homeCss).toContain("radial-gradient(ellipse at 50% 40%, #07122e 0%, #020612 72%)");
     expect(homeCss).not.toContain(".world-map-land { fill: color-mix(in srgb, var(--accent-500) 16%, transparent); stroke: color-mix(in srgb, var(--accent-500) 65%, transparent); stroke-width: 0.55;");
     // v1.0.13：全国家悬停层换 50m 高精度轮廓+柔化描边，深色不显锯齿。
     expect(homeCss).toContain(".world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35;");
-    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(226 232 240 / 60%); stroke-width: 0.55; }');
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(226 232 240 / 60%); stroke-width: 0.78; }');
     expect(homeCss).not.toContain("stroke: rgb(203 213 225 / 85%)");
   });
 
