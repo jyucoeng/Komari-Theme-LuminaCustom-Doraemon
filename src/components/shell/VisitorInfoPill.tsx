@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Globe, X } from "@/components/ui/icons";
+import { AppWindow, Cable, Calendar, Earth, Globe, Monitor, Network, X } from "@/components/ui/icons";
 import { Flag } from "@/components/ui/Flag";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
@@ -98,26 +98,38 @@ export function VisitorInfoPill() {
           </div>
           <dl className="visitor-card-rows">
             <div>
-              <dt>操作系统</dt>
+              <dt title="操作系统" aria-label="操作系统"><Monitor size={14} /></dt>
               <dd>{os}</dd>
             </div>
             <div>
-              <dt>浏览器</dt>
+              <dt title="浏览器" aria-label="浏览器"><AppWindow size={14} /></dt>
               <dd>{browser}</dd>
             </div>
             <div>
-              <dt>IP</dt>
-              <dd className="tabular">{data.ip}</dd>
+              <dt title="IP" aria-label="IP"><Network size={14} /></dt>
+              <dd className="tabular visitor-card-ip" title={data.ip}>
+                {/* 长 IPv6 在冒号后断行，避免任意位置挤断。 */}
+                {data.ip.split(":").map((part, index, all) => (
+                  <span key={index}>
+                    {part}
+                    {index < all.length - 1 && (
+                      <>
+                        :<wbr />
+                      </>
+                    )}
+                  </span>
+                ))}
+              </dd>
             </div>
             {data.org && (
               <div>
-                <dt>ISP</dt>
+                <dt title="ISP" aria-label="ISP"><Cable size={14} /></dt>
                 <dd>{data.org}</dd>
               </div>
             )}
             {data.country && (
               <div>
-                <dt>国家</dt>
+                <dt title="国家" aria-label="国家"><Earth size={14} /></dt>
                 <dd>
                   {data.countryCode && <Flag region={data.countryCode} size={13} />}{" "}
                   {data.country}
@@ -125,7 +137,7 @@ export function VisitorInfoPill() {
               </div>
             )}
             <div>
-              <dt>日期</dt>
+              <dt title="日期" aria-label="日期"><Calendar size={14} /></dt>
               <dd>{today}</dd>
             </div>
           </dl>

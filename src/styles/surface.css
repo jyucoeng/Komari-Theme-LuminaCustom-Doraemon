@@ -1792,7 +1792,7 @@ body::after {
   left: 12px;
   top: 42%;
   z-index: 46;
-  width: 260px;
+  width: 300px;
   max-width: calc(100vw - 24px);
   border: 1px solid var(--hairline);
   border-radius: 14px;
@@ -1854,15 +1854,27 @@ body::after {
 }
 
 .visitor-card-rows dt {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 2px;
   color: var(--text-tertiary);
   flex: none;
 }
 
 .visitor-card-rows dd {
   margin: 0;
+  min-width: 0;
   color: var(--text-primary);
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* 长 IPv6：小一号字、在冒号后自然断行，不挤标签。 */
+.visitor-card-ip {
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 /* 移动端隐藏把手与卡片；底部条内容横向滚动。 */
