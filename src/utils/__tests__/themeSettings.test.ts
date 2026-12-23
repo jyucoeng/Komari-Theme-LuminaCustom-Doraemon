@@ -528,17 +528,25 @@ describe("overview 9 cards", () => {
     });
     expect(legacyOrder.overviewCards.paidNodes.order).toBe(1);
     expect(legacyOrder.overviewCards.time.order).toBe(9);
-    // 数值颜色合并成一个：新项优先，旧单卡颜色迁移（带宽优先）。
+    // 数值颜色合并成一个：只认新项明确填写；旧单卡颜色不迁移成共用色，
+    // 带宽橙只属于带宽卡，其余卡恢复默认，别乱改。
     expect(normalizeThemeSettings({ overviewValueColor: "#112233" }).overviewValueColor).toBe("#112233");
     expect(
       normalizeThemeSettings({ overviewTrafficColor: "#445566" }).overviewValueColor,
-    ).toBe("#445566");
+    ).toBe("");
     expect(
       normalizeThemeSettings({
         overviewTrafficColor: "#445566",
         overviewBandwidthColor: "#f97316",
       }).overviewValueColor,
-    ).toBe("#f97316");
+    ).toBe("");
+    // v1.0.10 已把带宽橙迁进共用色并保存过的，该迁移签名按留空处理。
+    expect(
+      normalizeThemeSettings({ overviewValueColor: "#f97316" }).overviewValueColor,
+    ).toBe("");
+    expect(
+      normalizeThemeSettings({ overviewValueColor: "F97316" }).overviewValueColor,
+    ).toBe("");
     expect(base.overviewValueColor).toBe("");
     // 旧自定义标题保留。
     expect(

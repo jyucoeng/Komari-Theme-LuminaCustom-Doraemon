@@ -568,8 +568,8 @@
         "type": "string",
         "default": "#18181b",
         "help": {
-          "zh-CN": "卡片/总览/详情指标数值颜色（浅色），6 位十六进制，留空/非法回落默认；总览卡单独配色优先。 默认：「#18181b」。",
-          "en": "Metric value color in light mode, 6-digit hex; empty/invalid falls back; per-overview-card color wins. Default: \"#18181b\"."
+          "zh-CN": "卡片/总览/详情指标数值颜色（浅色），6 位十六进制，留空/非法回落默认；总览共用色优先。 默认：「#18181b」。",
+          "en": "Metric value color in light mode, 6-digit hex; empty/invalid falls back; shared overview color wins. Default: \"#18181b\"."
         }
       },
       {
@@ -581,8 +581,8 @@
         "type": "string",
         "default": "#ffffff",
         "help": {
-          "zh-CN": "卡片/总览/详情指标数值颜色（深色），6 位十六进制，留空/非法回落默认；总览卡单独配色优先。 默认：「#ffffff」。",
-          "en": "Metric value color in dark mode, 6-digit hex; empty/invalid falls back; per-overview-card color wins. Default: \"#ffffff\"."
+          "zh-CN": "卡片/总览/详情指标数值颜色（深色），6 位十六进制，留空/非法回落默认；总览共用色优先。 默认：「#ffffff」。",
+          "en": "Metric value color in dark mode, 6-digit hex; empty/invalid falls back; shared overview color wins. Default: \"#ffffff\"."
         }
       },
       {
@@ -920,8 +920,8 @@
       },
       {
         "name": {
-          "zh-CN": "顶部九卡每张可单独显隐，顺序在下方「总览卡顺序」一个框里调，数值颜色九卡共用一个「总览数值颜色」（留空保持当前样子，带宽随速率变色）。<br>总览数值颜色示例 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span>（留空不用此色）",
-          "en": "Each of the nine overview cards can be shown/hidden; order is one text field below and value color is shared.<br>Overview value color example <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> (unused when empty)"
+          "zh-CN": "顶部九卡每张可单独显隐，顺序在下方「总览卡顺序」一个框里调，数值颜色九卡共用一个「总览数值颜色」（留空保持当前样子：只有实时带宽图标橙色、数字随速率变色，其余主题文字色）。<br>实时带宽图标橙色 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> 共用色示例 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2563eb</span>（留空不用共用色）",
+          "en": "Each of the nine overview cards can be shown/hidden; order is one text field below and value color is shared (empty keeps the current look: only the bandwidth icon is orange).<br>Bandwidth icon orange <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> Shared color example <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2563eb</span> (unused when empty)"
         },
         "type": "textbox"
       },
@@ -1077,8 +1077,8 @@
         "type": "string",
         "default": "",
         "help": {
-          "zh-CN": "九张总览卡共用的数值颜色，6 位十六进制如 #f97316。 默认：留空（保持当前样子：实时带宽随速率变色、其余用主题文字色）。",
-          "en": "Shared value color for all nine overview cards, 6-digit hex. Default: empty (keep current look)."
+          "zh-CN": "九张总览卡共用的数值颜色，6 位十六进制如 #2563eb。 默认：留空（只有实时带宽图标橙色 #f97316、数字随速率变色，其余用主题文字色；旧迁移值 #f97316 视为留空）。",
+          "en": "Shared value color for all nine overview cards, 6-digit hex e.g. #2563eb. Default: empty (only the bandwidth icon stays orange #f97316; legacy migrated #f97316 counts as empty)."
         }
       },
       {

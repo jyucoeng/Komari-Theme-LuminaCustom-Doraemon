@@ -1731,7 +1731,9 @@
 :root[data-appearance="dark"] .world-map-count { color: var(--text-tertiary); font-weight: 600; }
 /* Doraemon 定制：标题行右侧国家信息块仅手机显示（桌面用右下角弹窗）。 */
 .world-map-head-info { display: none; }
-.world-map-svg { width: 100%; height: clamp(240px, 24vw, 300px); flex: none; min-height: 0; }
+/* Doraemon 定制 v1.0.12：地图容器按 viewBox 1000x395 正确宽高比显示，
+   不再固定高度把地图压扁/留边，meet 也不拉伸变形。 */
+.world-map-svg { width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; flex: none; min-height: 0; }
 /* Doraemon 定制：精细地图（countries-10m）——国界细线描边（0.38）；
    浅色折中调淡：填充 38%→24%、描边深蓝降为中蓝半透，
    比旧版清楚、比深蓝版淡雅；深色星空深蓝底+亮蓝国界不变。 */
@@ -1752,10 +1754,12 @@
 :root[data-appearance="dark"] .world-map-country.is-online { fill: transparent; stroke: transparent; }
 :root[data-appearance="dark"] .world-map-country.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
 /* Doraemon 定制 v1.0.11：全部国家悬停层透明接悬停；没点亮悬停淡蓝灰
-   高亮，与点亮绿色区分；点亮国家可点击筛选给 pointer，未点亮不给。 */
-.world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.55; stroke-linejoin: round; transition: fill 160ms ease; }
-.world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 45%); stroke: rgb(71 85 105 / 80%); }
-:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 50%); stroke: rgb(203 213 225 / 85%); }
+   高亮，与点亮绿色区分；点亮国家可点击筛选给 pointer，未点亮不给。
+   v1.0.12：110m 粗轮廓柔化——描边收细到与陆地国界同档 0.35、
+   填充/描边透明度下调，深色不再亮描边显锯齿，体积不增。 */
+.world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35; stroke-linejoin: round; transition: fill 160ms ease, stroke 160ms ease; }
+.world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 30%); stroke: rgb(71 85 105 / 45%); }
+:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }
 .world-map-country { cursor: pointer; }
 .world-map-hover-info.is-unlit .world-map-hover-count { color: rgb(203 213 225 / 90%); }
 /* Doraemon 定制：悬停发光点放大发光；右下角信息块显示国家与总节点数。 */
@@ -1840,11 +1844,10 @@
   /* Doraemon 定制：手机地图标题不跟九卡标签一起放大，保 12.5px 给右侧国家小块让位。 */
   .world-map-card .overview-card-label { font-size: 12.5px; white-space: normal; }
   .world-map-count { white-space: nowrap; }
-  /* Doraemon 定制：手机地图整宽完整显示——宽 100% 不横滑、不裁左右；
-     初始高度按 1000/700 加高（原 1000/560 太低像被压缩），
-     SVG meet 居中完整世界在卡内，上下留白给发光点呼吸光晕。 */
+  /* Doraemon 定制 v1.0.12：手机地图整宽完整显示——宽 100% 不横滑、不裁左右，
+     高度按 viewBox 1000/395 正确宽高比，不压扁、不上下留空边。 */
   .world-map-wrap { overflow: hidden; border-radius: 12px; }
-  .world-map-svg { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1000 / 700; display: block; }
+  .world-map-svg { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; }
   /* Doraemon 定制：手机不弹窗遮地图——标题缩短为 World Map，
      点按国家后信息显示在标题行右侧小块，统计串换到下一行，完整不切字。 */
   .world-map-label-sub { display: none; }

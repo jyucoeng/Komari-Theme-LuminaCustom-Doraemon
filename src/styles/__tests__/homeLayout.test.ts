@@ -160,9 +160,12 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".home-overview.has-world-map, .home-overview { display: block; overflow: visible; }");
     expect(homeCss).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
     expect(homeCss).toContain(".world-map-card { width: 100%;");
-    // 手机地图整宽完整显示、初始高度加高不裁左右（不再 150% 横滑裁边；
-    // 1000/560 太低像被压缩，改 1000/700）。
-    expect(homeCss).toContain(".world-map-svg { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1000 / 700; display: block; }");
+    // 手机地图整宽完整显示、不裁左右，高度按 viewBox 1000/395 正确宽高比，
+    // 不压扁、不拉伸变形（桌面同比例）。
+    expect(homeCss).toContain(".world-map-svg { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; }");
+    expect(homeCss).toContain(".world-map-svg { width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; flex: none; min-height: 0; }");
+    expect(homeCss).not.toContain("aspect-ratio: 1000 / 700");
+    expect(homeCss).not.toContain("height: clamp(240px, 24vw, 300px)");
     expect(homeCss).not.toContain(".world-map-svg { width: 150%;");
     // 地图自由缩放：触摸手势接管 + 缩放按钮。
     expect(homeCss).toContain(".world-map-svg { touch-action: none; cursor: grab; }");
@@ -242,6 +245,10 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }");
     expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(37 58 130 / 55%); stroke: rgb(125 170 255 / 88%); stroke-width: 0.38; }");
     expect(homeCss).not.toContain(".world-map-land { fill: color-mix(in srgb, var(--accent-500) 16%, transparent); stroke: color-mix(in srgb, var(--accent-500) 65%, transparent); stroke-width: 0.55;");
+    // v1.0.12：全国家悬停层 110m 粗轮廓柔化（细描边+低透明填充），深色不显锯齿。
+    expect(homeCss).toContain(".world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35;");
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }');
+    expect(homeCss).not.toContain("stroke: rgb(203 213 225 / 85%)");
   });
 
   it("shows counts on group capsules unified with region capsules", () => {

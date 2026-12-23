@@ -400,12 +400,15 @@ describe("参考站 卡片重做", () => {
       overviewOnlineTitle: "  ",
       overviewPaidNodesColor: "bad",
     } as never);
-    expect(custom.overviewValueColor).toBe("#f97316"); // 旧单卡颜色迁移到九卡共用色
+    expect(custom.overviewValueColor).toBe(""); // 旧带宽橙不迁移成九卡共用色，其余卡不乱改
     expect(custom.overviewCards.bandwidth.order).toBe(1);
     expect(custom.overviewCards.traffic.show).toBe(false);
     expect(custom.overviewCards.online.title).toBe("在线节点");
     expect(custom.overviewCards.paidNodes.title).toBe("付费节点");
     expect(custom.overviewCards.paidNodes.show).toBe(true);
+    // 默认只有实时带宽（第一行第三个）图标橙色、数字随速率变色，其余无内联色。
+    expect(gridSource).toContain('style={{ color: overviewValueColor || "#f97316" }}');
+    expect(gridSource).toContain("overviewValueColor || speedRateColor(rate.unit)");
     expect(gridSource).toContain("overviewCards[key].show");
     expect(gridSource).toContain("overviewCards[a].order - overviewCards[b].order");
   });

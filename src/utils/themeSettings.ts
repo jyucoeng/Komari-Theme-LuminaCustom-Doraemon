@@ -81,7 +81,8 @@ export const DEFAULT_OFFLINE_CARD: OfflineCardSettings = {
 
 /** Doraemon 定制 v1.0.10：总览九卡设置瘦身——每卡只留显隐开关，顺序合并成
  *  一个排序文本框（overviewCardOrder），数值颜色合并成一个（overviewValueColor，
- *  空 = 保持当前样子：带宽随速率变色、其余主题文字色）；标题不再单独配置，
+ *  空 = 保持当前样子：只有实时带宽图标橙色、数字随速率变色，其余主题文字色，
+ *  别把带宽的橙色扩到九卡）；标题不再单独配置，
  *  旧 overview*Title 自定义标题仍会被读取保留。 */
 export interface OverviewCardSettings {
   show: boolean;
@@ -714,8 +715,10 @@ function resolveOfflineCard(
 // 也认中文标题，漏填的卡按默认顺序补在后面）；数值颜色合并成一个
 // overviewValueColor；标题不再单独配置，但旧 overview*Title 自定义标题
 // 仍读取保留。旧值迁移：新顺序框缺失/是默认值且旧 overview*Order 偏离
-// 默认时按旧顺序排；新数值颜色为空时取旧 overview*Color（多个不同取
-// 实时带宽的，没有再取第一个非空）。
+// 默认时按旧顺序排。旧 overview*Color 单卡颜色不再迁移成九卡共用色：
+// 实时带宽的橙色只属于带宽卡（图标橙色、数字随速率变色），其余卡恢复
+// 主题文字色；v1.0.10 已把带宽橙 #f97316 迁进共用色并保存过的配置，
+// 该值视为迁移签名、按留空处理，避免九卡全橙。
 export const OVERVIEW_CARD_ORDER_DEFAULT =
   "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes";
 const OVERVIEW_CARD_PREFIXES: Record<OverviewCardKey, string> = {
@@ -813,11 +816,10 @@ function resolveOverviewCards(
   orderedKeys.forEach((key, index) => {
     result[key] = { ...result[key], order: index + 1 };
   });
-  const overviewValueColor =
-    normalizeHexColor(settings?.overviewValueColor, "") ||
-    legacyColors.bandwidth ||
-    OVERVIEW_CARD_KEYS.map((key) => legacyColors[key]).find(Boolean) ||
-    "";
+  // Doraemon 定制 v1.0.12：共用色只认用户在新设置里明确填的值；
+  // 旧单卡颜色（尤其带宽橙）不迁移，#f97316 是 v1.0.10 迁移签名按留空。
+  const sharedColor = normalizeHexColor(settings?.overviewValueColor, "");
+  const overviewValueColor = sharedColor === "#f97316" ? "" : sharedColor;
   return { overviewCards: result, overviewValueColor };
 }
 
