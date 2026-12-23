@@ -169,10 +169,11 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).not.toContain(".world-map-svg { width: 150%;");
     // 地图自由缩放：触摸手势接管 + 缩放按钮。
     expect(homeCss).toContain(".world-map-svg { touch-action: none; cursor: grab; }");
-    // v1.0.13：缩放按钮挪右下角竖排、国家信息块挪左下角左对齐。
-    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column;");
+    // v1.0.16 追加：桌面缩放按钮横排放在左下信息块上方（南太平洋空区），
+    // 信息块保持左下不挪，两者错开不重叠。
+    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 82px; display: flex; flex-direction: row;");
     expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start;");
-    expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; top: 10px;");
+    expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; right: 10px;");
     expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
     // v1.0.16 手机缩放按钮横排贴左下南太平洋空区，不压俄罗斯/南美洲。
     expect(homeCss).toContain(".world-map-zoom-controls { left: 6px; right: auto; top: auto; bottom: 6px; flex-direction: row; gap: 4px; }");

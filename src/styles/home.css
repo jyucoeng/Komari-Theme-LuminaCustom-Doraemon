@@ -1766,12 +1766,13 @@
 .world-map-country { cursor: pointer; }
 /* Doraemon 定制：悬停发光点放大发光；左下角信息块显示国家与总节点数。 */
 .world-map-wrap { position: relative; }
-/* Doraemon 定制 v1.0.13：地图自由缩放——SVG 接管触摸手势（捏合/拖动），
-   缩放按钮挪右下角竖排、国家信息块挪左下角，右上角空出来不挡陆地，
-   信息块也不再挡澳大利亚。 */
+/* Doraemon 定制 v1.0.13：地图自由缩放——SVG 接管触摸手势（捏合/拖动）。
+   v1.0.16 追加：桌面缩放按钮与手机一致，横排小钮放左下南太平洋空区、
+   国家信息块上方（信息块保持左下不挪；信息块高约 60px+底距 12px，
+   按钮 bottom 82px 错开不重叠，26px×3 宽约 88px 不压南美洲）。 */
 .world-map-svg { touch-action: none; cursor: grab; }
 .world-map-svg:active { cursor: grabbing; }
-.world-map-zoom-controls { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
+.world-map-zoom-controls { position: absolute; left: 12px; bottom: 82px; display: flex; flex-direction: row; gap: 5px; z-index: 2; }
 /* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
    半透明底+细描边，浅色深图标、深色白图标，尺寸 30→26px 略收；
    hover 底色加深可辨，手机横排同一样式（触摸尺寸在 audit-fixes）。 */
@@ -1877,7 +1878,7 @@
   /* Doraemon 定制 v1.0.16：手机缩放按钮横排小圆钮贴左下角南太平洋空区
      （右上竖排压俄罗斯远东、右下压澳大利亚；左下 22px×3 横排宽约 74px，
      南美洲西岸在地图宽约 28% 处，390/360 下按钮右缘都够不到，不压陆地），
-     信息块手机隐藏走标题行小块；桌面竖排右下、信息左下不变。
+     信息块手机隐藏走标题行小块；桌面按钮在左下信息块上方横排。
      毛玻璃样式同桌面，尺寸见 audit-fixes。 */
   .world-map-zoom-controls { left: 6px; right: auto; top: auto; bottom: 6px; flex-direction: row; gap: 4px; }
   .world-map-zoom-controls button { width: 22px; height: 22px; font-size: 12px; }
