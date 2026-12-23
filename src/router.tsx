@@ -49,6 +49,11 @@ export const router = createBrowserRouter([
         element: suspended(<Traffic />),
       },
       {
+        // Doraemon 定制：/bandwidth 无独立页，带宽明细在流量页，直接接通不落 404。
+        path: "bandwidth",
+        element: <Navigate to="/traffic" replace />,
+      },
+      {
         path: "connections",
         element: suspended(<Connections />),
       },

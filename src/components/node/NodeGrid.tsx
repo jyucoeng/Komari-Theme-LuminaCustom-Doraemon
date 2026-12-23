@@ -206,7 +206,7 @@ function OverviewTopTooltip({ metric, rows }: { metric: OverviewTopMetricKey; ro
         return (
           <div key={node.uuid} className="overview-card-tooltip-row">
             <span className="overview-card-tooltip-track" style={style}>
-              <span className="overview-card-tooltip-name">{node.name}</span>
+              <span className="overview-card-tooltip-name" title={node.name}>{node.name}</span>
             </span>
             <strong className="overview-card-tooltip-value tabular">{format(node.value)}</strong>
           </div>
@@ -295,12 +295,16 @@ function HomeOverviewLive({
   nameByUuid,
   visibleUuidSet,
   visibleMeta,
+  selectedRegion,
+  onSelectRegion,
 }: {
   dense: boolean;
   onWarmTraffic: () => void;
   nameByUuid: Map<string, string>;
   visibleUuidSet: Set<string>;
   visibleMeta: NodeInfo[];
+  selectedRegion: string;
+  onSelectRegion: (code: string) => void;
 }) {
   const nodes = useHomeNodeSummaries(true);
   const visibleNodes = useMemo(
@@ -363,6 +367,8 @@ function HomeOverviewLive({
       onWarmTraffic={onWarmTraffic}
       nodes={visibleNodes}
       nameByUuid={nameByUuid}
+      selectedRegion={selectedRegion}
+      onSelectRegion={onSelectRegion}
     />
   );
 }
@@ -373,12 +379,16 @@ function HomeOverviewCards({
   onWarmTraffic,
   nodes,
   nameByUuid,
+  selectedRegion,
+  onSelectRegion,
 }: {
   overview: HomeOverview;
   dense: boolean;
   onWarmTraffic: () => void;
   nodes: HomeNodeSummary[];
   nameByUuid: Map<string, string>;
+  selectedRegion: string;
+  onSelectRegion: (code: string) => void;
 }) {
   // Doraemon 定制：顶部四卡显隐/顺序/标题/数值颜色可配置（主题设置「首页总览卡」）。
   const { overviewCards, showWorldMap } = useThemeSettings();
@@ -612,11 +622,34 @@ function HomeOverviewCards({
             </div>
           ))}
         </div>
-        {showWorldMap && <WorldMapCard nodes={nodes} />}
+        {showWorldMap && <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} />}
       </section>
       {/* Doraemon 定制：顶部四卡下方的汇总条隐藏（原自定义 Body CSS 隐藏段），
           四卡保留不动。 */}
     </>
+  );
+}
+
+// Doraemon 定制：回到顶部按钮，滚动超过一屏出现，右下角避开底部 IP 浮条。
+function BackToTopButton() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!visible) return null;
+  return (
+    <button
+      type="button"
+      className="back-to-top-btn"
+      aria-label="回到顶部"
+      title="回到顶部"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+    >
+      ↑
+    </button>
   );
 }
 
@@ -995,6 +1028,14 @@ export function NodeGrid() {
     ));
   }, [orderedUuids, mode]);
   const contentRevision = `${selectedGroup}${UUID_KEY_SEPARATOR}${selectedRegion}`;
+  // Doraemon 定制：清空全部筛选 = 分组+地区+状态+搜索+快速/字段条件全清。
+  const clearAllFilters = () => {
+    setSelectedGroup(HOME_ALL_GROUP);
+    setSelectedRegion(HOME_ALL_REGION);
+    filterState.clearFilter();
+  };
+  const hasGroupRegionFilter =
+    selectedGroup !== HOME_ALL_GROUP || selectedRegion !== HOME_ALL_REGION;
   const showGroupTabs =
     themeSettings.isReady && themeSettings.showGroupTabs && groupOptions.length > 0;
   const showHomeSort = sortEnabled && visibleStructures.length > 1;
@@ -1058,6 +1099,8 @@ export function NodeGrid() {
           nameByUuid={nameByUuid}
           visibleUuidSet={visibleUuidSet}
           visibleMeta={visibleMeta}
+          selectedRegion={selectedRegion}
+          onSelectRegion={setSelectedRegion}
         />
       )}
     </>
@@ -1106,12 +1149,14 @@ export function NodeGrid() {
       <NodeDataToolbar
         allNodes={baseSourceNodes}
         matchedCount={orderedUuids.length}
-        totalCount={baseSourceNodes.length}
+        totalCount={visibleStructures.length}
         metaByUuid={metaByUuid}
         metricsByUuid={metricsByUuid}
         nameByUuid={nameByUuid}
         sortState={sort}
         showSortInToolbar={!showHomeSort}
+        onClearAll={clearAllFilters}
+        externalFilterActive={hasGroupRegionFilter}
       />
       {orderedUuids.length === 0 && (
         <div className="home-empty-state" role="status" aria-live="polite">
@@ -1121,8 +1166,8 @@ export function NodeGrid() {
           </span>
           <button
             type="button"
-            className="node-toolbar-primary-btn mt-2"
-            onClick={filterState.clearFilter}
+            className="node-toolbar-primary-btn home-empty-clear-btn mt-2"
+            onClick={clearAllFilters}
           >
             清空全部筛选条件
           </button>
@@ -1137,6 +1182,7 @@ export function NodeGrid() {
           {cards}
         </div>
       )}
+      <BackToTopButton />
     </AttentionProvider>
   );
 }

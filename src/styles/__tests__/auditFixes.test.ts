@@ -50,3 +50,143 @@ describe("v1.0.1 审计修", () => {
     expect(todaySource).not.toContain("formatRate(totals.peakUp?.up.peak");
   });
 });
+
+// Doraemon 定制 v1.0.1 第二轮审计回归断言。
+const toolbarSource = readFileSync(
+  new URL("../../components/node/NodeDataToolbar.tsx", import.meta.url),
+  "utf8",
+);
+const sortSource = readFileSync(
+  new URL("../../components/node/HomeSortControl.tsx", import.meta.url),
+  "utf8",
+);
+const routerSource = readFileSync(new URL("../../router.tsx", import.meta.url), "utf8");
+const tokensCss = readFileSync(new URL("../tokens.css", import.meta.url), "utf8");
+const manifest = readFileSync(new URL("../../../komari-theme.json", import.meta.url), "utf8");
+
+describe("v1.0.1 第二轮审计修", () => {
+  it("数据动效旧新时序错开不叠影", () => {
+    expect(auditCss).toContain("45%, 100% { opacity: 0");
+    expect(auditCss).toContain("0%, 40% { opacity: 0");
+  });
+
+  it("字段数口径动态统一、字段面板限高滚动", () => {
+    expect(toolbarSource).toContain("${ALL_NODE_FIELD_IDS.length} 个字段");
+    expect(toolbarSource).not.toContain("64 个字段");
+    expect(sortSource).toContain("${HOME_SORT_FIELDS.length}项");
+    expect(auditCss).toContain(".node-toolbar-drawer.is-columns");
+    expect(auditCss).toContain("max-height: min(68vh, 640px)");
+    expect(manifest).not.toContain("64 个采集字段");
+    expect(manifest).toContain("65 个字段");
+  });
+
+  it("筛选单位靠拢、占位提亮、排序当前项深蓝、搜索清空醒目", () => {
+    expect(auditCss).toContain(".node-filter-value-input");
+    expect(auditCss).toContain("width: 112px");
+    expect(auditCss).toContain(".node-toolbar-input::placeholder");
+    expect(auditCss).toContain('.home-sort-item[data-active="true"]');
+    expect(auditCss).toContain(".node-toolbar-search-clear");
+  });
+
+  it("tooltip 下弹不遮标签行、TOP3 名称换行、404 底板、深色画布非纯黑", () => {
+    expect(auditCss).toContain(".server-health-chart-wrap .ping-bucket-tooltip");
+    expect(auditCss).toContain("top: calc(100% + 6px)");
+    expect(auditCss).toContain(".overview-card-tooltip-name");
+    expect(auditCss).toContain("overflow-wrap: anywhere");
+    expect(auditCss).toContain(".not-found-page");
+    expect(tokensCss).toContain("--bg-0: #0a0d12");
+    expect(tokensCss).not.toContain("--bg-0: #000000");
+  });
+
+  it("/bandwidth 接通流量页、访客搜索占位不提 IP", () => {
+    expect(routerSource).toContain('path: "bandwidth"');
+    expect(routerSource).toContain('to="/traffic"');
+    expect(toolbarSource).toContain("loggedIn ?");
+    expect(toolbarSource).toContain("搜索节点名称、系统、标签...");
+  });
+});
+
+// Doraemon 定制 v1.0.1 第三轮审计回归断言。
+const gridSource = readFileSync(
+  new URL("../../components/node/NodeGrid.tsx", import.meta.url),
+  "utf8",
+);
+const mapSource = readFileSync(
+  new URL("../../components/node/WorldMapCard.tsx", import.meta.url),
+  "utf8",
+);
+const loadChartSource = readFileSync(
+  new URL("../../components/instance/LoadChart.tsx", import.meta.url),
+  "utf8",
+);
+const pingChartSource = readFileSync(
+  new URL("../../components/instance/PingChart.tsx", import.meta.url),
+  "utf8",
+);
+
+describe("v1.0.1 第三轮审计修", () => {
+  it("清空全部含分组地区、计数分母为总数", () => {
+    expect(gridSource).toContain("clearAllFilters");
+    expect(gridSource).toContain("setSelectedGroup(HOME_ALL_GROUP)");
+    expect(gridSource).toContain("setSelectedRegion(HOME_ALL_REGION)");
+    expect(gridSource).toContain("totalCount={visibleStructures.length}");
+    expect(toolbarSource).toContain("onClearAll ?? clearFilter");
+  });
+
+  it("地图点国家联动地区筛选、拖动 CTM 跟手", () => {
+    expect(mapSource).toContain("toggleRegion");
+    expect(mapSource).toContain('selectedRegion === code ? "__all__" : code');
+    expect(mapSource).toContain("getScreenCTM");
+    expect(auditCss).toContain(".world-map-country.is-selected");
+  });
+
+  it("详情图表悬停不联动（无 cursor.sync）", () => {
+    expect(loadChartSource).not.toContain('sync: { key: "load-sync"');
+    expect(pingChartSource).not.toContain('sync: { key: "ping-sync"');
+  });
+
+  it("空状态按钮加大、回到顶部、访客按钮完整可见", () => {
+    expect(auditCss).toContain(".home-empty-clear-btn");
+    expect(auditCss).toContain(".back-to-top-btn");
+    expect(gridSource).toContain("BackToTopButton");
+    expect(auditCss).toContain(":root .visitor-handle");
+    expect(auditCss).toContain("left: 8px");
+  });
+});
+
+// Doraemon 定制：国旗前移 + 手机模式回归断言。
+const nodeCardSource = readFileSync(
+  new URL("../../components/node/NodeCard.tsx", import.meta.url),
+  "utf8",
+);
+const miniCardSource = readFileSync(
+  new URL("../../components/node/MiniNodeCard.tsx", import.meta.url),
+  "utf8",
+);
+const compactCardSource = readFileSync(
+  new URL("../../components/node/CompactNodeCard.tsx", import.meta.url),
+  "utf8",
+);
+
+describe("国旗前移与手机模式", () => {
+  it("大/小/mini 状态点→国旗→名称，右上角无国旗", () => {
+    const flagAt = nodeCardSource.indexOf("<Flag region={node.region} size={20} />");
+    const titleAt = nodeCardSource.indexOf('className="server-card-title-link"');
+    expect(flagAt).toBeGreaterThan(0);
+    expect(flagAt).toBeLessThan(titleAt);
+    expect(nodeCardSource.match(/<Flag /g)).toHaveLength(1);
+    expect(compactCardSource.indexOf("<Flag")).toBeLessThan(
+      compactCardSource.indexOf('className="compact-node-title"'),
+    );
+    expect(miniCardSource).toContain('className="server-status-dot"');
+    expect(miniCardSource.indexOf("<Flag")).toBeLessThan(
+      miniCardSource.indexOf('className="mini-node-title"'),
+    );
+  });
+
+  it("手机回到顶部避浮条、缩放按钮触摸目标、工具栏按钮高", () => {
+    expect(auditCss).toContain("bottom: 132px");
+    expect(auditCss).toContain("width: 34px");
+    expect(auditCss).toContain("min-height: 36px");
+  });
+});

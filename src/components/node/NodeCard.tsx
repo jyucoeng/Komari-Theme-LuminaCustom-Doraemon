@@ -224,6 +224,8 @@ function NodeCardHeader({
             title={isOffline ? "离线" : "在线"}
             aria-hidden
           />
+          {/* Doraemon 定制：国旗移到节点名前（状态点→国旗→名称），右上角只留系统图标。 */}
+          <Flag region={node.region} size={20} />
           <Link
             to={`/instance/${encodeURIComponent(node.uuid)}`}
             className="server-card-title-link"
@@ -241,7 +243,6 @@ function NodeCardHeader({
             >
               <OsLogo value={node.os} size={17} />
             </Link>
-            <Flag region={node.region} size={20} />
           </span>
         </div>
         {/* Doraemon 定制：离线卡胶囊行只留分组——在线天数、IPv4/IPv6、

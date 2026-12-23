@@ -398,8 +398,7 @@ function buildBaseOptions({
     padding: [8, 12, 10, 2],
     cursor: {
       drag: { x: true, y: false, dist: 8 },
-      // 同 key 的图表共享光标：悬停任一子图时，其余子图同步显示同一时间点的 tooltip。
-      sync: { key: "load-sync", setSeries: false },
+      // Doraemon 定制：悬停只显示当前图 tooltip，不跨图联动（不设 cursor.sync）。
     },
     legend: { show: false },
     scales: {

@@ -390,7 +390,6 @@ export function PingChart({
       cursor: {
         drag: { x: true, y: false, dist: 8 },
         // 与下方丢包率图共享光标：悬停任一图时两图同时显示该时间点的详情。
-        sync: { key: "ping-sync", setSeries: false },
       },
       legend: { show: false },
       scales: {
@@ -507,7 +506,6 @@ export function PingChart({
       padding: [6, 14, 8, 2],
       cursor: {
         drag: { x: true, y: false, dist: 8 },
-        sync: { key: "ping-sync", setSeries: false },
       },
       legend: { show: false },
       scales: {

@@ -25,6 +25,7 @@ export function AppShell() {
   const isDataRoute =
     normalizedPath === "/" ||
     normalizedPath === "/traffic" ||
+    normalizedPath === "/connections" ||
     normalizedPath.startsWith("/instance/");
   const isCheckingAccess =
     isDataRoute &&

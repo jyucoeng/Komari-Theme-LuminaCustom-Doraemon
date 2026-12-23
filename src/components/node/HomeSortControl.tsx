@@ -143,7 +143,7 @@ export function HomeSortControl({ state }: { state: HomeSortControlState }) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜索排序字段 (64项)..."
+              placeholder={`搜索排序字段 (${HOME_SORT_FIELDS.length}项)...`}
               className="home-sort-search-input"
               aria-label="搜索排序字段"
             />

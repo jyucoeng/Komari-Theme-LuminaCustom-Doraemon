@@ -70,6 +70,13 @@ function MiniHeader({
   const detailHref = `/instance/${encodeURIComponent(node.uuid)}`;
   return (
     <header className="mini-node-header">
+      {/* Doraemon 定制：mini 与大/小一致，状态点→国旗→名称。 */}
+      <span
+        className="server-status-dot"
+        data-online={isOffline ? "false" : "true"}
+        title={isOffline ? "离线" : "在线"}
+        aria-hidden
+      />
       <Flag region={node.region} size={14} />
       <Link
         to={detailHref}

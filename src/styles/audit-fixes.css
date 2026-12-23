@@ -188,3 +188,220 @@
 :root .app-main {
   padding-bottom: 96px;
 }
+
+/* ── 第二轮审计（v1.0.1 内继续） ── */
+
+/* 1 数据动效重影：旧值先淡出滑走、新值后淡入（时序错开，不再同框叠影），
+   首位不再重叠发虚；等宽数字防宽度抖动。动效默认仍开（设置帮助已写明）。 */
+:root .native-roll-value {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes native-roll-old-up {
+  0% { opacity: 1; transform: translateY(0); }
+  45%, 100% { opacity: 0; transform: translateY(-0.42em); }
+}
+@keyframes native-roll-new-up {
+  0%, 40% { opacity: 0; transform: translateY(0.42em); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes native-roll-old-down {
+  0% { opacity: 1; transform: translateY(0); }
+  45%, 100% { opacity: 0; transform: translateY(0.42em); }
+}
+@keyframes native-roll-new-down {
+  0%, 40% { opacity: 0; transform: translateY(-0.42em); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 2 字段选择面板限高内部滚动：不再把卡片区下推近一屏，头部粘住方便关闭。 */
+:root .node-toolbar-drawer.is-columns {
+  max-height: min(68vh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root .node-toolbar-drawer.is-columns .node-toolbar-drawer-head {
+  position: sticky;
+  top: -14px;
+  z-index: 2;
+  padding-top: 14px;
+  margin-top: -14px;
+  background: var(--surface-elev);
+}
+
+/* 3 筛选面板：值输入框定宽、% 单位紧贴输入框、删除×紧随其后不再被推到最右；
+   占位文字两模式都提亮（次文字色 + 不透明），深色不再看不清。 */
+:root .node-filter-value-group {
+  flex: 0 1 auto;
+  gap: 4px;
+}
+:root .node-filter-value-input {
+  width: 112px;
+  flex: 0 1 112px;
+}
+:root .node-filter-unit {
+  margin-left: 0;
+  color: var(--text-secondary);
+}
+:root .node-filter-rule-remove {
+  margin-left: 2px;
+  color: var(--text-secondary);
+}
+:root .node-toolbar-input::placeholder,
+:root .node-toolbar-search-input::placeholder,
+:root .home-sort-search-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+/* 4 排序菜单当前项：深蓝底白字高亮（全站选中深蓝 #3053d6），浅深都可辨；
+   hover 在当前项上保持深蓝不被 hover 底盖掉。 */
+:root .home-sort-item[data-active="true"] {
+  background: #3053d6;
+  color: #ffffff;
+  font-weight: 700;
+}
+:root .home-sort-item[data-active="true"]:hover,
+:root .home-sort-item[data-active="true"]:focus-visible {
+  background: #2a49c4;
+  color: #ffffff;
+}
+:root .home-sort-item[data-active="true"] svg {
+  color: #ffffff;
+}
+
+/* 5 搜索清空按钮更醒目：淡底圆钮 + 次文字色，有输入时一眼可见。 */
+:root .node-toolbar-search-clear,
+:root .home-sort-search-clear {
+  width: 22px;
+  height: 22px;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+}
+
+/* 6 延迟/丢包 tooltip 改到柱带下方弹出，不再遮挡上方「延迟/丢包率」标签
+   与数值行（大/小/mini 三视图；列表 portal 锚点保持原上下翻转逻辑）。 */
+:root .server-health-chart-wrap .ping-bucket-tooltip,
+:root .compact-node-health-bars .ping-bucket-tooltip,
+:root .mini-health-bars-wrap .ping-bucket-tooltip {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+
+/* 8 404 页：玻璃面板底 + 圆角，浅深色都正常显示不黑闪（深色画布已改近黑蓝灰）。 */
+:root .not-found-page {
+  margin: 24px auto;
+  max-width: 560px;
+  padding: 48px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+/* 9 总览 TOP3 浮层：节点名完整换行显示（另有 title），行底纹加深、
+   名字用主文字色，浅深都可读。 */
+:root .overview-card-tooltip {
+  background: var(--surface-elev);
+}
+:root .overview-card-tooltip-row {
+  align-items: flex-start;
+}
+:root .overview-card-tooltip-name {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+:root .overview-card-tooltip-track::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--metric-accent) 42%, transparent),
+    color-mix(in srgb, var(--metric-accent) 26%, transparent)
+  );
+}
+
+/* ── 第三轮审计 ── */
+/* 2 地图选中国家：深蓝描边+点放大，与地区胶囊选中态呼应；拖动跟手靠 CTM 换算（代码）。 */
+:root .world-map-country.is-selected {
+  stroke: #3053d6;
+  stroke-width: 1.6;
+}
+:root .world-map-point.is-selected .world-map-dot {
+  stroke: #3053d6;
+  stroke-width: 2.5;
+}
+:root .world-map-svg {
+  touch-action: none;
+  cursor: grab;
+}
+:root .world-map-svg:active {
+  cursor: grabbing;
+}
+/* 6 空状态清空按钮字号加大、触摸目标够大。 */
+:root .home-empty-clear-btn {
+  font-size: 14px;
+  padding: 9px 18px;
+  min-height: 40px;
+}
+/* 7 回到顶部：右下角、IP 浮条上方不重叠，浅深都可辨。 */
+:root .back-to-top-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 76px;
+  z-index: 47;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface-elev) 94%, transparent);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+:root .back-to-top-btn:hover {
+  background: #3053d6;
+  color: #ffffff;
+}
+/* 8 访客按钮完整可见：离开左缘 8px、四边描边、圆角，不再半隐藏/缩放。 */
+:root .visitor-handle {
+  left: 8px;
+  border-left: 1px solid var(--hairline);
+  border-radius: 10px;
+  opacity: 1;
+  transform: none;
+}
+
+/* ── 手机模式审计（390/360px 浅深实测） ── */
+@media (max-width: 640px) {
+  /* 回到顶部避开底部 IP 浮条（浮条居中近满宽），上移到浮条上方。 */
+  :root .back-to-top-btn {
+    bottom: 132px;
+    right: 12px;
+  }
+  /* 地图缩放按钮触摸目标 24→34px。 */
+  :root .world-map-zoom-controls button {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+  /* 标题口号完整显示不裁 emoji，允许缩小字号。 */
+  :root .home-brand-slogan {
+    overflow: visible;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  /* 分组/地区横滚栏右缘渐隐，提示可横滑（360px 下 JP 等被切时可感知）。 */
+  :root .home-group-tabs,
+  :root .home-region-tabs {
+    mask-image: linear-gradient(90deg, #000 92%, transparent);
+  }
+  /* 工具栏按钮触摸高至少 36px。 */
+  :root .node-toolbar-btn,
+  :root .node-toolbar-status-pill {
+    min-height: 36px;
+  }
+}

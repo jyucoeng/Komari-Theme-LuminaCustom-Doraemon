@@ -7,7 +7,20 @@ import { aggregateWorldMapRegions, type WorldMapRegion } from "@/utils/worldMap"
 import { WORLD_COUNTRY_PATHS } from "./worldCountryPaths";
 import { WORLD_LAND_PATH } from "./worldLandPath";
 
-export function WorldMapCard({ nodes }: { nodes: HomeNodeSummary[] }) {
+export function WorldMapCard({
+  nodes,
+  selectedRegion,
+  onSelectRegion,
+}: {
+  nodes: HomeNodeSummary[];
+  // Doraemon 定制：点国家联动地区筛选（再点同一国家取消），与地区胶囊同一状态。
+  selectedRegion?: string;
+  onSelectRegion?: (code: string) => void;
+}) {
+  const toggleRegion = (code: string) => {
+    setHoveredCode(code);
+    onSelectRegion?.(selectedRegion === code ? "__all__" : code);
+  };
   const regions = useMemo(() => aggregateWorldMapRegions(nodes), [nodes]);
   const lit = regions.filter((r) => r.state === "online").length;
   // Doraemon 定制：当前悬停的地区，右下角信息块与发光点放大共用。
@@ -85,8 +98,9 @@ export function WorldMapCard({ nodes }: { nodes: HomeNodeSummary[] }) {
     }
     if (pointersRef.current.size === 1 && zoom.k > 1) {
       // 单指/鼠标拖动平移（屏幕像素换算 viewBox 单位）。
-      const rect = event.currentTarget.getBoundingClientRect();
-      const scale = 1000 / rect.width;
+      // 用 CTM 实际比例换算（meet 留边时 rect 宽不等于地图宽），拖动 1:1 跟手。
+      const ctm = event.currentTarget.getScreenCTM();
+      const scale = ctm && ctm.a !== 0 ? 1 / ctm.a : 1000 / event.currentTarget.getBoundingClientRect().width;
       const dx = (event.clientX - prev.x) * scale;
       const dy = (event.clientY - prev.y) * scale;
       if (Math.abs(event.clientX - prev.x) + Math.abs(event.clientY - prev.y) > 2) dragMovedRef.current = true;
@@ -136,9 +150,10 @@ export function WorldMapCard({ nodes }: { nodes: HomeNodeSummary[] }) {
               <path
                 key={`country-${r.code}`}
                 d={WORLD_COUNTRY_PATHS[r.code]}
-                className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}`}
+                className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
                 onMouseEnter={() => setHoveredCode(r.code)}
-                onClick={() => setHoveredCode(r.code)}
+                onMouseLeave={() => setHoveredCode(null)}
+                onClick={() => toggleRegion(r.code)}
               >
                 <title>{label(r)}</title>
               </path>
@@ -147,9 +162,10 @@ export function WorldMapCard({ nodes }: { nodes: HomeNodeSummary[] }) {
           {regions.map((r) => (
             <g
               key={r.code}
-              className={`world-map-point is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}`}
+              className={`world-map-point is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
               onMouseEnter={() => setHoveredCode(r.code)}
-              onClick={() => setHoveredCode(r.code)}
+                onMouseLeave={() => setHoveredCode(null)}
+              onClick={() => toggleRegion(r.code)}
             >
               <title>{label(r)}</title>
               <circle cx={r.x} cy={r.y} r={16} className="world-map-halo" />

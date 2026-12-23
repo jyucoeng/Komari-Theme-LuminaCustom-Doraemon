@@ -115,7 +115,7 @@
   --dark-depth: 100;
 
   /* 画布固定纯黑(AMOLED-friendly)；--dark-depth 继续控制卡片与边框的层级深度。 */
-  --bg-0: #000000;
+  --bg-0: #0a0d12; /* Doraemon 定制：深色画布用近黑蓝灰而非纯黑，切页/404 不再纯黑闪烁 */
 
   --surface: color-mix(in srgb, #262c36, #080a0d calc(var(--dark-depth, 0) * 1%));
   --surface-elev: color-mix(in srgb, #2a313c, #101318 calc(var(--dark-depth, 0) * 1%));

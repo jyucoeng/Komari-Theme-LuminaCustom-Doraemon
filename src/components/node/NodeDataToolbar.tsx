@@ -12,6 +12,7 @@ import {
 import type { NodeInfo, NodeMetrics } from "@/types/komari";
 import type { HomeNodeSummary } from "@/services/wsStore";
 import { useListColumns } from "@/hooks/useListColumns";
+import { useAuth } from "@/hooks/useAuth";
 import { useNodeFilter } from "@/hooks/useNodeFilter";
 import type { HomeSortControlState } from "@/hooks/useHomeSort";
 import { useViewMode } from "@/hooks/useViewMode";
@@ -217,6 +218,9 @@ export interface NodeDataToolbarProps {
   nameByUuid: ReadonlyMap<string, string>;
   sortState: HomeSortControlState;
   showSortInToolbar: boolean;
+  // Doraemon 定制：清空全部（含分组/地区）与外部筛选激活态，由 NodeGrid 注入。
+  onClearAll?: () => void;
+  externalFilterActive?: boolean;
 }
 
 export function NodeDataToolbar({
@@ -228,10 +232,14 @@ export function NodeDataToolbar({
   nameByUuid,
   sortState,
   showSortInToolbar,
+  onClearAll,
+  externalFilterActive,
 }: NodeDataToolbarProps) {
   const { mode, setMode, device } = useViewMode();
   const isMobile = device === "mobile";
   const filterState = useNodeFilter();
+  // Doraemon 定制：访客搜索占位不提 IP，避免提示按 IP 反查；登录后才显示 IP 字样。
+  const loggedIn = useAuth().data?.logged_in === true;
   const columnState = useListColumns();
   const [activePanel, setActivePanel] = useState<"filter" | "columns" | null>(null);
   const [columnSearch, setColumnSearch] = useState("");
@@ -352,7 +360,7 @@ export function NodeDataToolbar({
             type="search"
             value={filter.keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder={isMobile ? "搜索节点名称、系统、IP、标签..." : "搜索节点名称、系统、CPU/GPU、IP、地区、标签、备注..."}
+            placeholder={loggedIn ? (isMobile ? "搜索节点名称、系统、IP、标签..." : "搜索节点名称、系统、CPU/GPU、IP、地区、标签、备注...") : (isMobile ? "搜索节点名称、系统、标签..." : "搜索节点名称、系统、CPU/GPU、地区、标签、备注...")}
             className="node-toolbar-search-input"
             aria-label="搜索节点任意字段"
           />
@@ -440,7 +448,7 @@ export function NodeDataToolbar({
       </div>
 
       {/* 已生效筛选与排序状态条 */}
-      {(isFilterActive || sortState.field !== "default") && (
+      {(isFilterActive || externalFilterActive || sortState.field !== "default") && (
         <div className="node-toolbar-active-bar" role="status" aria-live="polite">
           <span className="node-toolbar-match-count tabular">
             显示 <strong>{matchedCount}</strong> / {totalCount} 台节点
@@ -500,11 +508,11 @@ export function NodeDataToolbar({
             )}
           </div>
 
-          {isFilterActive && (
+          {(isFilterActive || externalFilterActive) && (
             <button
               type="button"
               className="node-toolbar-reset-link"
-              onClick={clearFilter}
+              onClick={onClearAll ?? clearFilter}
             >
               <RotateCcw size={12} />
               <span>清空筛选</span>
@@ -612,7 +620,7 @@ export function NodeDataToolbar({
       {activePanel === "columns" && (
         <div
           id={columnPanelId}
-          className="node-toolbar-drawer motion-overlay-enter"
+          className="node-toolbar-drawer is-columns motion-overlay-enter"
           role="region"
           aria-label="列表显示字段定制器"
         >
@@ -741,7 +749,7 @@ export function NodeDataToolbar({
               type="search"
               value={columnSearch}
               onChange={(e) => setColumnSearch(e.target.value)}
-              placeholder="搜索 64 个字段名称、简称、ID 或说明..."
+              placeholder={`搜索 ${ALL_NODE_FIELD_IDS.length} 个字段名称、简称、ID 或说明...`}
               className="node-toolbar-search-input"
               aria-label="搜索可显示字段"
             />
@@ -757,7 +765,7 @@ export function NodeDataToolbar({
             )}
           </div>
 
-          {/* 按分类展示全部 64 个字段复选框 */}
+          {/* 按分类展示全部字段复选框（数量以字段定义为准） */}
           <div className="node-columns-categories">
             {NODE_FIELD_CATEGORIES.map((category) => {
               const items = filteredFieldDefinitions.filter((d) => d.category === category);

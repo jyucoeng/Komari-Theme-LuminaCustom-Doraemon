@@ -8,7 +8,7 @@
     <meta
       name="keywords"
       content="Komari-Theme-LuminaLite, LuminaLite, server monitor, real-time server status, server performance dashboard, monitoring tool" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0a0d12" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="" />
@@ -49,7 +49,7 @@
         document.documentElement.dataset.appearance = resolved;
         document.documentElement.style.colorScheme = resolved;
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = resolved === "dark" ? "#000000" : "#F5F5F7";
+        if (meta) meta.content = resolved === "dark" ? "#0a0d12" : "#F5F5F7";
 
         try {
           const rawDepth = localStorage.getItem("komaritheme:dark-depth");

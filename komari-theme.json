@@ -247,8 +247,8 @@
         "type": "richtext",
         "default": "node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network",
         "help": {
-          "zh-CN": "列表视图默认展示的字段列 ID（逗号或换行分隔）。访客也可在前端点击「字段」按钮自主勾选、拖拽调整全部 64 个采集字段的显示顺序。 默认：「node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network」。",
-          "en": "Comma or newline separated column IDs for list view. Visitors can also customize all 64 fields directly in the UI. Default: \"node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network\"."
+          "zh-CN": "列表默认字段列 ID（逗号/换行分隔），前端「字段」可勾选全部 65 个字段。默认：「node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network」。",
+          "en": "Comma or newline separated column IDs for list view. Visitors can also customize all 65 fields directly in the UI. Default: \"node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network\"."
         }
       },
       {
@@ -273,7 +273,7 @@
         "type": "string",
         "default": "https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php",
         "help": {
-          "zh-CN": "留空则不显示。可用 浅色图|深色图 分别为两种外观设置。建议 WebP/JPEG，单图 ≤ 200KB。 默认：「https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php」。",
+          "zh-CN": "留空不显示，可用 浅色图|深色图 分别设置，建议 ≤200KB。默认：「https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php」。",
           "en": "Empty = none. Use light|dark for per-appearance URLs. Default: \"https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php\"."
         }
       },
@@ -299,7 +299,7 @@
         "type": "string",
         "default": "cover,center",
         "help": {
-          "zh-CN": "格式 size,position。size: cover / contain / auto；position: top / center / bottom。例如 cover,center。 默认：「cover,center」。",
+          "zh-CN": "格式 size,position，如 cover,center。size: cover/contain/auto；position: top/center/bottom。默认：「cover,center」。",
           "en": "Format size,position. size=cover|contain|auto; position=top|center|bottom. Default: \"cover,center\"."
         }
       },
@@ -312,7 +312,7 @@
         "type": "number",
         "default": 62,
         "help": {
-          "zh-CN": "所有块状元素（节点卡/标题栏/筛选栏/详情卡/弹窗/访客卡等）玻璃不透明度 0–100。浅色下限 82、深色下限 85，调更低按下限显示防背景透字。旧默认 100 会自动迁移到 62。 默认：62。",
+          "zh-CN": "玻璃块不透明度 0–100（浅下限 82、深下限 85 防透字，旧默认 100 自动迁移）。默认：62。",
           "en": "Glass opacity 0-100 for all blocks. Light floor 82, dark floor 85 to keep text readable over background images. Old default 100 migrates to 62. Default: 62."
         }
       },
@@ -723,7 +723,7 @@
         "type": "string",
         "default": "#991b1b",
         "help": {
-          "zh-CN": "纯超时（有样本但全部失败）的延迟柱颜色，6 位十六进制，默认深红 #991b1b，比大红 #e60012 还深；无样本仍为浅灰。留空/非法回落默认。 默认：「#991b1b」。",
+          "zh-CN": "纯超时延迟柱颜色（6 位十六进制），无样本为浅灰，留空/非法回落。默认：「#991b1b」。",
           "en": "Latency bar color for pure timeouts (samples exist but all failed), 6-digit hex, default deep red #991b1b, deeper than big red #e60012; no-sample bars stay light gray. Empty/invalid = default. Default: \"#991b1b\"."
         }
       },
@@ -939,7 +939,7 @@
         "type": "switch",
         "default": true,
         "help": {
-          "zh-CN": "总览区右半世界地图（左半总览小卡 3 行 3 列共 9 张），按节点地区点亮（在线橙金、全离线红色）；关掉后总览卡变大，按指定的指标个数弹性平铺（4 个一行、8 个 4×2），指定 9 个时去掉最后一个显示 8 个。 默认：开。",
+          "zh-CN": "总览右半世界地图，按地区点亮；关掉后总览卡弹性平铺（9 个时显示 8 个）。默认：开。",
           "en": "World map on the right half of the overview (9 small cards 3x3 on the left), regions lit by node location; when off, cards spread full-width by configured count (4 in a row, 8 as 4x2; 9 configured drops the last). Default: on."
         }
       },
@@ -1514,7 +1514,7 @@
         "options": "original,top,bottom",
         "default": "original",
         "help": {
-          "zh-CN": "离线节点在首页/列表中的位置：original=原位置（按当前排序，不额外挪动），top=置顶，bottom=置底。按「在线状态」排序时以排序方向为准。 默认：「original」（原位置）。",
+          "zh-CN": "离线节点位置：original=原位置，top=置顶，bottom=置底；按在线状态排序时以排序为准。默认：「original」。",
           "en": "Where offline nodes sit on home/list: original = keep sorted position, top = pin to top, bottom = sink to bottom. Sorting by online status overrides this. Default: \"original\"."
         }
       },
@@ -1736,7 +1736,7 @@
         "type": "string",
         "default": "large,compact,mini",
         "help": {
-          "zh-CN": "一个设置项里管四个视图：填要显示三网胶囊的视图，逗号分隔。large=大卡，compact=小视图，mini=mini，list=列表；删掉哪个哪个就不显示，留空=四视图都不显示。延迟/丢包图不受影响。 默认：「large,compact,mini」（大卡/小视图/mini 显示、列表不显示）。",
+          "zh-CN": "填要显示三网胶囊的视图，逗号分隔：large/compact/mini/list，删哪个哪个不显示，留空全不显示。默认：「large,compact,mini」。",
           "en": "One setting for all four views: list the views that show carrier capsules, comma-separated. large, compact, mini, list; remove a view to hide it there, empty hides all four. Latency/loss charts are unaffected. Default: \"large,compact,mini\" (list hidden)."
         }
       },
