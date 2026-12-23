@@ -353,9 +353,11 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   overviewValueColor: "",
   enableBackgroundImage: true,
   // Doraemon 定制 v1.0.23：浅色粉云图改名 bg-light-pink.webp 防浏览器缓存旧同名图
-  // （v1.0.17 等高线曾占 bg-light.webp，强刷不清），深色自带图不变；
+  // （v1.0.17 等高线曾占 bg-light.webp，强刷不清）。
+  // Doraemon 定制 v1.0.27：深色换纯色星空 bg-dark-starry.webp（深蓝底稀疏星点，
+  // 无树影不花），改名防缓存旧 bg-dark.webp 树影图；旧默认自动迁移，自定义保留。
   // 纯色蓝灰渐变+极淡点阵纹理作无图（清空/关闭/加载失败）回退，自定义仍优先。
-  backgroundImage: "/images/bg-light-pink.webp|/images/bg-dark.webp",
+  backgroundImage: "/images/bg-light-pink.webp|/images/bg-dark-starry.webp",
   backgroundImageMobile: "",
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
   backgroundColorLight: "#e8edf4",
@@ -497,19 +499,26 @@ function normalizeBrandAvatarUrl(value: unknown): string {
 // 主题自带同源小图；用户填的其他自定义背景原样保留、优先。
 const LEGACY_BACKGROUND_VALUES = new Set([
   "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg",
-  // v1.0.21：v1.0.18–1.0.20 旧默认（浅色无图|深色自带图）迁移回粉云浅色+深色自带图。
+  // v1.0.21：v1.0.18–1.0.20 旧默认（浅色无图|深色旧图）迁移回粉云浅色+深色星空。
   "|/images/bg-dark.webp",
   // v1.0.23：旧默认整组（桌面/移动都可能已保存此值）迁移到改名后的粉云图，
   // 避开浏览器对旧同名路径的缓存；移动端按下方规则迁移为留空沿用桌面端。
   "/images/bg-light.webp|/images/bg-dark.webp",
+  // v1.0.27：v1.0.23–1.0.26 旧默认整组迁移到深色纯色星空，移动端迁移为留空沿用桌面。
+  "/images/bg-light-pink.webp|/images/bg-dark.webp",
 ]);
 
-// Doraemon 定制 v1.0.23：浅色段单独是旧同名路径时只换该段（如旧浅色|自定义深色、
-// 只填旧浅色一张），另一段自定义原样保留。
-function migrateLegacyLightSegment(url: string): string {
+// Doraemon 定制 v1.0.23/v1.0.27：任一段单独是旧同名路径时只换该段
+// （如旧浅色|自定义深色、自定义浅色|旧深色、只填旧图一张），另一段自定义原样保留。
+function migrateLegacyBackgroundSegments(url: string): string {
   return url
     .split("|")
-    .map((part) => (part.trim() === "/images/bg-light.webp" ? "/images/bg-light-pink.webp" : part))
+    .map((part) => {
+      const trimmed = part.trim();
+      if (trimmed === "/images/bg-light.webp") return "/images/bg-light-pink.webp";
+      if (trimmed === "/images/bg-dark.webp") return "/images/bg-dark-starry.webp";
+      return part;
+    })
     .join("|");
 }
 
@@ -525,7 +534,7 @@ function normalizeBackgroundSetting(value: unknown, isMobile: boolean): string {
   if (value == null) return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
   const url = normalizeBackgroundUrl(value);
   if (isLegacyRandomBackground(url)) return DEFAULT_THEME_SETTINGS.backgroundImage;
-  if (!LEGACY_BACKGROUND_VALUES.has(url)) return migrateLegacyLightSegment(url);
+  if (!LEGACY_BACKGROUND_VALUES.has(url)) return migrateLegacyBackgroundSegments(url);
   // 移动端旧值迁移为留空，沿用桌面端本地图，不重复下载。
   return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
 }
