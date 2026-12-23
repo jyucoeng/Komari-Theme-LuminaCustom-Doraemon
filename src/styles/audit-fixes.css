@@ -676,3 +676,13 @@
 .instance-spec-value {
   color: var(--metric-value-color);
 }
+
+/* Doraemon 定制 v1.0.26：数值统一小数点后 2 位后变长，窄位收紧防截断——
+   带宽副行 12px（同单位已合并单位）；360px 总览数值 18px、三网胶囊
+   内边距收窄，390px 不受影响。 */
+:root .overview-card[data-metric="bandwidth"] .overview-card-sub { font-size: 12px; }
+@media (max-width: 380px) {
+  :root .home-overview.has-world-map .overview-cards-grid .overview-card-value,
+  :root .overview-cards-grid .overview-card-value { font-size: 18px; }
+  :root .ping-task-tab { padding-inline: 4px; gap: 3px; font-size: 10px; }
+}

@@ -302,7 +302,7 @@ function NodeMetricSection({
       <MetricBar
         icon={<Cpu size={13} strokeWidth={2} />}
         label="CPU"
-        valueText={node.cpuPct.toFixed(1)}
+        valueText={node.cpuPct.toFixed(2)}
         unit="%"
         detailText={`${node.load1.toFixed(2)}, ${node.load5.toFixed(2)}, ${node.load15.toFixed(2)}`}
         fraction={node.cpuPct / 100}
@@ -311,7 +311,7 @@ function NodeMetricSection({
       <MetricBar
         icon={<MemoryStick size={13} strokeWidth={2} />}
         label="内存"
-        valueText={node.ramPct.toFixed(1)}
+        valueText={node.ramPct.toFixed(2)}
         unit="%"
         detailText={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
@@ -320,7 +320,7 @@ function NodeMetricSection({
       <MetricBar
         icon={<HardDrive size={13} strokeWidth={2} />}
         label="硬盘"
-        valueText={node.diskPct.toFixed(1)}
+        valueText={node.diskPct.toFixed(2)}
         unit="%"
         detailText={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
@@ -331,7 +331,7 @@ function NodeMetricSection({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "不限" : (traffic.fraction * 100).toFixed(1)}
+        valueText={unlimited ? "不限" : (traffic.fraction * 100).toFixed(2)}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
         fraction={traffic.fraction}
@@ -500,7 +500,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
             >
               {ping.lastValue != null ? (
                 <>
-                  {Math.round(ping.lastValue)}
+                  {ping.lastValue.toFixed(2)}
                   <span className="server-health-unit">ms</span>
                 </>
               ) : (
@@ -543,7 +543,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
             <span className="server-health-value tabular" style={{ color: lossColor }}>
               {ping.loss != null ? (
                 <>
-                  {ping.loss.toFixed(1)}
+                  {ping.loss.toFixed(2)}
                   <span className="server-health-unit">%</span>
                 </>
               ) : (

@@ -1,16 +1,13 @@
 import { getExpireDaysRemaining, LONG_TERM_EXPIRE_DAYS } from "@/utils/format";
 
-const INT_PRICE_FORMATTER = new Intl.NumberFormat("zh-CN", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-const DECIMAL_PRICE_FORMATTER = new Intl.NumberFormat("zh-CN", {
+// Doraemon 定制 v1.0.26：价格也统一小数点后 2 位（$10.00/月、$0.79/一次性）。
+const PRICE_FORMATTER = new Intl.NumberFormat("zh-CN", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
 function formatPriceNumber(value: number) {
-  return (Number.isInteger(value) ? INT_PRICE_FORMATTER : DECIMAL_PRICE_FORMATTER).format(value);
+  return PRICE_FORMATTER.format(value);
 }
 
 function isLongTermExpire(value: string | number | null | undefined) {

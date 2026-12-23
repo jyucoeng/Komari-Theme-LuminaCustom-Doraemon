@@ -120,26 +120,26 @@ export function evaluateNodeAttention(
   };
 
   if (crossed(input.cpuPct, thresholds.cpuPct, "over", wasHit("cpu"), PERCENT_HYSTERESIS)) {
-    hit("cpu", `CPU ${Math.round(input.cpuPct)}%`);
+    hit("cpu", `CPU ${input.cpuPct.toFixed(2)}%`);
   }
   if (crossed(input.ramPct, thresholds.memoryPct, "over", wasHit("memory"), PERCENT_HYSTERESIS)) {
-    hit("memory", `内存 ${Math.round(input.ramPct)}%`);
+    hit("memory", `内存 ${input.ramPct.toFixed(2)}%`);
   }
   if (crossed(input.diskPct, thresholds.diskPct, "over", wasHit("disk"), PERCENT_HYSTERESIS)) {
-    hit("disk", `磁盘 ${Math.round(input.diskPct)}%`);
+    hit("disk", `磁盘 ${input.diskPct.toFixed(2)}%`);
   }
   if (
     input.loss != null &&
     crossed(input.loss, thresholds.lossPct, "over", wasHit("loss"), LOSS_HYSTERESIS)
   ) {
-    hit("loss", `丢包 ${input.loss.toFixed(1)}%`);
+    hit("loss", `丢包 ${input.loss.toFixed(2)}%`);
   }
   if (input.trafficFraction != null) {
     const remainPct = (1 - input.trafficFraction) * 100;
     if (
       crossed(remainPct, thresholds.trafficRemainPct, "under", wasHit("traffic"), PERCENT_HYSTERESIS)
     ) {
-      hit("traffic", `剩余流量 ${Math.max(0, remainPct).toFixed(0)}%`);
+      hit("traffic", `剩余流量 ${Math.max(0, remainPct).toFixed(2)}%`);
     }
   }
   if (

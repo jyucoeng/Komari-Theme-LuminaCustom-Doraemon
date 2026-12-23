@@ -30,19 +30,23 @@ export function joinDisplayParts(parts: Array<string | null | undefined>) {
     .join(" · ");
 }
 
+// Doraemon 定制 v1.0.26：所有数值统一保留小数点后 2 位，字节量也不例外
+// （751.80 GB、1.47 TB），尾随零不裁剪，全站位数整齐。
 export function formatBytes(n: number | undefined | null): string {
-  if (!n || n < 0 || !Number.isFinite(n)) return "0 B";
+  if (!n || n < 0 || !Number.isFinite(n)) return "0.00 B";
   let idx = 0;
   let v = n;
   while (v >= 1024 && idx < UNITS.length - 1) {
     v /= 1024;
     idx += 1;
   }
-  if (idx === 0) return `${Math.round(v)} ${UNITS[idx]}`;
-  // 精度各档加一位,保证 GB/TB 量级下小幅变化(几百 MB / 几 GB)也能在数值上体现;
-  // trimFixed 去掉尾随零,整数总量(如 640 GB)不会多出 ".0"。
-  const dec = v >= 100 ? 1 : v >= 10 ? 2 : 3;
-  return `${trimFixed(v, dec)} ${UNITS[idx]}`;
+  // 四舍五入到 2 位后正好进位（如 1023.999 KB → 1024.00 KB）时升一档，
+  // 显示成 1.00 MB，不留四位整数。
+  if (idx < UNITS.length - 1 && Number(v.toFixed(2)) >= 1024) {
+    v /= 1024;
+    idx += 1;
+  }
+  return `${v.toFixed(2)} ${UNITS[idx]}`;
 }
 
 // v1.0.5：内存/硬盘无数据（总量 0，离线/未上报）显示「--」，不显示 0 B/0 B。
@@ -55,17 +59,14 @@ export function formatCapacityPair(
 }
 
 function formatRateValue(value: number): string {
-  if (value >= 100) return Math.round(value).toString();
-  if (value >= 10) return trimFixed(value, 1);
-  // 只会以 bitsPerSec / divisor 的形式调用,且 bitsPerSec >= divisor,所以 value 恒 >= 1,
-  // 不存在小于 1 的分支。
-  return trimFixed(value, 2);
+  // Doraemon 定制 v1.0.26：比特速率同样统一小数点后 2 位。
+  return value.toFixed(2);
 }
 
 export function formatTrafficRate(bytesPerSec: number | undefined | null): TrafficRateDisplay {
   if (!bytesPerSec || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) {
     return {
-      value: "0",
+      value: "0.00",
       unit: "bps",
     };
   }
@@ -81,7 +82,7 @@ export function formatTrafficRate(bytesPerSec: number | undefined | null): Traff
   }
 
   return {
-    value: bitsPerSec >= 100 ? Math.round(bitsPerSec).toString() : trimFixed(bitsPerSec, 1),
+    value: bitsPerSec.toFixed(2),
     unit: "bps",
   };
 }
@@ -105,6 +106,26 @@ export function formatByteRate(bytesPerSec: number | undefined | null): ByteRate
 
 export function formatByteRateLabel(bytesPerSec: number | undefined | null): string {
   const { value, unit } = formatByteRate(bytesPerSec);
+  return `${value} ${unit}`;
+}
+
+// Doraemon 定制 v1.0.26：总览专用别名，与全站 formatBytes 同为小数点后
+// 2 位；保留独立名字方便总览处一眼看出统一口径。
+export function formatOverviewBytes(n: number | undefined | null): string {
+  return formatBytes(n);
+}
+
+export function formatOverviewByteRate(
+  bytesPerSec: number | undefined | null,
+): ByteRateDisplay {
+  const [value, unit = "B"] = formatOverviewBytes(bytesPerSec).split(" ");
+  return { value, unit: `${unit}/s` };
+}
+
+export function formatOverviewByteRateLabel(
+  bytesPerSec: number | undefined | null,
+): string {
+  const { value, unit } = formatOverviewByteRate(bytesPerSec);
   return `${value} ${unit}`;
 }
 

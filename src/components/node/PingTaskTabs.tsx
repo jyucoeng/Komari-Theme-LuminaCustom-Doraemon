@@ -6,8 +6,8 @@ import type { NodePingSeries } from "@/hooks/useNodeCardModel";
 import { lossBarColor as lossGradientColor, type LossBarStop } from "@/utils/metricTone";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 
-// 丢包低于这个百分比时按 toFixed(1) 会显示成 "0.0%" —— 用红色写一个 0.0 只会让人以为
-// 是渲染 bug,所以这条以下只留底部色条,不追加数值。
+// 丢包低于这个百分比时只留底部色条,不追加数值 —— 用红色写一个接近 0 的
+// 百分比只会让人以为是渲染 bug。
 const LOSS_TEXT_THRESHOLD = 0.05;
 
 export function densePingValue(
@@ -16,10 +16,10 @@ export function densePingValue(
 ): { text: string; asLoss: boolean } {
   const hasLoss = loss != null && Number.isFinite(loss) && loss >= LOSS_TEXT_THRESHOLD;
   if (lastValue == null && hasLoss && loss != null) {
-    return { text: `${Math.round(loss)}%`, asLoss: true };
+    return { text: `${loss.toFixed(2)}%`, asLoss: true };
   }
   return {
-    text: lastValue != null ? String(Math.round(lastValue)) : "--",
+    text: lastValue != null ? lastValue.toFixed(2) : "--",
     asLoss: false,
   };
 }
@@ -40,8 +40,8 @@ function lossStripColor(loss: number | null | undefined, stops: readonly LossBar
 //
 // 只在 pingSeries.length > 1 时渲染:单任务卡片的视觉与改动前完全一致。
 // dense is the list layout: loss percent does not take a column (the bar and
-// data-loss stay). A missing latency sample shows an integer loss percent
-// instead of "--ms 100.0%", which was widening every chip.
+// data-loss stay). A missing latency sample shows the loss percent instead
+// of "--ms 100.00%", which was widening every chip.
 export const PingTaskTabs = memo(function PingTaskTabs({
   series,
   activeIndex,
@@ -85,7 +85,7 @@ export const PingTaskTabs = memo(function PingTaskTabs({
         const valueText = dense
           ? denseValue.text
           : lastValue != null
-            ? String(Math.round(lastValue))
+            ? lastValue.toFixed(2)
             : "--";
         const valueColor = showLossAsValue
           ? entry.lossColor
@@ -93,7 +93,7 @@ export const PingTaskTabs = memo(function PingTaskTabs({
             ? entry.latencyColor
             : undefined;
         const lossText =
-          loss == null || !Number.isFinite(loss) || loss < 0 ? "无数据" : `${loss.toFixed(1)}%`;
+          loss == null || !Number.isFinite(loss) || loss < 0 ? "无数据" : `${loss.toFixed(2)}%`;
         const summary = `${entry.label}，延迟 ${
           lastValue != null ? `${valueText} 毫秒` : "无样本"
         }，丢包 ${lossText}`;
@@ -132,7 +132,7 @@ export const PingTaskTabs = memo(function PingTaskTabs({
                 className="ping-task-tab-loss tabular"
                 style={{ color: entry.lossColor }}
               >
-                {loss.toFixed(1)}
+                {loss.toFixed(2)}
                 <small>%</small>
               </span>
             )}

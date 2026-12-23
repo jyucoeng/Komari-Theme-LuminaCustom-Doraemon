@@ -38,8 +38,8 @@ describe("formatHomeResourceCapacity", () => {
 
   it("uses the total capacity unit for both stable value slots", () => {
     expect(formatHomeResourceCapacity(50.88 * GB, 78 * GB)).toEqual({
-      current: "50.9",
-      total: "78",
+      current: "50.88",
+      total: "78.00",
       unit: "GB",
     });
     expect(formatHomeResourceCapacity(851.2 * GB, 1.289 * TB)).toEqual({

@@ -33,10 +33,11 @@ import { usePublicConfig } from "@/hooks/usePublicConfig";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useViewMode } from "@/hooks/useViewMode";
+// Doraemon 定制 v1.0.26：总览数值统一保留小数点后 2 位，用总览专用格式化。
 import {
-  formatBytes,
-  formatByteRate,
-  formatByteRateLabel,
+  formatOverviewBytes,
+  formatOverviewByteRate,
+  formatOverviewByteRateLabel,
   getExpireDaysRemaining,
 } from "@/utils/format";
 import { formatRenewalPrice } from "@/utils/billing";
@@ -135,7 +136,7 @@ interface HomeOverview {
 }
 
 function formatCompactBytes(value: number): string {
-  const [amount, unit = "B"] = formatBytes(value).split(" ");
+  const [amount, unit = "B"] = formatOverviewBytes(value).split(" ");
   return `${amount}${unit[0]}`;
 }
 
@@ -156,12 +157,12 @@ const OVERVIEW_TOP_METRICS = {
   bandwidth: {
     onlineOnly: true,
     valueOf: (node) => node.netUp + node.netDown,
-    format: formatByteRateLabel,
+    format: formatOverviewByteRateLabel,
   },
   traffic: {
     onlineOnly: false,
     valueOf: (node) => node.trafficUp + node.trafficDown,
-    format: formatBytes,
+    format: formatOverviewBytes,
   },
 } as const satisfies Record<string, OverviewTopMetric>;
 
@@ -412,15 +413,23 @@ function HomeOverviewCards({
     overviewColorSetting,
     resolvedAppearance,
   );
-  const [trafficValue, trafficUnit] = formatBytes(
+  const [trafficValue, trafficUnit] = formatOverviewBytes(
     overview.trafficUp + overview.trafficDown,
   ).split(" ");
-  const rate = formatByteRate(overview.netUp + overview.netDown);
+  const rate = formatOverviewByteRate(overview.netUp + overview.netDown);
   const onlinePct =
     overview.totalNodes > 0 ? (overview.onlineNodes / overview.totalNodes) * 100 : 0;
   const offlinePct =
     overview.totalNodes > 0 ? (overview.offlineNodes / overview.totalNodes) * 100 : 0;
-  const bandwidthDetailLabel = `↑ ${formatByteRateLabel(overview.netUp)} · ↓ ${formatByteRateLabel(overview.netDown)}`;
+  // Doraemon 定制 v1.0.26：数值 2 位小数后副行变长，同单位时单位只写一次
+  // （↑102.04 · ↓318.53 MB/s），避免窄卡省略号截断；title 仍是完整写法。
+  const upRate = formatOverviewByteRate(overview.netUp);
+  const downRate = formatOverviewByteRate(overview.netDown);
+  const bandwidthDetailLabel =
+    upRate.unit === downRate.unit
+      ? `↑${upRate.value} · ↓${downRate.value} ${downRate.unit}`
+      : `↑${upRate.value} ${upRate.unit} · ↓${downRate.value} ${downRate.unit}`;
+  const bandwidthDetailTitle = `↑ ${formatOverviewByteRateLabel(overview.netUp)} · ↓ ${formatOverviewByteRateLabel(overview.netDown)}`;
   const bandwidthCompactLabel = `↑${formatCompactBytes(overview.netUp)} ↓${formatCompactBytes(overview.netDown)}`;
 
   // TOP 3 只在悬停那张卡片时才算：nodes 每个 WS tick 都会换引用，
@@ -467,8 +476,8 @@ function HomeOverviewCards({
     </article>
     );
   };
-  const [upValue, upUnit] = formatBytes(overview.trafficUp).split(" ");
-  const [downValue, downUnit] = formatBytes(overview.trafficDown).split(" ");
+  const [upValue, upUnit] = formatOverviewBytes(overview.trafficUp).split(" ");
+  const [downValue, downUnit] = formatOverviewBytes(overview.trafficDown).split(" ");
 
   const TimeIcon = OVERVIEW_CARD_ICONS.time;
   const OnlineIcon = OVERVIEW_CARD_ICONS.online;
@@ -557,7 +566,7 @@ function HomeOverviewCards({
           </p>
         </div>
         <div className="overview-card-footer">
-          <p className="overview-card-sub" title={bandwidthDetailLabel}>
+          <p className="overview-card-sub" title={bandwidthDetailTitle}>
             <span className="overview-card-sub-full">{bandwidthDetailLabel}</span>
             <span className="overview-card-sub-compact">{bandwidthCompactLabel}</span>
           </p>
@@ -606,7 +615,7 @@ function HomeOverviewCards({
       // Doraemon 定制：免费/付费数字加单位「台」，电脑手机都这样，不再显示 /总数。
       "台",
       overview.totalNodes > 0
-        ? `占总数 ${((overview.freeCount / overview.totalNodes) * 100).toFixed(1)}%`
+        ? `占总数 ${((overview.freeCount / overview.totalNodes) * 100).toFixed(2)}%`
         : "占总数 —",
     ),
     paidNodes: simpleCard(
@@ -614,7 +623,7 @@ function HomeOverviewCards({
       String(overview.paidCount),
       "台",
       overview.totalNodes > 0
-        ? `占总数 ${((overview.paidCount / overview.totalNodes) * 100).toFixed(1)}%`
+        ? `占总数 ${((overview.paidCount / overview.totalNodes) * 100).toFixed(2)}%`
         : "占总数 —",
     ),
   };

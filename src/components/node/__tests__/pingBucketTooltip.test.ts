@@ -31,16 +31,16 @@ function bucket(partial: Partial<PingOverviewBucket>): PingOverviewBucket {
 }
 
 describe("参考站 柱子 tooltip", () => {
-  it("第一行 HH:MM:SS，第二行延迟整数 / 丢包一位小数", () => {
+  it("第一行 HH:MM:SS，第二行延迟/丢包小数点后 2 位", () => {
     const at = new Date(2026, 11, 22, 15, 4, 5).getTime();
     expect(formatPingBucketClock(bucket({ startAt: at }))).toBe("15:04:05");
     expect(formatPingBucketClock(bucket({}))).toBeNull();
-    expect(formatPingBucketValue(bucket({ value: 117.4 }), "latency")).toBe("117 ms");
-    expect(formatPingBucketValue(bucket({ value: 117.6 }), "latency")).toBe("118 ms");
+    expect(formatPingBucketValue(bucket({ value: 117.4 }), "latency")).toBe("117.40 ms");
+    expect(formatPingBucketValue(bucket({ value: 117.6 }), "latency")).toBe("117.60 ms");
     expect(
       formatPingBucketValue(bucket({ loss: 5.6, total: 36, lost: 2 }), "loss"),
-    ).toBe("5.6 %");
-    expect(formatPingBucketValue(bucket({ loss: 0, total: 10 }), "loss")).toBe("0.0 %");
+    ).toBe("5.60 %");
+    expect(formatPingBucketValue(bucket({ loss: 0, total: 10 }), "loss")).toBe("0.00 %");
     expect(formatPingBucketValue(bucket({ total: 3 }), "latency")).toBe("失败");
     expect(formatPingBucketValue(bucket({}), "loss")).toBe("无样本");
   });

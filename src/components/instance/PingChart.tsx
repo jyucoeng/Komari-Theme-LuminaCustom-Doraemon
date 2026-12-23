@@ -375,7 +375,7 @@ export function PingChart({
             })
             .map(({ label, raw, color }) => ({
               label,
-              value: raw == null ? "—" : `${raw.toFixed(1)} ms`,
+              value: raw == null ? "—" : `${raw.toFixed(2)} ms`,
               color,
             })),
       }),
@@ -492,7 +492,7 @@ export function PingChart({
             })
             .map(({ label, raw, color }) => ({
               label,
-              value: raw == null ? "—" : `${raw.toFixed(1)} %`,
+              value: raw == null ? "—" : `${raw.toFixed(2)} %`,
               color,
             })),
       }),
@@ -740,9 +740,9 @@ export function PingChart({
               style={{ borderColor: visible ? task.color : "var(--border-subtle)" }}
               title={[
                 taskLabels.get(task.id) ?? `任务 #${task.id}`,
-                `当前 ${task.latest != null ? `${task.latest.toFixed(1)} ms` : "—"} | 均值 ${task.avg != null ? `${task.avg.toFixed(1)} ms` : "—"} | 丢包 ${task.loss.toFixed(1)} %`,
-                `p99 ${task.p99 != null ? `${task.p99.toFixed(0)} ms` : "—"} | 抖动 ${task.volatility != null ? task.volatility.toFixed(2) : "—"}`,
-                `min ${task.min != null ? `${task.min.toFixed(0)} ms` : "—"} | max ${task.max != null ? `${task.max.toFixed(0)} ms` : "—"} | 样本 ${task.total ?? 0} | 间隔 ${task.interval}s`,
+                `当前 ${task.latest != null ? `${task.latest.toFixed(2)} ms` : "—"} | 均值 ${task.avg != null ? `${task.avg.toFixed(2)} ms` : "—"} | 丢包 ${task.loss.toFixed(2)} %`,
+                `p99 ${task.p99 != null ? `${task.p99.toFixed(2)} ms` : "—"} | 抖动 ${task.volatility != null ? task.volatility.toFixed(2) : "—"}`,
+                `min ${task.min != null ? `${task.min.toFixed(2)} ms` : "—"} | max ${task.max != null ? `${task.max.toFixed(2)} ms` : "—"} | 样本 ${task.total ?? 0} | 间隔 ${task.interval}s`,
               ].join("\n")}
             >
               <span className="instance-ping-task-dot" style={{ background: task.color }} aria-hidden />
@@ -756,13 +756,13 @@ export function PingChart({
                       : "var(--text-tertiary)",
                 }}
               >
-                {task.latest != null ? `${task.latest.toFixed(1)} ms` : "—"}
+                {task.latest != null ? `${task.latest.toFixed(2)} ms` : "—"}
               </span>
               <span
                 className="instance-ping-task-loss"
                 style={{ color: lossTextColor(task.loss) }}
               >
-                {task.loss.toFixed(1)}%
+                {task.loss.toFixed(2)}%
               </span>
             </button>
           );

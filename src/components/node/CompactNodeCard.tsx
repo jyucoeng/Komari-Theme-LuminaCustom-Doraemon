@@ -456,7 +456,7 @@ function CompactNodeVitals({
       <CompactGauge
         icon={<Cpu size={12} />}
         label="CPU"
-        value={`${node.cpuPct.toFixed(1)}%`}
+        value={`${node.cpuPct.toFixed(2)}%`}
         detail={`${node.load1.toFixed(2)}, ${node.load5.toFixed(2)}, ${node.load15.toFixed(2)}`}
         fraction={node.cpuPct / 100}
         color="var(--progress-cpu)"
@@ -464,7 +464,7 @@ function CompactNodeVitals({
       <CompactGauge
         icon={<MemoryStick size={12} />}
         label="内存"
-        value={`${node.ramPct.toFixed(1)}%`}
+        value={`${node.ramPct.toFixed(2)}%`}
         detail={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
         color="var(--progress-memory)"
@@ -472,7 +472,7 @@ function CompactNodeVitals({
       <CompactGauge
         icon={<HardDrive size={12} />}
         label="硬盘"
-        value={`${node.diskPct.toFixed(1)}%`}
+        value={`${node.diskPct.toFixed(2)}%`}
         detail={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
         color="var(--progress-disk)"
@@ -482,7 +482,7 @@ function CompactNodeVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        value={unlimited ? "不限" : `${(traffic.fraction * 100).toFixed(1)}%`}
+        value={unlimited ? "不限" : `${(traffic.fraction * 100).toFixed(2)}%`}
         detail={traffic.detail}
         fraction={traffic.fraction}
         color="var(--status-success)"
@@ -639,7 +639,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
             <CompactHealthItem
               icon={<Clock3 size={12} />}
               label="延迟"
-              value={ping.lastValue != null ? Math.round(ping.lastValue).toString() : emptyText}
+              value={ping.lastValue != null ? ping.lastValue.toFixed(2) : emptyText}
               unit={ping.lastValue != null ? "ms" : undefined}
               color={latencyColor}
               title={hourStatsTitle ?? undefined}
@@ -649,7 +649,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
             <CompactHealthItem
               icon={<Unplug size={12} />}
               label="丢包率"
-              value={ping.loss != null ? ping.loss.toFixed(1) : hasHomepagePingBinding ? "-- 无样本" : emptyText}
+              value={ping.loss != null ? ping.loss.toFixed(2) : hasHomepagePingBinding ? "-- 无样本" : emptyText}
               unit={ping.loss != null ? "%" : undefined}
               color={lossColor}
             >

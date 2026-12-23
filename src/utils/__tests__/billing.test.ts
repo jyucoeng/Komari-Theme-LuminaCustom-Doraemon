@@ -77,8 +77,8 @@ describe("formatRenewalPrice", () => {
   });
 
   it("renders positive prices with currency and billing cycle", () => {
-    expect(formatRenewalPrice({ price: 10, currency: "$", billing_cycle: 30 })).toBe("$10/月");
-    expect(formatRenewalPrice({ price: 10, currency: "$", billing_cycle: 365 })).toBe("$10/年");
+    expect(formatRenewalPrice({ price: 10, currency: "$", billing_cycle: 30 })).toBe("$10.00/月");
+    expect(formatRenewalPrice({ price: 10, currency: "$", billing_cycle: 365 })).toBe("$10.00/年");
     expect(formatRenewalPrice({ price: 0.79, currency: "$", billing_cycle: -1 })).toBe(
       "$0.79/一次性",
     );

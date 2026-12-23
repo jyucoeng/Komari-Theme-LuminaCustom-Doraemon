@@ -41,18 +41,18 @@ describe("evaluateNodeAttention", () => {
     it("still flags expiry and traffic, which do not depend on being up", () => {
       const result = evaluate({ online: false, cpuPct: 95, expireDays: 2, trafficFraction: 0.97 });
       expect(result.level).toBe("warning");
-      expect(result.reasons).toEqual(["剩余流量 3%", "2 天后到期"]);
+      expect(result.reasons).toEqual(["剩余流量 3.00%", "2 天后到期"]);
     });
   });
 
   it("collects every breached threshold as a warning", () => {
     const result = evaluate({ cpuPct: 95, diskPct: 99, loss: 12 });
     expect(result.level).toBe("warning");
-    expect(result.reasons).toEqual(["CPU 95%", "磁盘 99%", "丢包 12.0%"]);
+    expect(result.reasons).toEqual(["CPU 95.00%", "磁盘 99.00%", "丢包 12.00%"]);
   });
 
   it("flags a nearly exhausted traffic quota", () => {
-    expect(evaluate({ trafficFraction: 0.95 }).reasons).toEqual(["剩余流量 5%"]);
+    expect(evaluate({ trafficFraction: 0.95 }).reasons).toEqual(["剩余流量 5.00%"]);
   });
 
   it("ignores traffic and expiry when the node has neither", () => {

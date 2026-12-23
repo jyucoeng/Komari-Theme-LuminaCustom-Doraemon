@@ -246,7 +246,7 @@ export function InstanceDetails({
                 <div key={index} className="instance-bento-grid instance-gpu-device">
                   <SpecItem label={`GPU ${index + 1}`} value={device.name || "未知型号"} wide />
                   <SpecItem label="使用率" value={device.usage == null ? "—" : `${device.usage.toFixed(2)}%`} />
-                  <SpecItem label="温度" value={device.temperature == null ? "—" : `${device.temperature.toFixed(1)}°C`} />
+                  <SpecItem label="温度" value={device.temperature == null ? "—" : `${device.temperature.toFixed(2)}°C`} />
                   <SpecItem
                     label="显存"
                     value={`${device.memoryUsed == null ? "—" : formatBytes(device.memoryUsed)} / ${device.memoryTotal == null ? "—" : formatBytes(device.memoryTotal)}`}

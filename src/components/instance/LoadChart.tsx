@@ -305,7 +305,7 @@ function formatTooltipValue(
   if (value == null || !Number.isFinite(value)) return "—";
   if (key === "netIn" || key === "netOut") return formatNetworkRate(value, networkUnit);
   if (BYTES_TOOLTIP_KEYS.has(key)) return formatBytes(value);
-  if (key === "gpuTemp") return `${value.toFixed(1)}°C`;
+  if (key === "gpuTemp") return `${value.toFixed(2)}°C`;
   if (unit === "%") return `${value.toFixed(2)} %`;
   if (key === "process" || key === "connections" || key === "udp") return `${Math.round(value)}`;
   return value.toFixed(2);

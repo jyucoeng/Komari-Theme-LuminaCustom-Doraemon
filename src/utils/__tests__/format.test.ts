@@ -4,6 +4,9 @@ import {
   formatCapacityPair,
   formatByteRate,
   formatByteRateLabel,
+  formatOverviewBytes,
+  formatOverviewByteRate,
+  formatOverviewByteRateLabel,
   formatExpireDays,
   formatTrafficRateLabel,
   formatUptimeDays,
@@ -20,70 +23,92 @@ const GB = 1024 * 1024 * 1024;
 const TB = 1024 * GB;
 
 describe("formatBytes", () => {
-  it("returns '0 B' for empty / non-positive / non-finite input", () => {
-    expect(formatBytes(0)).toBe("0 B");
-    expect(formatBytes(null)).toBe("0 B");
-    expect(formatBytes(undefined)).toBe("0 B");
-    expect(formatBytes(-5)).toBe("0 B");
-    expect(formatBytes(Number.NaN)).toBe("0 B");
+  it("returns '0.00 B' for empty / non-positive / non-finite input", () => {
+    expect(formatBytes(0)).toBe("0.00 B");
+    expect(formatBytes(null)).toBe("0.00 B");
+    expect(formatBytes(undefined)).toBe("0.00 B");
+    expect(formatBytes(-5)).toBe("0.00 B");
+    expect(formatBytes(Number.NaN)).toBe("0.00 B");
     // 防回归:Infinity 不能输出成 "Infinity PB"
-    expect(formatBytes(Number.POSITIVE_INFINITY)).toBe("0 B");
+    expect(formatBytes(Number.POSITIVE_INFINITY)).toBe("0.00 B");
   });
 
-  it("rounds raw bytes with no decimals", () => {
-    expect(formatBytes(512)).toBe("512 B");
-    expect(formatBytes(1023)).toBe("1023 B");
+  it("raw bytes keep two decimals", () => {
+    expect(formatBytes(512)).toBe("512.00 B");
+    expect(formatBytes(1023)).toBe("1023.00 B");
   });
 
-  it("scales up and adapts precision by magnitude", () => {
-    expect(formatBytes(KB)).toBe("1 KB");
-    expect(formatBytes(1.5 * KB)).toBe("1.5 KB");
-    expect(formatBytes(MB)).toBe("1 MB");
-    expect(formatBytes(100 * MB)).toBe("100 MB");
-    expect(formatBytes(2.5 * GB)).toBe("2.5 GB");
+  it("scales up, always two decimals", () => {
+    expect(formatBytes(KB)).toBe("1.00 KB");
+    expect(formatBytes(1.5 * KB)).toBe("1.50 KB");
+    expect(formatBytes(MB)).toBe("1.00 MB");
+    expect(formatBytes(100 * MB)).toBe("100.00 MB");
+    expect(formatBytes(2.5 * GB)).toBe("2.50 GB");
   });
 
-  // 防回归：GB/TB 量级下精度不足会导致实时数值“看似不变”（图表曲线在动、
-  // 读数不动），各档位至少保留一位小数（v<10 保留三位）。
-  it("keeps enough decimals for small deltas at GB / TB scale", () => {
-    expect(formatBytes(823.4 * GB)).toBe("823.4 GB");
-    expect(formatBytes(823.9 * GB)).toBe("823.9 GB");
+  // Doraemon 定制 v1.0.26：全站数值统一小数点后 2 位，尾随零不裁剪。
+  it("keeps exactly two decimals at GB / TB scale", () => {
+    expect(formatBytes(823.4 * GB)).toBe("823.40 GB");
+    expect(formatBytes(823.9 * GB)).toBe("823.90 GB");
     expect(formatBytes(45.23 * GB)).toBe("45.23 GB");
-    expect(formatBytes(1.843 * TB)).toBe("1.843 TB");
+    expect(formatBytes(1.843 * TB)).toBe("1.84 TB");
     expect(formatBytes(12.34 * TB)).toBe("12.34 TB");
-    // 整数总量不拖尾零
-    expect(formatBytes(640 * GB)).toBe("640 GB");
-    expect(formatBytes(2 * TB)).toBe("2 TB");
+    expect(formatBytes(640 * GB)).toBe("640.00 GB");
+    expect(formatBytes(2 * TB)).toBe("2.00 TB");
   });
 });
 
 describe("formatTrafficRate", () => {
   it("returns a zeroed bps label for non-positive / non-finite input", () => {
-    expect(formatTrafficRateLabel(0)).toBe("0 bps");
-    expect(formatTrafficRateLabel(null)).toBe("0 bps");
-    expect(formatTrafficRateLabel(Number.POSITIVE_INFINITY)).toBe("0 bps");
+    expect(formatTrafficRateLabel(0)).toBe("0.00 bps");
+    expect(formatTrafficRateLabel(null)).toBe("0.00 bps");
+    expect(formatTrafficRateLabel(Number.POSITIVE_INFINITY)).toBe("0.00 bps");
   });
 
   it("converts bytes/sec to bit-rate units", () => {
     // 1 MB/s = 8 Mbps
-    expect(formatTrafficRateLabel(1_000_000)).toBe("8 Mbps");
+    expect(formatTrafficRateLabel(1_000_000)).toBe("8.00 Mbps");
     // 125 MB/s = 1 Gbps
-    expect(formatTrafficRateLabel(125_000_000)).toBe("1 Gbps");
+    expect(formatTrafficRateLabel(125_000_000)).toBe("1.00 Gbps");
   });
 });
 
 describe("formatByteRate / formatByteRateLabel", () => {
   it("returns a zeroed B/s display for non-positive / non-finite input", () => {
-    expect(formatByteRate(0)).toEqual({ value: "0", unit: "B/s" });
-    expect(formatByteRate(null)).toEqual({ value: "0", unit: "B/s" });
-    expect(formatByteRate(Number.POSITIVE_INFINITY)).toEqual({ value: "0", unit: "B/s" });
+    expect(formatByteRate(0)).toEqual({ value: "0.00", unit: "B/s" });
+    expect(formatByteRate(null)).toEqual({ value: "0.00", unit: "B/s" });
+    expect(formatByteRate(Number.POSITIVE_INFINITY)).toEqual({ value: "0.00", unit: "B/s" });
   });
 
   it("uses the byte (1024) ladder suffixed with /s", () => {
-    expect(formatByteRate(512)).toEqual({ value: "512", unit: "B/s" });
-    expect(formatByteRateLabel(KB)).toBe("1 KB/s");
-    expect(formatByteRateLabel(MB)).toBe("1 MB/s");
-    expect(formatByteRateLabel(2.5 * GB)).toBe("2.5 GB/s");
+    expect(formatByteRate(512)).toEqual({ value: "512.00", unit: "B/s" });
+    expect(formatByteRateLabel(KB)).toBe("1.00 KB/s");
+    expect(formatByteRateLabel(MB)).toBe("1.00 MB/s");
+    expect(formatByteRateLabel(2.5 * GB)).toBe("2.50 GB/s");
+  });
+});
+
+// Doraemon 定制 v1.0.26：总览数值统一保留小数点后 2 位，尾随零不裁剪。
+describe("formatOverviewBytes / formatOverviewByteRate", () => {
+  it("always keeps exactly two decimals", () => {
+    expect(formatOverviewBytes(1.473 * TB)).toBe("1.47 TB");
+    expect(formatOverviewBytes(751.8 * GB)).toBe("751.80 GB");
+    expect(formatOverviewBytes(756.1 * GB)).toBe("756.10 GB");
+    expect(formatOverviewBytes(2 * TB)).toBe("2.00 TB");
+    expect(formatOverviewBytes(512)).toBe("512.00 B");
+    expect(formatOverviewByteRate(853.7 * KB)).toEqual({ value: "853.70", unit: "KB/s" });
+    expect(formatOverviewByteRateLabel(458 * KB)).toBe("458.00 KB/s");
+  });
+
+  it("zeroes empty / non-finite input with two decimals", () => {
+    expect(formatOverviewBytes(0)).toBe("0.00 B");
+    expect(formatOverviewBytes(null)).toBe("0.00 B");
+    expect(formatOverviewBytes(Number.POSITIVE_INFINITY)).toBe("0.00 B");
+    expect(formatOverviewByteRate(0)).toEqual({ value: "0.00", unit: "B/s" });
+  });
+
+  it("promotes a unit when rounding to two decimals reaches 1024", () => {
+    expect(formatOverviewBytes(1023.999 * KB)).toBe("1.00 MB");
   });
 });
 
@@ -154,7 +179,7 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
     expect(formatExpireDays(inDays(800))).toEqual({ value: "2年70", unit: "天", tone: "ok" });
     expect(formatExpireDays(inDays(730))).toEqual({ value: "2", unit: "年", tone: "ok" });
     expect(formatCapacityPair(0, 0)).toBe("--");
-    expect(formatCapacityPair(GB, 2 * GB)).toBe("1 GB / 2 GB");
+    expect(formatCapacityPair(GB, 2 * GB)).toBe("1.00 GB / 2.00 GB");
   });
 
   it("treats >100y as a long-term purchase", () => {

@@ -1,5 +1,4 @@
 import type { PingOverviewBucket } from "@/types/komari";
-import { trimFixed } from "@/utils/format";
 
 export function formatPingBucketWindow(bucket: PingOverviewBucket | null) {
   if (!bucket || bucket.startAt == null || bucket.endAt == null) {
@@ -21,7 +20,7 @@ export function formatPingBucketWindow(bucket: PingOverviewBucket | null) {
 
 export function formatLatencyBucketSummary(bucket: PingOverviewBucket | null) {
   if (!bucket) return "—";
-  if (bucket.value != null) return `${trimFixed(bucket.value, 1)} ms`;
+  if (bucket.value != null) return `${bucket.value.toFixed(2)} ms`;
   return bucket.total > 0 ? "失败" : "无样本";
 }
 
@@ -31,7 +30,7 @@ export function formatLossBucketSummary(
 ) {
   if (!bucket) return "—";
   if (bucket.total <= 0 || bucket.loss == null) return "无样本";
-  return `${trimFixed(bucket.loss, 1)}%${separator}${bucket.lost}/${bucket.total}`;
+  return `${bucket.loss.toFixed(2)}%${separator}${bucket.lost}/${bucket.total}`;
 }
 
 export function formatHealthBucketTooltip(
@@ -54,9 +53,9 @@ export function formatPingHourStatsTitle(stats: {
   peak?: number | null;
 }) {
   const parts: string[] = [];
-  if (stats.avg != null && Number.isFinite(stats.avg)) parts.push(`均值 ${Math.round(stats.avg)} ms`);
-  if (stats.min != null && Number.isFinite(stats.min)) parts.push(`最低 ${Math.round(stats.min)} ms`);
-  if (stats.peak != null && Number.isFinite(stats.peak)) parts.push(`最高 ${Math.round(stats.peak)} ms`);
+  if (stats.avg != null && Number.isFinite(stats.avg)) parts.push(`均值 ${stats.avg.toFixed(2)} ms`);
+  if (stats.min != null && Number.isFinite(stats.min)) parts.push(`最低 ${stats.min.toFixed(2)} ms`);
+  if (stats.peak != null && Number.isFinite(stats.peak)) parts.push(`最高 ${stats.peak.toFixed(2)} ms`);
   if (parts.length === 0) return null;
   return `近 1 小时：${parts.join(" · ")}`;
 }
@@ -71,20 +70,20 @@ export function formatPingBucketClock(bucket: PingOverviewBucket | null) {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-/** Doraemon 定制（参考站 tooltip）：第二行只放数值——延迟整数「117 ms」，
- *  丢包一位小数「5.6 %」（数字与单位留小间距）；无标签、无样本数。无数据保留「失败/无样本」。 */
+/** Doraemon 定制：第二行只放数值——延迟/丢包统一小数点后 2 位
+ *  「117.40 ms」「5.60 %」（数字与单位留小间距）；无标签、无样本数。无数据保留「失败/无样本」。 */
 export function formatPingBucketValue(
   bucket: PingOverviewBucket,
   kind: "latency" | "loss",
 ) {
   if (kind === "latency") {
     if (bucket.value != null && Number.isFinite(bucket.value)) {
-      return `${Math.round(bucket.value)} ms`;
+      return `${bucket.value.toFixed(2)} ms`;
     }
     return bucket.total > 0 ? "失败" : "无样本";
   }
   if (bucket.total > 0 && bucket.loss != null && Number.isFinite(bucket.loss)) {
-    return `${bucket.loss.toFixed(1)} %`;
+    return `${bucket.loss.toFixed(2)} %`;
   }
   return "无样本";
 }

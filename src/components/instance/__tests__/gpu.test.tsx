@@ -190,7 +190,7 @@ describe("GPU details and management entry", () => {
     expect(html).toContain("GPU &lt;A&gt;");
     expect(html).toContain("GPU B");
     expect(html).toContain("0.00%");
-    expect(html).toContain("0.0°C");
+    expect(html).toContain("0.00°C");
     expect(html).toContain("— / —");
     expect(html).not.toContain("/terminal?");
   });
