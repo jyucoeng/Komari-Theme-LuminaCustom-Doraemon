@@ -176,7 +176,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-svg.is-zoomed { touch-action: none; cursor: grab; }");
     // v1.0.17：桌面缩放按钮竖排放在左下信息块上方（南太平洋空区），
     // 信息块保持左下不挪，两者错开不重叠。
-    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; }"); // v1.0.30 追加电脑版按钮散开 gap 10，第三轮容器穿透不遮地图
+    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 98px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; }"); // v1.0.30 追加电脑版按钮散开 gap 10，第三轮容器穿透不遮地图
     expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; min-width: 216px; max-width: min(340px, calc(100% - 24px)); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start;");
     expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; right: 10px;");
     expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
@@ -212,6 +212,15 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain('className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)}');
     expect(worldMapSource.match(/onMouseLeave/g)).toHaveLength(1); // 只剩 wrap 一处
     expect(worldMapSource).toContain('r={8.5} className="world-map-hit"');
+    // v1.0.30 第五轮：窄桌面按钮横排不压阿拉斯加、选中外环深蓝、
+    // 减少动态停过渡、双击缩放、双指都 capture、滚动刷新悬停、轮廓层 memo。
+    expect(homeCss).toContain("@media (min-width: 561px) and (max-width: 680px)");
+    expect(homeCss).toContain(".world-map-point.is-selected .world-map-ring { stroke: #3053d6;");
+    expect(homeCss).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(worldMapSource).toContain("onDoubleClick");
+    expect(worldMapSource).toContain("for (const pointerId of pointersRef.current.keys())");
+    expect(worldMapSource).toContain('window.addEventListener("scroll", onScrollOrResize');
+    expect(worldMapSource).toContain("const allCountryLayer = useMemo(");
     expect(homeCss).not.toContain("width: 132px;");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");

@@ -2,6 +2,10 @@ const REGIONAL_INDICATOR_MIN = 0x1f1e6;
 const REGIONAL_INDICATOR_MAX = 0x1f1ff;
 const ASCII_ALPHA_START = 0x41;
 const FLAG_EMOJI_RE = /[\u{1F1E6}-\u{1F1FF}]{2}/u;
+// v1.0.30 第五轮：英格兰/苏格兰/威尔士旗是黑旗+标签字符序列
+// （U+1F3F4 + gbeng/gbsct/gbwls 标签 + U+E007F 取消符），没有区域
+// 指示符，此前解析不出、节点归 UN 桶地图不点亮；统一归 GB。
+const SUBDIVISION_FLAG_RE = /\u{1F3F4}([\u{E0061}-\u{E007A}]+)\u{E007F}/u;
 const ISO_CODE_RE = /\b[A-Z]{2}\b/g;
 
 const ISO_3166_ALPHA2 = new Set(
@@ -157,6 +161,14 @@ function countryCodeFromFlagEmoji(input: string): string | null {
 export function getCountryCodeFromRegion(region: string | null | undefined): string | null {
   const raw = region?.trim();
   if (!raw) return null;
+
+  const subdivision = raw.match(SUBDIVISION_FLAG_RE)?.[1];
+  if (subdivision) {
+    const tag = [...subdivision]
+      .map((ch) => String.fromCodePoint((ch.codePointAt(0) ?? 0) - 0xe0000))
+      .join("");
+    if (tag === "gbeng" || tag === "gbsct" || tag === "gbwls") return "GB";
+  }
 
   const emoji = raw.match(FLAG_EMOJI_RE)?.[0];
   if (emoji) {

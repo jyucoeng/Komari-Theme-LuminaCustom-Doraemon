@@ -44,6 +44,9 @@ describe("worldMap", () => {
   it("中文国家名 + 有节点国家整块轮廓存在（含港/新小地区）", () => {
     expect(countryDisplayName("US")).toBe("美国");
     expect(countryDisplayName("EU")).toBe("欧洲");
+    // v1.0.30 第五轮：港/澳中文短名，弹层不再是「中国香港特别行政区」长串。
+    expect(countryDisplayName("HK")).toBe("香港");
+    expect(countryDisplayName("MO")).toBe("澳门");
     const [us] = aggregateWorldMapRegions([{ region: "US", online: true }]);
     expect(us.name).toBe("美国");
     for (const code of ["US", "DE", "JP", "HK", "SG", "UA", "PL"]) {

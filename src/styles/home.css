@@ -1797,8 +1797,9 @@
 .world-map-svg g:focus,
 .world-map-svg g:focus-visible { outline: none; }
 /* Doraemon 定制 v1.0.20：弹层加长首行可能换行变高，缩放按钮微上移到 86px 仍在信息块上方不重叠。
-   v1.0.30 追加：长国名换两行时信息块高约 82px，86px 仍会压住最下按钮，再上移到 94px。 */
-.world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; } /* v1.0.30 追加：电脑版三钮间距 5→10px 散开一点（手机横排保持 4px 不变）；第三轮：容器不接指针，按钮间空隙的滚轮/点击穿透到地图。散开后栈高 26×3+10×2=98px、顶距底 192px，贴左缘南太平洋空区，不遮陆地（最窄桌面地图约 640px 宽时栈顶在阿留申群岛以南） */
+   v1.0.30 追加：长国名换两行时信息块高约 82px，86px 仍会压住最下按钮，再上移到 94px。
+   v1.0.30 第五轮：94px 时信息块顶（12+82）与最下按钮底正好相贴，再上移 4px 到 98px 留缝。 */
+.world-map-zoom-controls { position: absolute; left: 12px; bottom: 98px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; } /* v1.0.30 追加：电脑版三钮间距 5→10px 散开一点（手机横排保持 4px 不变）；第三轮：容器不接指针，按钮间空隙的滚轮/点击穿透到地图。散开后栈高 26×3+10×2=98px、顶距底 196px，贴左缘南太平洋空区，不遮陆地（最窄桌面地图约 640px 宽时栈顶在阿留申群岛以南） */
 .world-map-zoom-controls button { pointer-events: auto; }
 /* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
    半透明底+细描边，浅色深图标、深色白图标，尺寸 30→26px 略收；
@@ -1853,8 +1854,17 @@
 .world-map-point.is-offline .world-map-halo { fill: rgba(220, 38, 38, 0.32); }
 .world-map-point.is-unknown .world-map-dot { fill: #94a3b8; }
 .world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; }
+/* v1.0.30 第五轮：选中点外环也走深蓝——无国家轮廓的地区（欧盟/科索沃/
+   马耳他等）选中时只有圆点描边一圈，看不出选了谁；外环深蓝与胶囊选中态呼应。 */
+.world-map-point.is-selected .world-map-ring { stroke: #3053d6; stroke-width: 2.2; }
 @keyframes world-map-pulse { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .world-map-halo { animation: none; } }
+/* v1.0.30 第五轮：系统减少动态时国家/圆点/按钮过渡一并停（此前只停光晕）。 */
+@media (prefers-reduced-motion: reduce) {
+  .world-map-halo { animation: none; }
+  .world-map-country, .world-map-country-all,
+  .world-map-point .world-map-dot, .world-map-point .world-map-ring,
+  .world-map-zoom-controls button { transition: none; }
+}
 /* v1.0.30 第四轮：「界面动效」开关关时光晕呼吸与国家/圆点过渡一并停
    （此前只认系统 reduced-motion，关了动效地图还在脉冲）；光晕去掉
    will-change，十几个点各占一个常驻合成层白耗显存。 */
@@ -1862,7 +1872,14 @@
 :root[data-icon-animations="false"] .world-map-country,
 :root[data-icon-animations="false"] .world-map-country-all,
 :root[data-icon-animations="false"] .world-map-point .world-map-dot,
-:root[data-icon-animations="false"] .world-map-point .world-map-ring { transition: none; }
+:root[data-icon-animations="false"] .world-map-point .world-map-ring,
+:root[data-icon-animations="false"] .world-map-zoom-controls button { transition: none; }
+/* v1.0.30 第五轮：561–680px 窄桌面地图整行但高度只有约 200–245px，
+   竖排三钮栈顶会压到阿拉斯加/加拿大西北；此档改横排放在信息块上方
+   （南太平洋空区），宽桌面竖排散开与手机横排都不变。 */
+@media (min-width: 561px) and (max-width: 680px) {
+  .world-map-zoom-controls { flex-direction: row; gap: 8px; }
+}
 @media (max-width: 1100px) {
   /* 中小屏左右各半太挤：小卡整行在上（仍 3 列 3 行），地图整行在下；
      无地图时大卡改 2 列换行。 */

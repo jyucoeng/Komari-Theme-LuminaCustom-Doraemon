@@ -68,6 +68,10 @@ export function hasWorldMapCoords(code: string | null | undefined): boolean {
 let regionNames: Intl.DisplayNames | null | undefined;
 export function countryDisplayName(code: string): string {
   if (code === "EU") return "欧洲";
+  // v1.0.30 第五轮：Intl 中文名是「中国香港特别行政区/中国澳门特别
+  // 行政区」，地图弹层/手机标题行太长易换行，缩成常用短名。
+  if (code === "HK") return "香港";
+  if (code === "MO") return "澳门";
   if (regionNames === undefined) {
     try {
       regionNames = new Intl.DisplayNames(["zh-CN"], { type: "region" });

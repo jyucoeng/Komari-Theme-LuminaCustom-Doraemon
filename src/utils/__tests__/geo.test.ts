@@ -14,6 +14,13 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("XK")).toBe("XK");
   });
 
+  it("v1.0.30 第五轮：英格兰/苏格兰/威尔士细分旗归 GB", () => {
+    // 黑旗 + 标签字符序列，无区域指示符，此前归 UN、地图不点亮。
+    expect(getCountryCodeFromRegion("\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} London")).toBe("GB");
+    expect(getCountryCodeFromRegion("\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}")).toBe("GB");
+    expect(getCountryCodeFromRegion("\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}")).toBe("GB");
+  });
+
   it("resolves English and Chinese region names via aliases", () => {
     expect(getCountryCodeFromRegion("China")).toBe("CN");
     expect(getCountryCodeFromRegion("中国")).toBe("CN");
