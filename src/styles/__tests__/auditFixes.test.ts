@@ -25,14 +25,15 @@ describe("v1.0.1 审计修", () => {
     expect(auditCss).toContain("border-width: 1.5px");
     expect(auditCss).toContain("inset 0 0 0 1.5px var(--card-status-offline-border)");
     expect(auditCss).toContain('img[src*="/assets/flags/"]');
-    // v1.0.34：深色陆地再提亮，与 home.css 同值；追加轮廓精细度
-    // 描边统一 0.78 non-scaling + evenodd/圆角连接，配色不变。
-    expect(auditCss).toContain("fill: rgb(82 118 202 / 76%)");
-    expect(auditCss).toContain("stroke: rgb(198 226 255)");
-    expect(auditCss).toContain("stroke-width: 0.78");
+    // v1.0.35：深色地图配色调回 v1.0.33（audit 覆盖值与 home.css
+    // 各自原值），轮廓精细度 non-scaling + evenodd/圆角连接保留。
+    expect(auditCss).toContain("fill: rgb(71 105 190 / 62%)");
+    expect(auditCss).toContain("stroke: rgb(165 200 255 / 95%)");
+    expect(auditCss).toContain("stroke-width: 0.55");
     expect(auditCss).toContain("vector-effect: non-scaling-stroke");
     expect(auditCss).toContain("fill-rule: evenodd");
-    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-land { fill: rgb(82 118 202 / 76%); stroke: rgb(198 226 255); stroke-width: 0.78; }');
+    expect(auditCss).not.toContain("rgb(82 118 202 / 76%)");
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-land { fill: rgb(63 96 190 / 62%); stroke: rgb(170 208 255 / 95%); stroke-width: 0.3; }');
     expect(homeCss).toContain("shape-rendering: geometricPrecision");
   });
 

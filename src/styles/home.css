@@ -1739,20 +1739,17 @@
    比旧版清楚、比深蓝版淡雅；深色星空深蓝底+亮蓝国界不变。 */
 .world-map-svg { border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, rgb(147 197 253 / 14%), transparent 70%); }
 .world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }
-:root[data-appearance="dark"] .world-map-svg { background: radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 70%) 50%, transparent 51%), radial-gradient(1px 1px at 38% 68%, rgb(255 255 255 / 50%) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 64% 18%, rgb(255 255 255 / 60%) 50%, transparent 51%), radial-gradient(1px 1px at 82% 55%, rgb(255 255 255 / 45%) 50%, transparent 51%), radial-gradient(1px 1px at 26% 84%, rgb(255 255 255 / 40%) 50%, transparent 51%), radial-gradient(ellipse at 50% 40%, #07122e 0%, #020612 72%); }
-/* Doraemon 定制 v1.0.34：深色地图再拉对比（手机上看不清）——海洋
-   #0a173d/#040918 压到 #07122e/#020612，陆地填充提亮到 76% 不透明，
-   国界描边提亮到近白冰蓝。追加借轮廓精细度的做法（配色保持
-   现有不变）：描边统一 0.78px + non-scaling-stroke，缩放/手机
-   拉伸时线宽恒定不糊；fill-rule evenodd 让飞地/内嵌环正确镂空，
-   linejoin/linecap round 让海岸折角圆润不断裂，geometricPrecision
-   保轮廓几何精度。audit-fixes.css 有同值覆盖，改这里时两处一起改。 */
-:root[data-appearance="dark"] .world-map-land { fill: rgb(82 118 202 / 76%); stroke: rgb(198 226 255); stroke-width: 0.78; }
+:root[data-appearance="dark"] .world-map-svg { background: radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 70%) 50%, transparent 51%), radial-gradient(1px 1px at 38% 68%, rgb(255 255 255 / 50%) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 64% 18%, rgb(255 255 255 / 60%) 50%, transparent 51%), radial-gradient(1px 1px at 82% 55%, rgb(255 255 255 / 45%) 50%, transparent 51%), radial-gradient(1px 1px at 26% 84%, rgb(255 255 255 / 40%) 50%, transparent 51%), radial-gradient(ellipse at 50% 40%, #0a173d 0%, #040918 72%); }
+/* Doraemon 定制 v1.0.35：深色地图配色调回 v1.0.33（海洋
+   #0a173d/#040918、陆地填充 62%、国界描边收细提亮），v1.0.34
+   拉对比的亮版不保留；轮廓精细度做法保留：non-scaling-stroke
+   缩放/手机拉伸时线宽恒定，fill-rule evenodd 让飞地/内嵌环正确
+   镂空，linejoin/linecap round 让海岸折角圆润，geometricPrecision
+   保几何精度。audit-fixes.css 有覆盖规则，改这里时两处一起改。 */
+:root[data-appearance="dark"] .world-map-land { fill: rgb(63 96 190 / 62%); stroke: rgb(170 208 255 / 95%); stroke-width: 0.3; }
 :root[data-appearance="dark"] .world-map-land,
 :root[data-appearance="dark"] .world-map-country,
 :root[data-appearance="dark"] .world-map-country-all { fill-rule: evenodd; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; shape-rendering: geometricPrecision; }
-:root[data-appearance="dark"] .world-map-country,
-:root[data-appearance="dark"] .world-map-country-all { stroke-width: 0.78; } /* 悬停/离线/未知轮廓与陆地国界同宽，选中 1.6 深蓝描边在 audit-fixes 仍压过 */
 /* Doraemon 定制：有节点国家整块高亮——在线绿色填充、全离线红色、未知灰色；
    悬停整块或发光点时填充加深。 */
 .world-map-country { stroke-width: 0.55; stroke-linejoin: round; transition: fill 160ms ease; }
@@ -1772,7 +1769,7 @@
    填充/描边透明度下调，深色不再亮描边显锯齿，体积不增。 */
 .world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35; stroke-linejoin: round; transition: fill 160ms ease, stroke 160ms ease; }
 .world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 30%); stroke: rgb(71 85 105 / 45%); }
-:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(226 232 240 / 60%); stroke-width: 0.78; } /* v1.0.34：未点亮悬停灰描边与国界同宽 0.78，仍是灰色与点亮绿色区分，配色不变 */
+:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }
 .world-map-country { cursor: pointer; }
 /* Doraemon 定制 v1.0.30：无精细轮廓的有节点国家由全部国家层高亮，
    配色与精细轮廓层一致（在线悬停绿/全离线红/未知灰/选中深蓝描边）。 */

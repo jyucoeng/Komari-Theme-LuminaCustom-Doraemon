@@ -59,14 +59,13 @@
 }
 
 /* 5 深色地图：陆地填充提亮、国界线加粗提亮，陆海可分；统计文字
-   两模式都加深加粗（原灰小字偏淡）。v1.0.34 手机上仍看不清，再拉
-   一档：填充 62%→76% 不透明、描边近白冰蓝，海洋底在 home.css
-   同步压暗；追加轮廓精细度：描边统一 0.78px non-scaling（配色
-   不变），与 home.css 深色陆地规则保持同值。 */
+   两模式都加深加粗（原灰小字偏淡）。v1.0.35 配色调回 v1.0.33
+   （填充 62%、描边 165 200 255/95%、宽 0.55），海洋底在
+   home.css 同步调回；轮廓精细度（evenodd/圆角/non-scaling）保留。 */
 :root[data-appearance="dark"] .world-map-land {
-  fill: rgb(82 118 202 / 76%);
-  stroke: rgb(198 226 255);
-  stroke-width: 0.78;
+  fill: rgb(71 105 190 / 62%);
+  stroke: rgb(165 200 255 / 95%);
+  stroke-width: 0.55;
   fill-rule: evenodd;
   stroke-linecap: round;
   stroke-linejoin: round;
