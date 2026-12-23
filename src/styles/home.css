@@ -1874,10 +1874,11 @@
   .world-map-head-info.is-offline { color: #dc2626; }
   :root[data-appearance="dark"] .world-map-head-info.is-offline { color: #f87171; }
   .world-map-card .world-map-count { flex-basis: 100%; }
-  /* Doraemon 定制 v1.0.15：手机缩放按钮小圆钮竖排贴右上角北太平洋
-     空区（右下横排压澳大利亚、左下压南美洲；右上是空海洋不挡陆地，
-     桌面竖排右下、信息左下不变），信息块手机隐藏走标题行小块。
+  /* Doraemon 定制 v1.0.16：手机缩放按钮横排小圆钮贴左下角南太平洋空区
+     （右上竖排压俄罗斯远东、右下压澳大利亚；左下 22px×3 横排宽约 74px，
+     南美洲西岸在地图宽约 28% 处，390/360 下按钮右缘都够不到，不压陆地），
+     信息块手机隐藏走标题行小块；桌面竖排右下、信息左下不变。
      毛玻璃样式同桌面，尺寸见 audit-fixes。 */
-  .world-map-zoom-controls { left: auto; right: 6px; top: 6px; bottom: auto; flex-direction: column; gap: 3px; }
+  .world-map-zoom-controls { left: 6px; right: auto; top: auto; bottom: 6px; flex-direction: row; gap: 4px; }
   .world-map-zoom-controls button { width: 22px; height: 22px; font-size: 12px; }
 }

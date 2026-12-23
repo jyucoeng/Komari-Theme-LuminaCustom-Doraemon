@@ -199,7 +199,7 @@ describe("国旗前移与手机模式", () => {
 
   it("手机回到顶部避浮条、缩放按钮触摸目标、工具栏按钮高", () => {
     expect(auditCss).toContain("bottom: calc(84px");
-    expect(auditCss).toContain("width: 22px"); // v1.0.15 手机缩放小圆钮右上太平洋不压澳大利亚
+    expect(auditCss).toContain("width: 22px"); // v1.0.16 手机缩放小圆钮左下南太平洋横排不压陆地
     expect(auditCss).toContain("min-height: 36px");
   });
 });

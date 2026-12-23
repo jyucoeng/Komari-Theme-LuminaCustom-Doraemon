@@ -174,8 +174,9 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start;");
     expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; top: 10px;");
     expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
-    // 手机缩放按钮小圆钮竖排贴右上角北太平洋空区，不压澳大利亚。
-    expect(homeCss).toContain(".world-map-zoom-controls { left: auto; right: 6px; top: 6px; bottom: auto; flex-direction: column; gap: 3px; }");
+    // v1.0.16 手机缩放按钮横排贴左下南太平洋空区，不压俄罗斯/南美洲。
+    expect(homeCss).toContain(".world-map-zoom-controls { left: 6px; right: auto; top: auto; bottom: 6px; flex-direction: row; gap: 4px; }");
+    expect(homeCss).not.toContain(".world-map-zoom-controls { left: auto; right: 6px; top: 6px;");
     expect(homeCss).toContain(".world-map-zoom-controls button { width: 22px; height: 22px;");
     // v1.0.4：缩放三按钮毛玻璃半透明+细描边，浅深图标色分开，不再深灰实底。
     expect(homeCss).toContain("background: rgb(255 255 255 / 55%); color: #334155;");
