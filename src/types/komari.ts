@@ -207,7 +207,10 @@ export interface ThemeSettings {
   offlineNodePosition?: "original" | "top" | "bottom";
   enableAttentionSort?: boolean;
   showNodeHistory?: boolean;
+  /** 旧版底部访客信息条单一开关，仅作迁移兼容；新设置分电脑/手机两项。 */
   showVisitorInfo?: boolean;
+  showVisitorInfoDesktop?: boolean;
+  showVisitorInfoMobile?: boolean;
   /** Doraemon 定制：左侧「访客」按钮及访客卡显隐，默认开。 */
   showVisitorButton?: boolean;
   /** 旧嵌套对象；官方 managed 改存扁平 attention* 数字键。 */

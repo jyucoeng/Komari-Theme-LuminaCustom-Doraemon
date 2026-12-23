@@ -127,7 +127,10 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("offlineNodePosition", DEFAULT_THEME_SETTINGS.offlineNodePosition);
     expectDefault("enableAttentionSort", DEFAULT_THEME_SETTINGS.enableAttentionSort);
     expectDefault("showNodeHistory", DEFAULT_THEME_SETTINGS.showNodeHistory);
-    expectDefault("showVisitorInfo", DEFAULT_THEME_SETTINGS.showVisitorInfo);
+    expectDefault("showVisitorInfoDesktop", DEFAULT_THEME_SETTINGS.showVisitorInfoDesktop);
+    expectDefault("showVisitorInfoMobile", DEFAULT_THEME_SETTINGS.showVisitorInfoMobile);
+    // 旧版单一信息条开关已拆分，不再出现在设置里。
+    expect((manifest.configuration?.data ?? []).some((item) => item.key === "showVisitorInfo")).toBe(false);
     expectDefault("showVisitorButton", DEFAULT_THEME_SETTINGS.showVisitorButton);
     expectDefault("compactShowTrafficTotal", DEFAULT_THEME_SETTINGS.compactShowTrafficTotal);
     expectDefault("compactShowBilling", DEFAULT_THEME_SETTINGS.compactShowBilling);

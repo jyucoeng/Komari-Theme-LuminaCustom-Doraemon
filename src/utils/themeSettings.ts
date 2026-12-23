@@ -164,7 +164,9 @@ export interface ResolvedThemeSettings {
   offlineNodePosition: OfflineNodePosition;
   enableAttentionSort: boolean;
   showNodeHistory: boolean;
-  showVisitorInfo: boolean;
+  /** Doraemon 定制：底部访客信息条分电脑版/手机版显隐，默认都开。 */
+  showVisitorInfoDesktop: boolean;
+  showVisitorInfoMobile: boolean;
   /** Doraemon 定制：左侧「访客」按钮及访客卡显隐，默认开。 */
   showVisitorButton: boolean;
   attentionThresholds: AttentionThresholds;
@@ -284,7 +286,8 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   showNodeHistory: false,
   // 默认开启：它展示的是访客自己的 IP，不涉及站点数据；站长若不希望页面向第三方
   // 接口发请求，可在设置里关掉。
-  showVisitorInfo: true,
+  showVisitorInfoDesktop: true,
+  showVisitorInfoMobile: true,
   // Doraemon 定制：访客按钮默认开启，站长可在设置里单独关掉按钮与访客卡。
   showVisitorButton: true,
   attentionThresholds: DEFAULT_ATTENTION_THRESHOLDS,
@@ -883,7 +886,14 @@ export function normalizeThemeSettings(
       : DEFAULT_THEME_SETTINGS.offlineNodePosition,
     enableAttentionSort: settings?.enableAttentionSort === true,
     showNodeHistory: settings?.showNodeHistory === true,
-    showVisitorInfo: enabledUnlessFalse(settings?.showVisitorInfo),
+    // Doraemon 定制：旧版单一信息条开关迁移为电脑/手机两项；新键显式值优先，
+    // 未填新键时沿用旧开关（旧版关掉则两端都关），都没有则默认开。
+    showVisitorInfoDesktop: enabledUnlessFalse(
+      settings?.showVisitorInfoDesktop ?? settings?.showVisitorInfo,
+    ),
+    showVisitorInfoMobile: enabledUnlessFalse(
+      settings?.showVisitorInfoMobile ?? settings?.showVisitorInfo,
+    ),
     showVisitorButton: enabledUnlessFalse(settings?.showVisitorButton),
     attentionThresholds: resolveAttentionThresholds(settings),
     compactShowTrafficTotal: enabledUnlessFalse(settings?.compactShowTrafficTotal),

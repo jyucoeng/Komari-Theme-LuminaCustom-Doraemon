@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Globe, X } from "@/components/ui/icons";
 import { Flag } from "@/components/ui/Flag";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useVisitorInfo } from "@/hooks/useVisitorInfo";
 import { parseUserAgent, shortenIp } from "@/utils/visitorInfo";
@@ -14,7 +15,11 @@ import { parseUserAgent, shortenIp } from "@/utils/visitorInfo";
  *   可上下拖动；移动端内容横向滚动。
  */
 export function VisitorInfoPill() {
-  const { showVisitorInfo, showVisitorButton } = useThemeSettings();
+  const { showVisitorInfoDesktop, showVisitorInfoMobile, showVisitorButton } =
+    useThemeSettings();
+  // 与访客按钮/卡片的移动端隐藏断点一致：<640px 算手机版，其余算电脑版。
+  const isMobile = useMediaQuery("(max-width: 639px)");
+  const showVisitorInfo = isMobile ? showVisitorInfoMobile : showVisitorInfoDesktop;
   const [activated, setActivated] = useState(false);
   const { data } = useVisitorInfo(activated);
   const [dismissed, setDismissed] = useState(false);
@@ -129,7 +134,7 @@ export function VisitorInfoPill() {
         </>
       )}
 
-      {/* 底部居中 IP 胶囊条（由「显示访客 IP 信息条」开关控制） */}
+      {/* 底部居中 IP 胶囊条（电脑版/手机版开关分别控制） */}
       {showVisitorInfo && !dismissed && (
         <div
           className="visitor-pill"

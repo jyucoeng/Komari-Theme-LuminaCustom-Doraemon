@@ -281,6 +281,19 @@ describe("normalizeThemeSettings", () => {
     // v1.0.18–1.0.20 旧默认（浅色无图）迁移回新默认，自定义保留。
     expect(base.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
     expect(normalizeThemeSettings({ backgroundImage: "|/images/bg-dark.webp" }).backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    // 底部信息条电脑/手机默认都开，可分别关；旧单一开关关闭时两端都关，
+    // 新键显式值优先于旧开关。
+    expect(base.showVisitorInfoDesktop).toBe(true);
+    expect(base.showVisitorInfoMobile).toBe(true);
+    expect(normalizeThemeSettings({ showVisitorInfoDesktop: false }).showVisitorInfoDesktop).toBe(false);
+    expect(normalizeThemeSettings({ showVisitorInfoMobile: false }).showVisitorInfoMobile).toBe(false);
+    const legacyOff = normalizeThemeSettings({ showVisitorInfo: false });
+    expect(legacyOff.showVisitorInfoDesktop).toBe(false);
+    expect(legacyOff.showVisitorInfoMobile).toBe(false);
+    expect(
+      normalizeThemeSettings({ showVisitorInfo: false, showVisitorInfoMobile: true })
+        .showVisitorInfoMobile,
+    ).toBe(true);
     // 访客按钮默认开，显式 false 才隐藏。
     expect(base.showVisitorButton).toBe(true);
     expect(normalizeThemeSettings({ showVisitorButton: false }).showVisitorButton).toBe(false);
