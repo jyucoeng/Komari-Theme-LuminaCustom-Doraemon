@@ -1751,6 +1751,13 @@
 .world-map-country.is-hovered.is-unknown { fill: rgb(148 163 184 / 68%); }
 :root[data-appearance="dark"] .world-map-country.is-online { fill: transparent; stroke: transparent; }
 :root[data-appearance="dark"] .world-map-country.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
+/* Doraemon 定制 v1.0.11：全部国家悬停层透明接悬停；没点亮悬停淡蓝灰
+   高亮，与点亮绿色区分；点亮国家可点击筛选给 pointer，未点亮不给。 */
+.world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.55; stroke-linejoin: round; transition: fill 160ms ease; }
+.world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 45%); stroke: rgb(71 85 105 / 80%); }
+:root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 50%); stroke: rgb(203 213 225 / 85%); }
+.world-map-country { cursor: pointer; }
+.world-map-hover-info.is-unlit .world-map-hover-count { color: rgb(203 213 225 / 90%); }
 /* Doraemon 定制：悬停发光点放大发光；右下角信息块显示国家与总节点数。 */
 .world-map-wrap { position: relative; }
 /* Doraemon 定制：地图自由缩放——SVG 接管触摸手势（捏合/拖动），缩放按钮右上角竖排。 */

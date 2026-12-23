@@ -3,7 +3,8 @@
 // 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { HomeNodeSummary } from "@/services/wsStore";
-import { aggregateWorldMapRegions, BEIJING_STAR, starPoints, type WorldMapRegion } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, starPoints, type WorldMapRegion } from "@/utils/worldMap";
+import { WORLD_ALL_COUNTRY_PATHS } from "./worldAllCountryPaths";
 import { WORLD_COUNTRY_PATHS } from "./worldCountryPaths";
 import { WORLD_LAND_PATH } from "./worldLandPath";
 
@@ -26,6 +27,11 @@ export function WorldMapCard({
   // Doraemon 定制：当前悬停的地区，右下角信息块与发光点放大共用。
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const hovered: WorldMapRegion | undefined = regions.find((r) => r.code === hoveredCode);
+  // Doraemon 定制 v1.0.11：没点亮国家悬停也显示国家名（右下角信息块，
+  // 不跟随鼠标），淡蓝灰高亮与点亮绿色区分；点击不筛选。
+  const hoveredUnlit = !hovered && hoveredCode && WORLD_ALL_COUNTRY_PATHS[hoveredCode]
+    ? { code: hoveredCode, name: countryDisplayName(hoveredCode) }
+    : undefined;
   const label = (r: WorldMapRegion) => `${r.name}（${r.code}）：${r.online}/${r.total} 在线`;
   // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
   // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
@@ -123,11 +129,15 @@ export function WorldMapCard({
       <div className="overview-card-head">
         <span className="overview-card-label">World Map<span className="world-map-label-sub"> · Node Distribution</span></span>
         {/* Doraemon 定制：手机点按国家后信息显示在标题行右侧小块，不弹窗遮地图；桌面隐藏，仍用右下角弹窗。 */}
-        {hovered && (
+        {hovered ? (
           <span className={`world-map-head-info is-${hovered.state}`} aria-live="polite">
             {hovered.name} {hovered.code} · {hovered.online}/{hovered.total} online
           </span>
-        )}
+        ) : hoveredUnlit ? (
+          <span className="world-map-head-info is-unlit" aria-live="polite">
+            {hoveredUnlit.name} {hoveredUnlit.code} · 暂无节点
+          </span>
+        ) : null}
         <span className="world-map-count">{regions.length} regions · {nodes.length} nodes · {lit} lit</span>
       </div>
       <div className="world-map-wrap" onMouseLeave={() => setHoveredCode(null)}>
@@ -150,6 +160,23 @@ export function WorldMapCard({
         >
           <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
           <path d={WORLD_LAND_PATH} className="world-map-land" />
+          {/* Doraemon 定制 v1.0.11：全部国家悬停层（110m 轮廓，透明填充
+              只接悬停）——没点亮悬停淡蓝灰+右下角显示国家名，点击不筛选；
+              有节点国家由上层精细轮廓接管绿色高亮与点击筛选。 */}
+          {Object.entries(WORLD_ALL_COUNTRY_PATHS).map(([code, d]) => (
+            <path
+              key={`all-${code}`}
+              d={d}
+              className={`world-map-country-all${hoveredCode === code && !regions.some((r) => r.code === code) ? " is-hovered-unlit" : ""}`}
+              tabIndex={-1}
+              focusable="false"
+              onMouseEnter={() => setHoveredCode(code)}
+              onMouseLeave={() => setHoveredCode(null)}
+              onClick={() => { if (regions.some((r) => r.code === code)) toggleRegion(code); }}
+            >
+              <title>{countryDisplayName(code)}（{code}）</title>
+            </path>
+          ))}
           {/* Doraemon 定制：有节点国家整块高亮（在线绿/全离线红/未知灰），
               悬停整块或发光点都触发右下角信息块。 */}
           {regions.map((r) =>
@@ -203,6 +230,12 @@ export function WorldMapCard({
         </div>
         {/* Doraemon 定制：悬停时右下角显示对应国家与总节点数（在线/总数）；
             国家中文+代码（如 印度 IN），绿色统计串用英文（2/2 online · 2 nodes）。 */}
+        {hoveredUnlit && (
+          <div className="world-map-hover-info is-unlit" aria-live="polite">
+            <span className="world-map-hover-name">{hoveredUnlit.name} {hoveredUnlit.code}</span>
+            <span className="world-map-hover-count">暂无节点</span>
+          </div>
+        )}
         {hovered && (
           <div className={`world-map-hover-info is-${hovered.state}`} aria-live="polite">
             <span className="world-map-hover-name">{hovered.name} {hovered.code}</span>
