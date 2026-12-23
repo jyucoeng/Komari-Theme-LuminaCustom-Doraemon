@@ -405,3 +405,36 @@
     min-height: 36px;
   }
 }
+
+/* 手机深查：触摸目标与安全区 */
+@media (max-width: 640px) {
+  :root .overview-card-action {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  :root .control-button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+  :root .home-group-tabs button,
+  :root .home-region-chip {
+    min-height: 36px;
+  }
+  :root .back-to-top-btn {
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+  /* 筛选/字段面板手机近全宽、限高滚动，规则行控件可换行不溢出。 */
+  :root .node-toolbar-drawer {
+    max-height: 72vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :root .node-filter-field-select,
+  :root .node-filter-op-select {
+    min-width: 0;
+    flex: 1 1 130px;
+  }
+}

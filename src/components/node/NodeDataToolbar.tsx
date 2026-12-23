@@ -421,8 +421,8 @@ export function NodeDataToolbar({
             )}
           </button>
 
-          {/* 列表显示字段定制按钮（桌面端或列表视图常驻） */}
-          {!isMobile && (
+          {/* 列表显示字段定制按钮（手机也显示，面板限高内部滚动可用） */}
+          {(true) && (
             <button
               type="button"
               className="node-toolbar-btn"

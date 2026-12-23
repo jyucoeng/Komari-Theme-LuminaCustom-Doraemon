@@ -190,3 +190,12 @@ describe("国旗前移与手机模式", () => {
     expect(auditCss).toContain("min-height: 36px");
   });
 });
+
+describe("手机深查", () => {
+  it("触摸目标/安全区/地图点按不被 capture 吞", () => {
+    expect(auditCss).toContain("env(safe-area-inset-bottom");
+    expect(auditCss).toContain(".overview-card-action");
+    expect(mapSource).toContain("hasPointerCapture");
+    expect(toolbarSource).not.toContain("{!isMobile && (");
+  });
+});

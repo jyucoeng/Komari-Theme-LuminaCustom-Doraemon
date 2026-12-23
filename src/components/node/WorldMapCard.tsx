@@ -76,8 +76,10 @@ export function WorldMapCard({
     if (pointersRef.current.size === 2) {
       const [a, b] = [...pointersRef.current.values()];
       pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: zoom.k };
+      event.currentTarget.setPointerCapture(event.pointerId);
     }
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // 单指/鼠标不立即 capture：否则 click 被重定向到 svg，点国家联动不触发；
+    // 拖动超阈值时在 move 里再 capture。
   };
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     const prev = pointersRef.current.get(event.pointerId);
@@ -103,7 +105,12 @@ export function WorldMapCard({
       const scale = ctm && ctm.a !== 0 ? 1 / ctm.a : 1000 / event.currentTarget.getBoundingClientRect().width;
       const dx = (event.clientX - prev.x) * scale;
       const dy = (event.clientY - prev.y) * scale;
-      if (Math.abs(event.clientX - prev.x) + Math.abs(event.clientY - prev.y) > 2) dragMovedRef.current = true;
+      if (Math.abs(event.clientX - prev.x) + Math.abs(event.clientY - prev.y) > 2) {
+        dragMovedRef.current = true;
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+      }
       setZoom((z) => clampZoom(z.k, z.x + dx, z.y + dy));
     }
   };
