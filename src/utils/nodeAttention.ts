@@ -168,7 +168,13 @@ export function attentionAttrs(result: AttentionResult): {
 
 /** 解析成 0..max 的整数；非数值、负数一律回落到 fallback。 */
 function clampInt(raw: unknown, max: number, fallback: number): number {
-  const parsed = typeof raw === "number" ? raw : Number(raw);
+  // 留空回落默认阈值，不能让 Number("")===0 把阈值关掉。
+  const parsed =
+    typeof raw === "number"
+      ? raw
+      : typeof raw === "string" && raw.trim() !== ""
+        ? Number(raw)
+        : Number.NaN;
   if (!Number.isFinite(parsed) || parsed < 0) return fallback;
   return Math.min(max, Math.round(parsed));
 }

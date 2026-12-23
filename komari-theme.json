@@ -55,6 +55,19 @@
         }
       },
       {
+        "key": "motionDurationMs",
+        "name": {
+          "zh-CN": "动画时长（ms）",
+          "en": "Motion duration (ms)"
+        },
+        "type": "number",
+        "default": 220,
+        "help": {
+          "zh-CN": "界面动画基准时长毫秒，范围 0–600，快/慢档按比例派生，留空/非法回落默认。 默认：220。",
+          "en": "Base motion duration ms, range 0-600; fast/slow derive proportionally; empty/invalid falls back. Default: 220."
+        }
+      },
+      {
         "key": "enableDataAnimations",
         "name": {
           "zh-CN": "数据动效",
@@ -169,6 +182,19 @@
         "help": {
           "zh-CN": "口号字号像素，范围 10–24。 默认：14px。",
           "en": "Slogan font size in px, 10–24. Default: 14px."
+        }
+      },
+      {
+        "key": "fontScalePct",
+        "name": {
+          "zh-CN": "全局字号缩放（%）",
+          "en": "Global font scale (%)"
+        },
+        "type": "number",
+        "default": 100,
+        "help": {
+          "zh-CN": "全局字号缩放百分比，范围 80–130，留空/非法回落默认。 默认：100。",
+          "en": "Global font size scale percent, range 80-130; empty/invalid falls back. Default: 100."
         }
       },
       {
@@ -351,8 +377,8 @@
         "type": "number",
         "default": 30,
         "help": {
-          "zh-CN": "顶部总览卡玻璃不透明度 0–100，比节点卡更透。浅色下限 25、深色下限 26。留空回落默认。 默认：30。",
-          "en": "Overview card glass opacity 0-100, more transparent than node cards. Light floor 25, dark floor 26. Empty falls back to default. Default: 30."
+          "zh-CN": "顶部总览卡玻璃不透明度 0–100，比节点卡更透。浅色下限 25、深色下限 26。留空回落默认，旧默认 42 自动迁移到 30。 默认：30。",
+          "en": "Overview card glass opacity 0-100, more transparent than node cards. Light floor 25, dark floor 26. Empty falls back; old default 42 migrates to 30. Default: 30."
         }
       },
       {
@@ -364,8 +390,8 @@
         "type": "number",
         "default": 20,
         "help": {
-          "zh-CN": "所有玻璃块 backdrop 模糊 px，0–40，配合 saturate(180%)。留空回落默认。 默认：20。",
-          "en": "Backdrop blur px for all glass blocks, 0-40, with saturate(180%). Empty falls back to default. Default: 20."
+          "zh-CN": "所有玻璃块 backdrop 模糊 px，0–40，配合 saturate(180%)。留空回落默认，旧默认 16 自动迁移到 20。 默认：20。",
+          "en": "Backdrop blur px for all glass blocks, 0-40, with saturate(180%). Empty falls back; old default 16 migrates to 20. Default: 20."
         }
       },
       {
@@ -536,6 +562,58 @@
         "help": {
           "zh-CN": "流量方向：下行。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #2f9e65 / 深色 #57ab5a）。",
           "en": "Traffic direction: download. 6-digit hex; empty = default. Default: empty (theme default: light #2f9e65 / dark #57ab5a)."
+        }
+      },
+      {
+        "key": "metricLabelColorLight",
+        "name": {
+          "zh-CN": "指标文字颜色（浅色）",
+          "en": "Metric label color (light)"
+        },
+        "type": "string",
+        "default": "#3f3f46",
+        "help": {
+          "zh-CN": "卡片/总览/详情指标标签文字颜色（浅色），6 位十六进制，留空/非法回落默认。 默认：「#3f3f46」。",
+          "en": "Metric label text color in light mode, 6-digit hex; empty/invalid falls back. Default: \"#3f3f46\"."
+        }
+      },
+      {
+        "key": "metricLabelColorDark",
+        "name": {
+          "zh-CN": "指标文字颜色（深色）",
+          "en": "Metric label color (dark)"
+        },
+        "type": "string",
+        "default": "#e2e8f0",
+        "help": {
+          "zh-CN": "卡片/总览/详情指标标签文字颜色（深色），6 位十六进制，留空/非法回落默认。 默认：「#e2e8f0」。",
+          "en": "Metric label text color in dark mode, 6-digit hex; empty/invalid falls back. Default: \"#e2e8f0\"."
+        }
+      },
+      {
+        "key": "metricValueColorLight",
+        "name": {
+          "zh-CN": "指标数值颜色（浅色）",
+          "en": "Metric value color (light)"
+        },
+        "type": "string",
+        "default": "#18181b",
+        "help": {
+          "zh-CN": "卡片/总览/详情指标数值颜色（浅色），6 位十六进制，留空/非法回落默认；总览卡单独配色优先。 默认：「#18181b」。",
+          "en": "Metric value color in light mode, 6-digit hex; empty/invalid falls back; per-overview-card color wins. Default: \"#18181b\"."
+        }
+      },
+      {
+        "key": "metricValueColorDark",
+        "name": {
+          "zh-CN": "指标数值颜色（深色）",
+          "en": "Metric value color (dark)"
+        },
+        "type": "string",
+        "default": "#ffffff",
+        "help": {
+          "zh-CN": "卡片/总览/详情指标数值颜色（深色），6 位十六进制，留空/非法回落默认；总览卡单独配色优先。 默认：「#ffffff」。",
+          "en": "Metric value color in dark mode, 6-digit hex; empty/invalid falls back; per-overview-card color wins. Default: \"#ffffff\"."
         }
       },
       {
@@ -951,7 +1029,7 @@
       },
       {
         "name": {
-          "zh-CN": "顶部四卡每张可单独显隐、改顺序（数字小在前）、改标题与数值颜色（#rrggbb，如带宽橙色 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f97316;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f97316</span>；颜色留空保持当前样子，标题留空回落默认）。",
+          "zh-CN": "顶部九卡每张可单独显隐、改顺序（数字小在前）、改标题与数值颜色（#rrggbb，如带宽橙色 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f97316;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f97316</span>；颜色留空保持当前样子，标题留空回落默认）。",
           "en": "Each top card can be shown/hidden, reordered (smaller first), retitled and recolored (#rrggbb; empty color keeps current look, empty title falls back)."
         },
         "type": "textbox"
@@ -1438,6 +1516,45 @@
         }
       },
       {
+        "key": "cardRadiusPx",
+        "name": {
+          "zh-CN": "卡片圆角（px）",
+          "en": "Card radius (px)"
+        },
+        "type": "number",
+        "default": 14,
+        "help": {
+          "zh-CN": "节点卡片圆角像素，范围 0–32，留空/非法回落默认。 默认：14。",
+          "en": "Node card corner radius px, range 0-32; empty/invalid falls back. Default: 14."
+        }
+      },
+      {
+        "key": "cardGapPx",
+        "name": {
+          "zh-CN": "卡片间距（px）",
+          "en": "Card gap (px)"
+        },
+        "type": "number",
+        "default": 16,
+        "help": {
+          "zh-CN": "首页节点卡片网格间距像素，范围 0–40，留空/非法回落默认。 默认：16。",
+          "en": "Home node grid gap px, range 0-40; empty/invalid falls back. Default: 16."
+        }
+      },
+      {
+        "key": "cardMinWidthPx",
+        "name": {
+          "zh-CN": "卡片最小宽（px）",
+          "en": "Card min width (px)"
+        },
+        "type": "number",
+        "default": 360,
+        "help": {
+          "zh-CN": "大卡最小列宽像素，范围 280–520，小卡/mini 按比例派生，留空/非法回落默认。 默认：360。",
+          "en": "Large card min column width px, range 280-520; compact/mini derive; empty/invalid falls back. Default: 360."
+        }
+      },
+      {
         "key": "showHomeOverview",
         "name": {
           "zh-CN": "显示顶部总览",
@@ -1662,6 +1779,19 @@
         }
       },
       {
+        "key": "dataRefreshSec",
+        "name": {
+          "zh-CN": "数据刷新间隔（秒）",
+          "en": "Data refresh interval (s)"
+        },
+        "type": "number",
+        "default": 300,
+        "help": {
+          "zh-CN": "24 小时历史与本日流量统计刷新间隔秒，范围 30–3600，留空/非法回落默认。 默认：300。",
+          "en": "History and today-traffic refresh interval seconds, range 30-3600; empty/invalid falls back. Default: 300."
+        }
+      },
+      {
         "key": "homeGroupOrder",
         "name": {
           "zh-CN": "分组排序",
@@ -1803,6 +1933,19 @@
         "help": {
           "zh-CN": "控制节点卡片到期块（到期/剩余）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
           "en": "Show or hide the expiry block (expiry/remaining) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
+        }
+      },
+      {
+        "key": "metricBarHeightPx",
+        "name": {
+          "zh-CN": "指标条高（px）",
+          "en": "Metric bar height (px)"
+        },
+        "type": "number",
+        "default": 8,
+        "help": {
+          "zh-CN": "卡片指标进度条高度像素，范围 4–16，留空/非法回落默认。 默认：8。",
+          "en": "Metric progress bar height px, range 4-16; empty/invalid falls back. Default: 8."
         }
       },
       {
@@ -2201,8 +2344,8 @@
         "type": "switch",
         "default": true,
         "help": {
-          "zh-CN": "控制节点详情页系统块 IP 行是否显示；仅登录状态下显示，未登录不显示。 默认：开。",
-          "en": "Show or hide the IP row in the detail system block; shown only when logged in. Default: on."
+          "zh-CN": "控制节点详情页 IP 行是否显示；仅登录状态下显示，未登录不显示。 默认：开。",
+          "en": "Show or hide the IP row on the detail page; shown only when logged in. Default: on."
         }
       },
       {

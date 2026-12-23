@@ -328,6 +328,17 @@ export interface ThemeSettings {
   backgroundAlignment?: string;
   backgroundColorLight?: string;
   backgroundColorDark?: string;
+  metricLabelColorLight?: string;
+  metricLabelColorDark?: string;
+  metricValueColorLight?: string;
+  metricValueColorDark?: string;
+  fontScalePct?: number;
+  cardRadiusPx?: number;
+  cardGapPx?: number;
+  cardMinWidthPx?: number;
+  metricBarHeightPx?: number;
+  motionDurationMs?: number;
+  dataRefreshSec?: number;
   surfaceOpacity?: number;
   overviewOpacity?: number;
   glassBlur?: number;

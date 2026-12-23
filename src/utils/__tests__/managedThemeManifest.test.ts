@@ -98,6 +98,26 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("enableIconAnimations", DEFAULT_THEME_SETTINGS.enableIconAnimations);
     expectDefault("enableDataAnimations", DEFAULT_THEME_SETTINGS.enableDataAnimations);
     expectDefault("showPingChart", DEFAULT_THEME_SETTINGS.showPingChart);
+    expectDefault("showWorldMap", DEFAULT_THEME_SETTINGS.showWorldMap);
+    expectDefault("timeoutBarColor", DEFAULT_THEME_SETTINGS.timeoutBarColor);
+    // 详情标签全部字段默认与源码对齐（一项不漏）。
+    for (const key of [
+      "detailShowStatus",
+      "detailShowHardware",
+      "detailShowSystem",
+      "detailShowGpu",
+      "detailShowRealtimeNetwork",
+      "detailShowTodayTraffic",
+      "detailShowTotalTraffic",
+      "detailShowConnections",
+      "detailShowLoad",
+      "detailShowLoadChart",
+      "detailShowIp",
+      "detailShowPrice",
+      "maskPriceIp",
+    ] as const) {
+      expectDefault(key, DEFAULT_THEME_SETTINGS[key]);
+    }
     expectDefault("showHomeOverview", DEFAULT_THEME_SETTINGS.showHomeOverview);
     expectDefault("showGroupTabs", DEFAULT_THEME_SETTINGS.showGroupTabs);
     expectDefault("showRegionBar", DEFAULT_THEME_SETTINGS.showRegionBar);
@@ -194,6 +214,15 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("darkDepth", DEFAULT_DARK_DEPTH);
     // Doraemon 定制：指标变红阈值默认 90 与源码对齐。
     expectDefault("metricBarRedThresholdPct", DEFAULT_THEME_SETTINGS.metricBarRedThresholdPct);
+    // Doraemon 定制：指标文字/数值颜色浅深 + 全局字号缩放默认与源码对齐。
+    expectDefault("metricLabelColorLight", DEFAULT_THEME_SETTINGS.metricLabelColorLight);
+    expectDefault("metricLabelColorDark", DEFAULT_THEME_SETTINGS.metricLabelColorDark);
+    expectDefault("metricValueColorLight", DEFAULT_THEME_SETTINGS.metricValueColorLight);
+    expectDefault("metricValueColorDark", DEFAULT_THEME_SETTINGS.metricValueColorDark);
+    expectDefault("fontScalePct", DEFAULT_THEME_SETTINGS.fontScalePct);
+    for (const key of ["cardRadiusPx","cardGapPx","cardMinWidthPx","metricBarHeightPx","motionDurationMs","dataRefreshSec"] as const) {
+      expectDefault(key, DEFAULT_THEME_SETTINGS[key]);
+    }
 
     for (const { flatKey } of METRIC_COLOR_META) {
       expectDefault(flatKey, "");

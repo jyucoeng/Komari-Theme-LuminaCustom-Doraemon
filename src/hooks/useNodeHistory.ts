@@ -10,7 +10,7 @@ export const HOME_HISTORY_SLOTS = 96;
 
 // 历史是慢数据：15 分钟一格，5 分钟刷一次已经远快于它的变化速度。
 // 刻意不挂在 2 秒的 WS tick 上 —— 那会把一次 ~60 KB 的请求变成持续流量。
-const REFRESH_MS = 5 * 60_000;
+// 刷新间隔改读主题设置 dataRefreshSec（默认 300 秒）。
 
 const HOME_HISTORY_QUERY_KEY = ["home", "history", HOME_HISTORY_HOURS, HOME_HISTORY_SLOTS] as const;
 
@@ -21,7 +21,7 @@ const HOME_HISTORY_QUERY_KEY = ["home", "history", HOME_HISTORY_HOURS, HOME_HIST
  * 不按当前筛选结果查询 —— 那样每次切分组/地区都会换 queryKey 重新请求，而节点集合没变。
  */
 function useHomeHistoryQuery() {
-  const { isReady, showNodeHistory } = useThemeSettings();
+  const { isReady, showNodeHistory, dataRefreshSec } = useThemeSettings();
   return useQuery<HomeHistoryResponse>({
     queryKey: HOME_HISTORY_QUERY_KEY,
     queryFn: async ({ signal }) => {
@@ -29,8 +29,8 @@ function useHomeHistoryQuery() {
       return getHomeHistory(HOME_HISTORY_HOURS, HOME_HISTORY_SLOTS, { signal });
     },
     enabled: isReady && showNodeHistory,
-    staleTime: REFRESH_MS,
-    refetchInterval: REFRESH_MS,
+    staleTime: dataRefreshSec * 1000,
+    refetchInterval: dataRefreshSec * 1000,
     // 旧版后端没有 metric API 时静默降级，不要每 5 分钟重试一次。
     retry: false,
   });

@@ -1091,13 +1091,20 @@ export function NodeGrid() {
   // 分组标签栏与卡片网格共用列定义，让标签栏左缘对齐首卡。
   const isMini = mode === "mini";
   const isList = mode === "list";
-  const { className: gridClassName, minColumnWidth } = GRID_LAYOUT[mode];
+  const { className: gridClassName } = GRID_LAYOUT[mode];
+  // Doraemon 定制：卡片最小宽/间距可配（大卡基准，小卡 -20、mini -100 派生）。
+  const minColumnWidth =
+    mode === "mini"
+      ? Math.max(200, themeSettings.cardMinWidthPx - 100)
+      : mode === "compact"
+        ? Math.max(240, themeSettings.cardMinWidthPx - 20)
+        : themeSettings.cardMinWidthPx;
   const gridWrapClassName = isMini ? `${gridClassName} node-grid-mini` : gridClassName;
   const gridStyle = isList
     ? undefined
     : isMini
-      ? ({ "--mini-card-min-width": `${minColumnWidth}px` } as MiniGridStyle)
-      : { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minColumnWidth}px), 1fr))` };
+      ? ({ "--mini-card-min-width": `${minColumnWidth}px`, gap: themeSettings.cardGapPx } as MiniGridStyle)
+      : { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minColumnWidth}px), 1fr))`, gap: themeSettings.cardGapPx };
   // 迷你与列表档的控件栏借用小卡列宽，避免跟随密集内容列而被压窄。
   const borrowControlsGrid = isMini || isList;
   const controlsWrapClassName = borrowControlsGrid

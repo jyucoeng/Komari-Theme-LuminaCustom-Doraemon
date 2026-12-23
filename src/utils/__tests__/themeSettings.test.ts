@@ -450,6 +450,39 @@ describe("glass migration", () => {
     expect(normalizeThemeSettings({ surfaceOpacity: 80 }).surfaceOpacity).toBe(80);
     expect(normalizeThemeSettings({}).overviewOpacity).toBe(30);
     expect(normalizeThemeSettings({}).glassBlur).toBe(20);
+    // 旧默认总览 42 / 模糊 16 自动迁移，改过其它值保留。
+    expect(normalizeThemeSettings({ overviewOpacity: 42 }).overviewOpacity).toBe(30);
+    expect(normalizeThemeSettings({ overviewOpacity: 50 }).overviewOpacity).toBe(50);
+    expect(normalizeThemeSettings({ glassBlur: 16 }).glassBlur).toBe(20);
+    expect(normalizeThemeSettings({ glassBlur: 12 }).glassBlur).toBe(12);
+    // 数字字段留空回落默认，不被 Number("")===0 压到下限/关掉阈值。
+    const emptyNums = normalizeThemeSettings({
+      brandAvatarSize: "",
+      brandSloganFontSize: "",
+      attentionCpuPct: "",
+      offlineTextSize: "",
+      offlineMaskLightOpacity: "",
+      overviewTimeOrder: "",
+    } as never);
+    expect(emptyNums.brandAvatarSize).toBe(30);
+    expect(emptyNums.brandSloganFontSize).toBe(14);
+    expect(emptyNums.attentionThresholds.cpuPct).toBe(90);
+    expect(emptyNums.offlineCard.textSize).toBe(30);
+    expect(emptyNums.offlineCard.maskLightOpacity).toBe(88);
+    expect(emptyNums.overviewCards.time.order).toBe(1);
+    // 指标文字/数值颜色与字号缩放：默认、自定义、留空回落、夹范围。
+    const base2 = normalizeThemeSettings({});
+    expect(base2.metricLabelColorLight).toBe("#3f3f46");
+    expect(base2.metricValueColorDark).toBe("#ffffff");
+    expect(base2.fontScalePct).toBe(100);
+    const custom2 = normalizeThemeSettings({ metricLabelColorLight: "#112233", fontScalePct: 999 });
+    expect(custom2.metricLabelColorLight).toBe("#112233");
+    expect(custom2.fontScalePct).toBe(130);
+    expect(normalizeThemeSettings({ metricValueColorLight: "", fontScalePct: "" } as never).fontScalePct).toBe(100);
+    // 旧半角冒号口号迁移全角，自定义保留。
+    expect(
+      normalizeThemeSettings({ brandSlogan: "我们的口号是:努力薅免费🐔，尽量不花钱。" }).brandSlogan,
+    ).toBe("我们的口号是：努力薅免费🐔，尽量不花钱。");
   });
 });
 

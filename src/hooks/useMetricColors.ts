@@ -167,7 +167,13 @@ export function readMetricColorsFromSettings(
 }
 
 export function normalizeDarkDepth(value: unknown): number {
-  const parsed = typeof value === "number" ? value : Number(value);
+  // 留空回落默认 100，不能让 Number("")===0 把暗色深度清零。
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
   if (!Number.isFinite(parsed)) return DEFAULT_DARK_DEPTH;
   return Math.min(100, Math.max(0, Math.round(parsed)));
 }

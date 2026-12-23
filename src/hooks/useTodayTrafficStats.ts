@@ -1,4 +1,5 @@
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
+import { useThemeSettings } from "@/hooks/useThemeSettings";
 import {
   buildTodayConnectionMetricSamples,
   buildTodayTrafficMetricSamples,
@@ -26,7 +27,7 @@ export function localDayStartMs(now: number) {
   return start.getTime();
 }
 
-function getTodayTrafficQueryOptions(uuids: string[], now: number) {
+function getTodayTrafficQueryOptions(uuids: string[], now: number, refreshMs = TRAFFIC_STATS_REFRESH_MS) {
   const stableUuids = [...new Set(uuids)].sort();
   const startMs = localDayStartMs(now);
   const uuidSignature = stableUuids.join(",");
@@ -61,14 +62,15 @@ function getTodayTrafficQueryOptions(uuids: string[], now: number) {
     },
     enabled: stableUuids.length > 0,
     staleTime: 60_000,
-    refetchInterval: TRAFFIC_STATS_REFRESH_MS,
+    refetchInterval: refreshMs,
     refetchOnWindowFocus: false,
     retry: 0,
   });
 }
 
 export function useTodayTrafficStats(uuids: string[], now: number) {
-  return useQuery(getTodayTrafficQueryOptions(uuids, now));
+  const { dataRefreshSec } = useThemeSettings();
+  return useQuery(getTodayTrafficQueryOptions(uuids, now, dataRefreshSec * 1000));
 }
 
 export function preloadTodayTrafficStats(

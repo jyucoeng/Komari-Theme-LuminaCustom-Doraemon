@@ -91,7 +91,7 @@ describe("参考站 卡片重做", () => {
     expect(cardSource).not.toContain("TrafficDotStrip");
     // 分段方块式进度条原样样式：18 段 mask 切段、8px 高、2px 圆角，
     // 指标网格间距 14px/20px、单项间距 5px。
-    expect(cardCss).toMatch(/\.metric-track \{[^}]*height: 8px/);
+    expect(cardCss).toMatch(/\.metric-track \{[^}]*height: var\(--metric-bar-height, 8px\)/);
     expect(cardCss).toMatch(/\.metric-track \{[^}]*border-radius: 2px/);
     expect(cardCss).toMatch(/\.server-metric-grid \{[^}]*gap: 14px 20px/);
     expect(cardCss).toMatch(/\.metric-item \{[^}]*gap: 5px/);

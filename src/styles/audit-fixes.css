@@ -653,3 +653,24 @@
     0 1px 5px rgba(0, 0, 0, 0.4);
   color: #ffffff;
 }
+
+/* Doraemon 定制：指标文字（标签）/数值颜色浅深可配——四视图+总览+详情统一走变量，
+   默认标签浅 #3f3f46/深 #e2e8f0、数值浅 #18181b/深 #ffffff，设置里可改。 */
+.compact-node-gauge-label,
+.compact-node-health-label,
+.mini-metric-label,
+.mini-node-health-label,
+.server-health-label,
+.traffic-stat-label,
+.overview-card-label,
+.instance-spec-label,
+.metric-label-note {
+  color: var(--metric-label-color);
+}
+.compact-node-gauge strong,
+.mini-metric-value,
+.traffic-stat-value,
+.overview-card-value,
+.instance-spec-value {
+  color: var(--metric-value-color);
+}

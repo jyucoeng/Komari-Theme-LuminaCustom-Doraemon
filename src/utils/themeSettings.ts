@@ -238,10 +238,24 @@ export interface ResolvedThemeSettings {
   /** Doraemon 定制 v1.0.5：无背景图/图加载中或失败时的背景色（浅/深）。 */
   backgroundColorLight: string;
   backgroundColorDark: string;
+  /** Doraemon 定制：指标文字（标签）/数值颜色，浅深分别可配。 */
+  metricLabelColorLight: string;
+  metricLabelColorDark: string;
+  metricValueColorLight: string;
+  metricValueColorDark: string;
+  /** Doraemon 定制：全局字号缩放 %（80–130，默认 100）。 */
+  fontScalePct: number;
+  /** Doraemon 定制：写死项可配——卡片圆角/间距/最小宽/指标条高/动画时长/数据刷新。 */
+  cardRadiusPx: number;
+  cardGapPx: number;
+  cardMinWidthPx: number;
+  metricBarHeightPx: number;
+  motionDurationMs: number;
+  dataRefreshSec: number;
   surfaceOpacity: number;
-  /** Doraemon 定制：总览卡玻璃不透明度（默认 42）。 */
+  /** Doraemon 定制：总览卡玻璃不透明度（默认 30）。 */
   overviewOpacity: number;
-  /** Doraemon 定制：玻璃模糊 px（默认 16）。 */
+  /** Doraemon 定制：玻璃模糊 px（默认 20）。 */
   glassBlur: number;
 }
 
@@ -341,6 +355,17 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
   backgroundColorLight: "#e8edf4",
   backgroundColorDark: "#15161a",
+  metricLabelColorLight: "#3f3f46",
+  metricLabelColorDark: "#e2e8f0",
+  metricValueColorLight: "#18181b",
+  metricValueColorDark: "#ffffff",
+  fontScalePct: 100,
+  cardRadiusPx: 14,
+  cardGapPx: 16,
+  cardMinWidthPx: 360,
+  metricBarHeightPx: 8,
+  motionDurationMs: 220,
+  dataRefreshSec: 300,
   surfaceOpacity: DEFAULT_SURFACE_OPACITY,
   overviewOpacity: DEFAULT_OVERVIEW_OPACITY,
   glassBlur: DEFAULT_GLASS_BLUR,
@@ -488,7 +513,13 @@ function normalizeBackgroundSetting(value: unknown, isMobile: boolean): string {
 
 // 像素类设置夹到合理范围，非法值回落默认。
 function normalizeBrandPx(value: unknown, fallback: number, min: number, max: number): number {
-  const parsed = typeof value === "number" ? value : Number(value);
+  // 留空（空字符串）回落默认，不能让 Number("")===0 把数值压到下限。
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(max, Math.max(min, Math.round(parsed)));
 }
@@ -817,7 +848,12 @@ export function normalizeThemeSettings(
       64,
     ),
     showBrandSlogan: enabledUnlessFalse(settings?.showBrandSlogan),
-    brandSlogan: normalizeBrandText(settings?.brandSlogan, DEFAULT_THEME_SETTINGS.brandSlogan),
+    // 旧默认半角冒号口号已保存时迁移到全角标点新默认，自定义口号原样保留。
+    brandSlogan:
+      normalizeBrandText(settings?.brandSlogan, DEFAULT_THEME_SETTINGS.brandSlogan) ===
+      "我们的口号是:努力薅免费🐔，尽量不花钱。"
+        ? DEFAULT_THEME_SETTINGS.brandSlogan
+        : normalizeBrandText(settings?.brandSlogan, DEFAULT_THEME_SETTINGS.brandSlogan),
     brandSloganShort: normalizeBrandText(
       settings?.brandSloganShort,
       DEFAULT_THEME_SETTINGS.brandSloganShort,
@@ -851,12 +887,30 @@ export function normalizeThemeSettings(
     backgroundAlignment: normalizeBackgroundAlignment(settings?.backgroundAlignment),
     backgroundColorLight: normalizeHexColor(settings?.backgroundColorLight, DEFAULT_THEME_SETTINGS.backgroundColorLight),
     backgroundColorDark: normalizeHexColor(settings?.backgroundColorDark, DEFAULT_THEME_SETTINGS.backgroundColorDark),
+    metricLabelColorLight: normalizeHexColor(settings?.metricLabelColorLight, DEFAULT_THEME_SETTINGS.metricLabelColorLight),
+    metricLabelColorDark: normalizeHexColor(settings?.metricLabelColorDark, DEFAULT_THEME_SETTINGS.metricLabelColorDark),
+    metricValueColorLight: normalizeHexColor(settings?.metricValueColorLight, DEFAULT_THEME_SETTINGS.metricValueColorLight),
+    metricValueColorDark: normalizeHexColor(settings?.metricValueColorDark, DEFAULT_THEME_SETTINGS.metricValueColorDark),
+    fontScalePct: normalizeBrandPx(settings?.fontScalePct, DEFAULT_THEME_SETTINGS.fontScalePct, 80, 130),
+    cardRadiusPx: normalizeBrandPx(settings?.cardRadiusPx, DEFAULT_THEME_SETTINGS.cardRadiusPx, 0, 32),
+    cardGapPx: normalizeBrandPx(settings?.cardGapPx, DEFAULT_THEME_SETTINGS.cardGapPx, 0, 40),
+    cardMinWidthPx: normalizeBrandPx(settings?.cardMinWidthPx, DEFAULT_THEME_SETTINGS.cardMinWidthPx, 280, 520),
+    metricBarHeightPx: normalizeBrandPx(settings?.metricBarHeightPx, DEFAULT_THEME_SETTINGS.metricBarHeightPx, 4, 16),
+    motionDurationMs: normalizeBrandPx(settings?.motionDurationMs, DEFAULT_THEME_SETTINGS.motionDurationMs, 0, 600),
+    dataRefreshSec: normalizeBrandPx(settings?.dataRefreshSec, DEFAULT_THEME_SETTINGS.dataRefreshSec, 30, 3600),
     // Doraemon 定制：旧默认/面板手动值 100（近实色）自动迁移到极通透默认 35；用户改过其它值保留。
     surfaceOpacity:
       normalizeSurfaceOpacity(settings?.surfaceOpacity) === 100
         ? DEFAULT_SURFACE_OPACITY
         : normalizeSurfaceOpacity(settings?.surfaceOpacity),
-    overviewOpacity: normalizeOverviewOpacity(settings?.overviewOpacity),
-    glassBlur: normalizeGlassBlur(settings?.glassBlur),
+    // 旧默认总览 42 / 模糊 16 已保存时迁移到极通透默认 30 / 20，改过其它值保留。
+    overviewOpacity:
+      normalizeOverviewOpacity(settings?.overviewOpacity) === 42
+        ? DEFAULT_OVERVIEW_OPACITY
+        : normalizeOverviewOpacity(settings?.overviewOpacity),
+    glassBlur:
+      normalizeGlassBlur(settings?.glassBlur) === 16
+        ? DEFAULT_GLASS_BLUR
+        : normalizeGlassBlur(settings?.glassBlur),
   };
 }

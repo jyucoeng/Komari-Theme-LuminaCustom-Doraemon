@@ -10,7 +10,7 @@
   height: 100%;
   background: var(--surface-a);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--card-radius, 14px);
   /* Doraemon 定制：玻璃 backdrop-filter 与 content-visibility/paint containment 冲突
      （会吞掉模糊），去掉两者让卡片真玻璃；33 张卡 blur 16px 现代设备可承受。 */
   contain: layout style;
@@ -269,7 +269,7 @@
    8px 高、2px 圆角（硬停止渐变填充 + repeating mask 切段）；
    指标内容仍用现在的（CPU/内存/硬盘/流量），只样式对齐。 */
 .metric-track {
-  height: 8px;
+  height: var(--metric-bar-height, 8px);
   min-width: 0;
   overflow: hidden;
   border-radius: 2px;

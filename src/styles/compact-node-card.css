@@ -229,7 +229,7 @@
    周期 = (100% + 2px) / 18,缝隙 = 每个周期的最后 2px。 */
 .compact-node-gauge-track {
   min-width: 0;
-  height: 7px;
+  height: var(--metric-bar-height, 8px);
   overflow: hidden;
   background: linear-gradient(
     to right,

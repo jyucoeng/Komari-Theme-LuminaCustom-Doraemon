@@ -240,7 +240,7 @@ html[data-appearance="dark"] .mini-node-price-tag.is-free svg {
   position: relative;
   display: block;
   width: 100%;
-  height: 8px;
+  height: var(--metric-bar-height, 8px);
   overflow: hidden;
   border-radius: 2px;
   background: repeating-linear-gradient(

@@ -35,6 +35,9 @@
   --text-on-strong: #ffffff;
   /* Doraemon 定制：延迟/丢包数字浅色用深色字保证可读，深色改纯白（见 dark 段）。 */
   --metric-number-color: #18181b;
+  /* Doraemon 定制：指标文字/数值颜色浅色可配（设置注入 --metric-*-light）。 */
+  --metric-label-color: var(--metric-label-light, #3f3f46);
+  --metric-value-color: var(--metric-value-light, #18181b);
 
   --fill-secondary: rgba(24, 24, 27, 0.1);
   --fill-tertiary: rgba(24, 24, 27, 0.05);
@@ -143,6 +146,9 @@
   --text-on-strong: #151b23;
   /* Doraemon 定制：块中块延迟/丢包数字深色统一纯白，不再橙/绿分色。 */
   --metric-number-color: #ffffff;
+  /* Doraemon 定制：指标文字/数值颜色深色可配（设置注入 --metric-*-dark）。 */
+  --metric-label-color: var(--metric-label-dark, #e2e8f0);
+  --metric-value-color: var(--metric-value-dark, #ffffff);
 
   --fill-secondary: rgba(101, 108, 118, 0.2);
   --fill-tertiary: rgba(101, 108, 118, 0.12);

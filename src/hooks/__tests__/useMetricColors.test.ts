@@ -22,6 +22,7 @@ describe("dark depth settings", () => {
   it("falls back for invalid values and accepts a numeric stored string", () => {
     expect(readDarkDepthFromSettings({ darkDepth: "75" })).toBe(75);
     expect(readDarkDepthFromSettings({ darkDepth: "black" })).toBe(DEFAULT_DARK_DEPTH);
+    expect(readDarkDepthFromSettings({ darkDepth: "" })).toBe(DEFAULT_DARK_DEPTH);
   });
 });
 
