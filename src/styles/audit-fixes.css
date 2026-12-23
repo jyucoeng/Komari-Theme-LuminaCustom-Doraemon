@@ -83,8 +83,9 @@
 }
 
 /* 7 三网胶囊：字号 10.5→11.5px（small 档 9.5→10.5px），标签字色加深到
-   次文字色，选中态深蓝底白字（与全站选中深蓝 #3053d6 统一）+ 丢包色条加粗，
-   一眼看出选的是哪网；未选中保持淡底。 */
+   次文字色，丢包色条加粗。v1.0.2 选中态改毛玻璃盖层（不用深蓝实底，
+   其他筛选选中深蓝不变）：半透明玻璃底+backdrop blur+细描边，文字保持
+   深色/白色可读，选中与未选中靠玻璃层区分；未选中保持素色透明。 */
 :root .ping-task-tab {
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -97,14 +98,24 @@
   font-weight: 700;
 }
 :root .ping-task-tab.is-active {
-  background: #3053d6;
-  border-color: #3053d6;
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(24, 24, 27, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 4px rgba(24, 24, 27, 0.14);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  backdrop-filter: blur(8px) saturate(1.5);
+  color: var(--text-primary);
+}
+:root[data-appearance="dark"] .ping-task-tab.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 4px rgba(0, 0, 0, 0.35);
   color: #ffffff;
 }
-:root .ping-task-tab.is-active .ping-task-tab-value,
-:root .ping-task-tab.is-active .ping-task-tab-loss {
-  color: #ffffff;
-}
+/* 选中时数值/丢包保持各自热力色（内联色），不再强制白字。 */
 :root .ping-task-tab::after {
   height: 3px;
 }
@@ -192,24 +203,35 @@
 /* ── 第二轮审计（v1.0.1 内继续） ── */
 
 /* 1 数据动效重影：旧值先淡出滑走、新值后淡入（时序错开，不再同框叠影），
-   首位不再重叠发虚；等宽数字防宽度抖动。动效默认仍开（设置帮助已写明）。 */
+   首位不再重叠发虚；等宽数字防宽度抖动。动效默认仍开（设置帮助已写明）。
+   v1.0.2 再修残留淡影：滚动距离 0.42em→0.95em，旧值完全滚出裁剪框、
+   新值从框外滚入，两字形永不在同一位置叠加；时序零重叠（旧 35% 前
+   消失、新 45% 后才出现），总时长 360→300ms，频繁刷新的速率值更干净。 */
 :root .native-roll-value {
   font-variant-numeric: tabular-nums;
 }
+:root .native-roll-value-old,
+:root .native-roll-value-new {
+  animation-duration: 300ms;
+}
 @keyframes native-roll-old-up {
   0% { opacity: 1; transform: translateY(0); }
-  45%, 100% { opacity: 0; transform: translateY(-0.42em); }
+  20% { opacity: 0.25; }
+  35%, 100% { opacity: 0; transform: translateY(-0.95em); }
 }
 @keyframes native-roll-new-up {
-  0%, 40% { opacity: 0; transform: translateY(0.42em); }
+  0%, 45% { opacity: 0; transform: translateY(0.95em); }
+  70% { opacity: 1; }
   100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes native-roll-old-down {
   0% { opacity: 1; transform: translateY(0); }
-  45%, 100% { opacity: 0; transform: translateY(0.42em); }
+  20% { opacity: 0.25; }
+  35%, 100% { opacity: 0; transform: translateY(0.95em); }
 }
 @keyframes native-roll-new-down {
-  0%, 40% { opacity: 0; transform: translateY(-0.42em); }
+  0%, 45% { opacity: 0; transform: translateY(-0.95em); }
+  70% { opacity: 1; }
   100% { opacity: 1; transform: translateY(0); }
 }
 

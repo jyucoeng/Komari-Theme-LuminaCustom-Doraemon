@@ -27,10 +27,15 @@ describe("v1.0.1 审计修", () => {
     expect(auditCss).toContain("rgb(71 105 190 / 62%)");
   });
 
-  it("mini 不截断、胶囊行预留两行、三网选中深蓝、柱子降饱和", () => {
+  it("mini 不截断、胶囊行预留两行、三网选中毛玻璃、柱子降饱和", () => {
     expect(auditCss).toContain(".mini-metric-detail");
     expect(auditCss).toContain("min-height: 50px");
-    expect(auditCss).toContain(".ping-task-tab.is-active");
+    // v1.0.2：三网选中改毛玻璃盖层，不再深蓝实底；其他筛选深蓝仍在。
+    const activeAt = auditCss.indexOf(":root .ping-task-tab.is-active {");
+    const activeBlock = auditCss.slice(activeAt, auditCss.indexOf("}", activeAt));
+    expect(activeBlock).toContain("backdrop-filter: blur(8px)");
+    expect(activeBlock).not.toContain("#3053d6");
+    expect(auditCss).toContain('data-appearance="dark"] .ping-task-tab.is-active');
     expect(auditCss).toContain("background: #3053d6");
     expect(auditCss).toContain("filter: saturate(0.72)");
   });
@@ -66,8 +71,10 @@ const manifest = readFileSync(new URL("../../../komari-theme.json", import.meta.
 
 describe("v1.0.1 第二轮审计修", () => {
   it("数据动效旧新时序错开不叠影", () => {
-    expect(auditCss).toContain("45%, 100% { opacity: 0");
-    expect(auditCss).toContain("0%, 40% { opacity: 0");
+    // v1.0.2：零重叠时序 + 0.95em 完全滚出裁剪框，残留淡影再修。
+    expect(auditCss).toContain("35%, 100% { opacity: 0; transform: translateY(-0.95em); }");
+    expect(auditCss).toContain("0%, 45% { opacity: 0; transform: translateY(0.95em); }");
+    expect(auditCss).toContain("animation-duration: 300ms");
   });
 
   it("字段数口径动态统一、字段面板限高滚动", () => {

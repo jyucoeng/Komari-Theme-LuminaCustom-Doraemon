@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAllNodeMeta, useHomeNodeSummaries } from "@/hooks/useNode";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { collectMatchingNodeUuids } from "@/utils/nodeIdentity";
+import { Flag } from "@/components/ui/Flag";
 
 // 详情页分栏布局的左侧服务器列表。与首页保持同一套可见性规则
 // （隐藏节点过滤 + 未登录不看 hidden 节点），点击切换实例。
@@ -34,6 +35,7 @@ export function InstanceSidebar({ currentUuid }: { currentUuid: string }) {
         .map((node) => ({
           uuid: node.uuid,
           name: node.name?.trim() || node.uuid,
+          region: node.region,
           weight: node.weight,
           online: onlineByUuid.get(node.uuid) ?? null,
         }))
@@ -65,6 +67,9 @@ export function InstanceSidebar({ currentUuid }: { currentUuid: string }) {
               }}
             >
               <span className="instance-switcher-dot" data-status={status} aria-hidden />
+              {/* Doraemon 定制 v1.0.2：侧栏与卡片一致 状态点→国旗→名称，
+                  无国旗时 Flag 不渲染，名称直接顶上不留空位。 */}
+              <Flag region={node.region} size={14} />
               <span className="instance-sidebar-name" title={node.name}>{node.name}</span>
             </button>
           );
