@@ -469,16 +469,18 @@
 
 /* ── 手机模式审计（390/360px 浅深实测） ── */
 @media (max-width: 640px) {
-  /* 回到顶部避开底部 IP 浮条（浮条居中近满宽），上移到浮条上方。 */
+  /* 回到顶部避开底部 IP 浮条（浮条居中近满宽），只上移到浮条上方一档
+     （v1.0.14：原 132px 与上方流量浮钮叠成高栈压住地图，降到 84px）。 */
   :root .back-to-top-btn {
-    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     right: 12px;
   }
-  /* 地图缩放按钮触摸目标 24→32px（v1.0.4 略收，毛玻璃样式同桌面）。 */
+  /* 地图缩放按钮手机缩小到 26px（v1.0.14：32px 横排压住南美洲，
+     26px 仍可点且只占左下空海洋，毛玻璃样式同桌面）。 */
   :root .world-map-zoom-controls button {
-    width: 32px;
-    height: 32px;
-    font-size: 14px;
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
   }
   /* 标题口号完整显示不裁 emoji，允许缩小字号。 */
   :root .home-brand-slogan {
@@ -516,7 +518,7 @@
     min-height: 36px;
   }
   :root .back-to-top-btn {
-    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
   /* 筛选/字段面板手机近全宽、限高滚动，规则行控件可换行不溢出。 */
   :root .node-toolbar-drawer {

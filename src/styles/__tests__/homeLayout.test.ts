@@ -160,9 +160,9 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".home-overview.has-world-map, .home-overview { display: block; overflow: visible; }");
     expect(homeCss).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
     expect(homeCss).toContain(".world-map-card { width: 100%;");
-    // v1.0.13 手机地图加高：SVG 140% 宽居中裁两侧空海洋，陆地等比
+    // v1.0.14 手机地图加高：SVG 112% 宽轻裁保阿拉斯加到日本完整，陆地等比
     // 放大不压扁（桌面仍 100% 完整显示同比例）。
-    expect(homeCss).toContain(".world-map-svg { width: 140%; max-width: none; margin-left: -25.2%; height: auto; aspect-ratio: 1000 / 395; display: block; }");
+    expect(homeCss).toContain(".world-map-svg { width: 112%; max-width: none; margin-left: -3.4%; height: auto; aspect-ratio: 1000 / 395; display: block; }");
     expect(homeCss).toContain(".world-map-svg { width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; flex: none; min-height: 0; }");
     expect(homeCss).not.toContain("aspect-ratio: 1000 / 700");
     expect(homeCss).not.toContain("height: clamp(240px, 24vw, 300px)");
@@ -174,9 +174,9 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start;");
     expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; top: 10px;");
     expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
-    // 手机缩放按钮横排贴左下角空海洋，毛玻璃样式同桌面。
-    expect(homeCss).toContain(".world-map-zoom-controls { left: 8px; right: auto; bottom: 8px; flex-direction: row; gap: 4px; }");
-    expect(homeCss).toContain(".world-map-zoom-controls button { width: 24px; height: 24px;");
+    // 手机缩放按钮小圆钮横排贴右下角太平洋空区，毛玻璃样式同桌面。
+    expect(homeCss).toContain(".world-map-zoom-controls { left: auto; right: 6px; bottom: 6px; flex-direction: row; gap: 3px; }");
+    expect(homeCss).toContain(".world-map-zoom-controls button { width: 22px; height: 22px;");
     // v1.0.4：缩放三按钮毛玻璃半透明+细描边，浅深图标色分开，不再深灰实底。
     expect(homeCss).toContain("background: rgb(255 255 255 / 55%); color: #334155;");
     expect(homeCss).toContain("backdrop-filter: blur(10px) saturate(1.4)");
