@@ -18,12 +18,12 @@
   box-shadow: inset 0 0 0 1.5px var(--card-status-offline-border);
 }
 
-/* 2 浅色背景透字：底板下限在 index.css（卡 82%/总览 72%）；这里再给浅色
-   列表/流量表格/地图容器同等实底，行内灰字不再随背景图位置忽明忽暗。 */
+/* 2 Doraemon 定制 v1.0.6：极通透统一——列表/流量表格/地图容器与卡片
+   同走 --glass-bg（默认白 35%），不再单独实底；次要文字已加深保可读。 */
 :root[data-appearance="light"] .node-list,
 :root[data-appearance="light"] .traffic-table-wrap,
 :root[data-appearance="light"] .world-map-card {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: var(--glass-bg);
 }
 
 /* 3 mini 副文本截断 + 胶囊行对齐：副文本/到期剩余数值允许缩小字号完整显示、
@@ -221,8 +221,9 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+/* Doraemon 定制 v1.0.6：详情吸顶栏与全站极通透玻璃一致。 */
 :root .instance-page-sticky-bar {
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  background: var(--glass-bg);
 }
 
 /* 12 胶囊字对比：浅色 IPv4/IPv6 字加深为深青绿、免费字深绿；
@@ -366,7 +367,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--glass-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
 }
 
 /* 9 总览 TOP3 浮层：节点名完整换行显示（另有 title），行底纹加深、
@@ -424,17 +425,32 @@
   width: 42px;
   height: 42px;
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: color-mix(in srgb, var(--surface-elev) 94%, transparent);
-  color: var(--text-primary);
+  /* Doraemon 定制 v1.0.6：与地图缩放按钮一套毛玻璃圆钮，不用深蓝实底。 */
+  border: 1px solid rgb(100 116 139 / 35%);
+  background: rgb(255 255 255 / 55%);
+  color: #334155;
   font-size: 18px;
   font-weight: 700;
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 12%), inset 0 1px 0 rgb(255 255 255 / 65%);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
   cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 :root .back-to-top-btn:hover {
-  background: #3053d6;
+  background: rgb(255 255 255 / 85%);
+  border-color: rgb(100 116 139 / 55%);
+  color: #0f172a;
+}
+:root[data-appearance="dark"] .back-to-top-btn {
+  border-color: rgb(255 255 255 / 22%);
+  background: rgb(255 255 255 / 12%);
+  color: #f1f5f9;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+:root[data-appearance="dark"] .back-to-top-btn:hover {
+  background: rgb(255 255 255 / 24%);
+  border-color: rgb(255 255 255 / 40%);
   color: #ffffff;
 }
 /* 8 访客按钮完整可见：离开左缘 8px、四边描边、圆角，不再半隐藏/缩放。 */
@@ -561,3 +577,24 @@
 :root .overview-card[data-metric="online"] .overview-card-unit {
   margin-left: 0.22em;
 }
+
+/* Doraemon 定制 v1.0.6：详情块标题加粗+图标色点；面板标题同步加粗。 */
+:root .instance-block-title {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 10px;
+  color: var(--text-primary); font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em;
+}
+:root .instance-block-title-dot { width: 7px; height: 7px; border-radius: 999px; flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent); }
+:root .instance-block-title-icon { display: inline-flex; flex: none; }
+:root .instance-panel-title { font-weight: 800; }
+/* 系统块行间细分隔线：比 hairline 略实，行距收紧，最后一行无线。 */
+:root .instance-bento-system .instance-info-item {
+  padding: 5px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+:root .instance-bento-system .instance-info-item:last-child { border-bottom: 0; }
+
+/* Doraemon 定制 v1.0.6：双向滚动按钮箭头切换带小过渡，深浅同款。 */
+:root .back-to-top-arrow { display: inline-block; transition: transform 200ms ease; }
+:root .back-to-top-btn[data-direction="down"] .back-to-top-arrow { transform: translateY(1px); }
+:root .back-to-top-btn[data-direction="up"] .back-to-top-arrow { transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { :root .back-to-top-arrow { transition: none; } }

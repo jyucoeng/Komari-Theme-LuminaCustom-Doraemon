@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -336,10 +336,10 @@
           "en": "Glass card opacity"
         },
         "type": "number",
-        "default": 62,
+        "default": 35,
         "help": {
-          "zh-CN": "玻璃块不透明度 0–100（浅下限 82、深下限 85 防透字，旧默认 100 自动迁移）。默认：62。",
-          "en": "Glass opacity 0-100 for all blocks. Light floor 82, dark floor 85 to keep text readable over background images. Old default 100 migrates to 62. Default: 62."
+          "zh-CN": "玻璃块不透明度 0–100，极通透默认 35（浅下限 30、深下限 32，旧值 100 自动迁移到 35）。默认：35。",
+          "en": "Glass opacity 0-100 for all blocks, ultra-transparent default 35 (light floor 30, dark floor 32; old value 100 migrates to 35). Default: 35."
         }
       },
       {
@@ -349,10 +349,10 @@
           "en": "Overview card opacity"
         },
         "type": "number",
-        "default": 42,
+        "default": 30,
         "help": {
-          "zh-CN": "顶部总览卡玻璃不透明度 0–100，比节点卡更透。浅色下限 72、深色下限 55。留空回落默认。 默认：42。",
-          "en": "Overview card glass opacity 0-100, more transparent than node cards. Light floor 72, dark floor 55. Empty falls back to default. Default: 42."
+          "zh-CN": "顶部总览卡玻璃不透明度 0–100，比节点卡更透。浅色下限 25、深色下限 26。留空回落默认。 默认：30。",
+          "en": "Overview card glass opacity 0-100, more transparent than node cards. Light floor 25, dark floor 26. Empty falls back to default. Default: 30."
         }
       },
       {
@@ -362,10 +362,10 @@
           "en": "Glass blur"
         },
         "type": "number",
-        "default": 16,
+        "default": 20,
         "help": {
-          "zh-CN": "所有玻璃块 backdrop 模糊 px，0–40，配合 saturate(160%)。留空回落默认。 默认：16。",
-          "en": "Backdrop blur px for all glass blocks, 0-40, with saturate(160%). Empty falls back to default. Default: 16."
+          "zh-CN": "所有玻璃块 backdrop 模糊 px，0–40，配合 saturate(180%)。留空回落默认。 默认：20。",
+          "en": "Backdrop blur px for all glass blocks, 0-40, with saturate(180%). Empty falls back to default. Default: 20."
         }
       },
       {

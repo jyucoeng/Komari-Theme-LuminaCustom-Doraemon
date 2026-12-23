@@ -17,6 +17,8 @@ import { InstancePanel } from "./InstancePanel";
 import { SwitchToggle } from "./ChartParts";
 import { AnimatedValue } from "@/components/ui/AnimatedValue";
 import { MetricGroup, MetricValue } from "@/components/ui/MetricValue";
+// Doraemon 定制 v1.0.6：详情块标题图标（状态/硬件/系统/网络）。
+import { Activity, Cpu, Monitor, Network } from "@/components/ui/icons";
 
 // Intl.DateTimeFormat 构造开销大，复用一个实例，别每次 metrics 更新都重建。
 // Doraemon 定制：最近更新/最后上报显示年月日时分秒，不只时分秒。
@@ -150,6 +152,7 @@ export function InstanceDetails({
         {/* 状态卡：纯判断“健不健康、是哪台机器”。 */}
         {themeSettings.detailShowStatus !== false && (
         <section className="instance-bento-card instance-bento-status">
+          <BlockTitle icon={<Activity size={14} />} color="var(--status-success)" text="状态" />
           <span
             className={clsx(
               "instance-hero-status",
@@ -181,6 +184,7 @@ export function InstanceDetails({
         {/* 硬件卡：资源规格，卡内唯一放大的一组。 */}
         {themeSettings.detailShowHardware !== false && (
         <section className="instance-bento-card instance-bento-hardware">
+          <BlockTitle icon={<Cpu size={14} />} color="var(--progress-cpu)" text="硬件" />
           <div className="instance-bento-grid">
             <SpecItem label="CPU" value={cpuLine} primary />
             <SpecItem
@@ -218,6 +222,7 @@ export function InstanceDetails({
             独立开关 detailShowPrice；系统块关、价格开时卡内只剩价格行。 */}
         {showSystemBlock && (
         <section className="instance-bento-card instance-bento-system">
+          <BlockTitle icon={<Monitor size={14} />} color="var(--progress-memory)" text="系统" />
           <div className="instance-bento-rows">
             {themeSettings.detailShowSystem !== false && (<>
             <InfoRow label="操作系统" value={meta.os || "—"} />
@@ -254,6 +259,7 @@ export function InstanceDetails({
         {/* 网络卡横贯整行：实时速率 + 累计量。 */}
         {showNetworkBlock && (
         <section className="instance-bento-card instance-bento-network">
+          <BlockTitle icon={<Network size={14} />} color="var(--progress-network)" text="网络" />
           {showNetworkItems && (
           <div className="instance-bento-grid">
             {themeSettings.detailShowRealtimeNetwork !== false && (
@@ -403,6 +409,17 @@ function NetworkRate({
         ]}
       />
     </MetricGroup>
+  );
+}
+
+// Doraemon 定制 v1.0.6：详情块标题——加粗 + 图标 + 彩色圆点，各块一色好定位。
+function BlockTitle({ icon, color, text }: { icon: ReactNode; color: string; text: string }) {
+  return (
+    <h2 className="instance-block-title">
+      <span className="instance-block-title-dot" style={{ background: color }} aria-hidden />
+      <span className="instance-block-title-icon" style={{ color }} aria-hidden>{icon}</span>
+      {text}
+    </h2>
   );
 }
 

@@ -60,13 +60,13 @@ describe("home responsive layout contracts", () => {
     expect(surfaceCss).not.toContain(":root .instance-page-back { border-radius: 8px; }");
   });
 
-  it("keeps dark glass cards readable with higher opacity floor", () => {
-    // Doraemon 定制：深色节点卡底下限 0.85、总览卡 0.55，blur 保留，浅色 62/42 不变。
-    expect(indexCss).toContain("max(var(--surface-alpha), 85)");
-    expect(indexCss).toContain("max(var(--glass-overview-alpha), 55)");
-    expect(indexCss).toContain("--surface-alpha: 62");
-    expect(indexCss).toContain("--glass-overview-alpha: 42");
-    expect(indexCss).toContain("--glass-filter: blur(var(--glass-blur)) saturate(160%)");
+  it("dark glass ultra-transparent floors 32/26, defaults 35/30", () => {
+    // Doraemon 定制 v1.0.6：深色下限 32/26，默认 35/30，blur20 saturate180。
+    expect(indexCss).toContain("max(var(--surface-alpha), 32)");
+    expect(indexCss).toContain("max(var(--glass-overview-alpha), 26)");
+    expect(indexCss).toContain("--surface-alpha: 35");
+    expect(indexCss).toContain("--glass-overview-alpha: 30");
+    expect(indexCss).toContain("--glass-filter: blur(var(--glass-blur)) saturate(180%)");
     expect(surfaceCss).toMatch(/data-appearance="dark"\] \.server-card,[\s\S]*?font-weight: 600/);
   });
 

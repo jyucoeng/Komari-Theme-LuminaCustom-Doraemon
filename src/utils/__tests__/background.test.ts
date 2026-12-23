@@ -87,9 +87,9 @@ describe("parseBackgroundAlignment / normalizeBackgroundAlignment", () => {
 });
 
 describe("normalizeSurfaceOpacity", () => {
-  it("defaults non-numeric to glass default 62", () => {
+  it("defaults non-numeric to glass default 35", () => {
     expect(normalizeSurfaceOpacity(undefined)).toBe(DEFAULT_SURFACE_OPACITY);
-    expect(normalizeSurfaceOpacity("abc")).toBe(62);
+    expect(normalizeSurfaceOpacity("abc")).toBe(35);
   });
 
   it("clamps to 0–100 and rounds", () => {
@@ -155,11 +155,11 @@ describe("buildBackgroundCache", () => {
     expect(cache?.darkMobile).toBe('url("/dark.webp")');
   });
 
-  it("glass default alpha 62 with scrim; omits scrim at full opacity", () => {
+  it("glass default alpha 35 with scrim; omits scrim at full opacity", () => {
     const solid = buildBackgroundCache({ ...base, backgroundImage: "/a.webp" });
-    expect(solid?.alpha).toBe("62");
-    expect(solid?.overviewAlpha).toBe("42");
-    expect(solid?.blur).toBe("16");
+    expect(solid?.alpha).toBe("35");
+    expect(solid?.overviewAlpha).toBe("30");
+    expect(solid?.blur).toBe("20");
     expect(solid?.scrim).toContain("color-mix");
     const full = buildBackgroundCache({ ...base, backgroundImage: "/a.webp", surfaceOpacity: 100 });
     expect(full?.scrim).toBe("");
@@ -175,13 +175,13 @@ describe("buildBackgroundCache", () => {
   });
 });
 
-describe("glass defaults (参考站)", () => {
-  it("overview 42 / blur 16, empty falls back", () => {
-    expect(normalizeOverviewOpacity(undefined)).toBe(42);
-    expect(normalizeOverviewOpacity("")).toBe(42);
+describe("glass defaults (极通透)", () => {
+  it("overview 30 / blur 20, empty falls back", () => {
+    expect(normalizeOverviewOpacity(undefined)).toBe(30);
+    expect(normalizeOverviewOpacity("")).toBe(30);
     expect(normalizeOverviewOpacity(150)).toBe(100);
-    expect(normalizeGlassBlur(undefined)).toBe(16);
-    expect(normalizeGlassBlur("")).toBe(16);
+    expect(normalizeGlassBlur(undefined)).toBe(20);
+    expect(normalizeGlassBlur("")).toBe(20);
     expect(normalizeGlassBlur(99)).toBe(40);
   });
 });

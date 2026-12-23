@@ -119,20 +119,20 @@
   /* 卡片表面不透明度(0–100),由背景「卡片不透明度」设置驱动。默认 100 → --surface-a
      等于 --surface,在背景图调低它之前,表面与纯色主题逐像素一致。-a 系列变量才是浮层
      内容表面实际绘制用的色。 */
-  /* Doraemon 定制：整体玻璃感参考 参考站 实测——节点卡 alpha 约 0.62、
-     总览卡约 0.42、blur 16px saturate(160%)、白色高光描边、柔和阴影。
+  /* Doraemon 定制：整体玻璃感 v1.0.6 极通透——节点卡 alpha 约 0.35、
+     总览卡约 0.30、blur 20px saturate(180%)、白色高光描边、柔和阴影。
      三个变量由主题设置「玻璃卡片不透明度/总览卡不透明度/玻璃模糊」驱动，留空兜底默认值。 */
-  --surface-alpha: 62;
-  --glass-overview-alpha: 42;
-  --glass-blur: 16px;
+  --surface-alpha: 35;
+  --glass-overview-alpha: 30;
+  --glass-blur: 20px;
   --surface-a: color-mix(in srgb, var(--surface) calc(var(--surface-alpha) * 1%), transparent);
   --surface-elev-a: color-mix(in srgb, var(--surface-elev) calc(var(--surface-alpha) * 1%), transparent);
   --hover-bg-a: color-mix(in srgb, var(--hover-bg) calc(var(--surface-alpha) * 1%), transparent);
-  /* Doraemon 定制 v1.0.1 审计修：浅色底板下限——卡片/列表/详情/流量底板
-     至少 82%、总览/地图至少 72%（设置调更高仍以设置为准），背景图人物
-     不再透过卡片吃掉小字对比；深色下限见下段不变。 */
-  --glass-bg: color-mix(in srgb, var(--surface) calc(max(var(--surface-alpha), 82) * 1%), transparent);
-  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 72) * 1%), transparent);
+  /* Doraemon 定制 v1.0.6：极通透玻璃——浅色下限降到卡 30%/总览 25%
+     （默认 35/30），靠 blur20+saturate180+白边+次要文字加深保可读；
+     设置调更高仍以设置为准。深色下限见下段。 */
+  --glass-bg: color-mix(in srgb, var(--surface) calc(max(var(--surface-alpha), 30) * 1%), transparent);
+  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 25) * 1%), transparent);
   --glass-border: rgba(255, 255, 255, 0.65);
   /* Doraemon 定制：块中块（速度/延迟子块）专用玻璃——不能与卡片同色，
      否则深色下子块与卡底融为一体看不见。浅色提亮为白雾渐变+亮描边，
@@ -145,7 +145,7 @@
   /* Doraemon 定制：子块嵌在已模糊的卡内，再叠 backdrop 是重复合成（33 卡×多块），关掉只留底色描边成块。 */
   --glass-sub-filter: none;
   --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --glass-filter: blur(var(--glass-blur)) saturate(160%);
+  --glass-filter: blur(var(--glass-blur)) saturate(180%);
 
   font-family: var(--font-sans);
   font-synthesis: none;
@@ -156,13 +156,13 @@
   letter-spacing: -0.003em;
 }
 
-/* Doraemon 定制：深色清楚对照参考站——深色底太透时背景图透入会吃掉文字对比，
-   节点卡不透明度下限提到约 0.85、总览卡约 0.55（用户在设置里调得更高时仍以
-   设置为准，max 取大）；backdrop blur 不变（--glass-filter 照常），浅色完全不变。 */
+/* Doraemon 定制 v1.0.6：深色同步极通透——黑玻璃下限卡 32%/总览 26%
+   （默认同浅色 35/30），白边保留并略加强，次要文字提亮（tokens 深色段），
+   背景暗遮罩仍在，星空透入不吃白字。 */
 :root[data-appearance="dark"] {
-  --glass-bg: color-mix(in srgb, var(--surface) calc(max(var(--surface-alpha), 85) * 1%), transparent);
-  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 55) * 1%), transparent);
-  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-bg: color-mix(in srgb, var(--surface) calc(max(var(--surface-alpha), 32) * 1%), transparent);
+  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 26) * 1%), transparent);
+  --glass-border: rgba(255, 255, 255, 0.22);
   /* 深色子块：整卡近黑，子块只略亮一档（白 6%→3.5%）+ 8% 淡描边，
      无外投影，圆角小块嵌在卡里而不是浮起来。 */
   --glass-sub-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.035));

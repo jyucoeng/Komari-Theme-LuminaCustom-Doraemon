@@ -642,25 +642,43 @@ function HomeOverviewCards({
   );
 }
 
-// Doraemon 定制：回到顶部按钮，滚动超过一屏出现，右下角避开底部 IP 浮条。
+// Doraemon 定制 v1.0.6：双向滚动按钮——在顶部时箭头朝下点到最底，
+/// 滚下去后箭头朝上点回顶部；图标随滚动位置切换，右下角避开底部 IP 浮条。
+/// 页面不可滚动（内容不满一屏）时不显示。
 function BackToTopButton() {
-  const [visible, setVisible] = useState(false);
+  const [atTop, setAtTop] = useState(true);
+  const [scrollable, setScrollable] = useState(false);
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > window.innerHeight * 0.8);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollable(max > window.innerHeight * 0.5);
+      // 顶部附近（含平滑滚动途中未过半屏）朝下，过半屏朝上。
+      setAtTop(window.scrollY < window.innerHeight * 0.5);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
-  if (!visible) return null;
+  if (!scrollable) return null;
   return (
     <button
       type="button"
       className="back-to-top-btn"
-      aria-label="回到顶部"
-      title="回到顶部"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      data-direction={atTop ? "down" : "up"}
+      aria-label={atTop ? "滚到底部" : "回到顶部"}
+      title={atTop ? "滚到底部" : "回到顶部"}
+      onClick={() =>
+        window.scrollTo({
+          top: atTop ? document.documentElement.scrollHeight : 0,
+          behavior: "smooth",
+        })
+      }
     >
-      ↑
+      <span className="back-to-top-arrow" aria-hidden>{atTop ? "↓" : "↑"}</span>
     </button>
   );
 }

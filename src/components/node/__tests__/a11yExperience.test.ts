@@ -55,9 +55,8 @@ describe("a11y and mobile experience contracts", () => {
   });
 
   it("traffic page keeps readable contrast in light and dark (thick panel, table backdrop, stronger small text)", () => {
-    // 面板底下限：浅色 88%、深色 92%，不再 62% 透底压背景图。
-    expect(trafficCss).toContain("calc(max(var(--surface-alpha), 88) * 1%)");
-    expect(trafficCss).toContain("calc(max(var(--surface-alpha), 92) * 1%)");
+    // v1.0.6 极通透：流量面板与全站 --glass-bg 一致（默认 35%）。
+    expect(trafficCss).toContain("--traffic-panel-bg: var(--glass-bg);");
     // 表格与小节标题补面板底（此前整表无底）。
     expect(trafficCss).toMatch(/\.traffic-page \.traffic-table-wrap \{[^}]*background: var\(--traffic-panel-bg\);/);
     expect(trafficCss).toMatch(/\.traffic-page \.traffic-section-head \{[^}]*background: var\(--traffic-panel-bg\);/);
@@ -67,7 +66,7 @@ describe("a11y and mobile experience contracts", () => {
     expect(trafficCss).toContain(".traffic-page .cost-summary-action {");
     // 小字提色且空行不再叠 opacity 变淡。
     expect(trafficCss).toContain("--traffic-muted: #52525b;");
-    expect(trafficCss).toContain("--traffic-muted: #cbd5e1;");
+    expect(trafficCss).toContain("--traffic-muted: #e2e8f0;");
     expect(trafficCss).toMatch(/tr\[data-empty="true"\] td \{[^}]*opacity: 1;/);
   });
 

@@ -29,8 +29,9 @@
   --hairline: rgba(24, 24, 27, 0.08);
 
   --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-tertiary: #71717a;
+  /* Doraemon 定制 v1.0.6：极通透玻璃下次要文字加深一档保可读。 */
+  --text-secondary: #3f3f46;
+  --text-tertiary: #52525b;
   --text-on-strong: #ffffff;
   /* Doraemon 定制：延迟/丢包数字浅色用深色字保证可读，深色改纯白（见 dark 段）。 */
   --metric-number-color: #18181b;
@@ -136,8 +137,9 @@
   /* Doraemon 定制：深色玻璃块下字体提亮——主文字近白、次文字浅灰、三级文字
      仍清晰，避免半透明深底+背景图透入时看不清。 */
   --text-primary: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-tertiary: #cbd5e1;
+  /* Doraemon 定制 v1.0.6：深色极通透玻璃下次要文字提亮保可读。 */
+  --text-secondary: #f1f5f9;
+  --text-tertiary: #e2e8f0;
   --text-on-strong: #151b23;
   /* Doraemon 定制：块中块延迟/丢包数字深色统一纯白，不再橙/绿分色。 */
   --metric-number-color: #ffffff;

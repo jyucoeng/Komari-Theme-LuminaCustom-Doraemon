@@ -843,7 +843,7 @@ export function normalizeThemeSettings(
     backgroundAlignment: normalizeBackgroundAlignment(settings?.backgroundAlignment),
     backgroundColorLight: normalizeHexColor(settings?.backgroundColorLight, DEFAULT_THEME_SETTINGS.backgroundColorLight),
     backgroundColorDark: normalizeHexColor(settings?.backgroundColorDark, DEFAULT_THEME_SETTINGS.backgroundColorDark),
-    // Doraemon 定制：旧默认 100（近实色）自动迁移到玻璃默认 62；用户改过其它值保留。
+    // Doraemon 定制：旧默认/面板手动值 100（近实色）自动迁移到极通透默认 35；用户改过其它值保留。
     surfaceOpacity:
       normalizeSurfaceOpacity(settings?.surfaceOpacity) === 100
         ? DEFAULT_SURFACE_OPACITY

@@ -156,8 +156,9 @@
   table-layout: auto;
 }
 
+/* Doraemon 定制 v1.0.6：流量行高压缩，33 台一屏多看几行。 */
 .traffic-table td {
-  padding: 11px 14px;
+  padding: 7px 14px;
   border-top: 1px solid var(--hairline);
   vertical-align: middle;
 }
@@ -189,7 +190,7 @@
   width: 100%;
   align-items: center;
   color: var(--text-tertiary);
-  padding: 12px 14px;
+  padding: 8px 14px;
   font-size: 11px;
   font-weight: 680;
   letter-spacing: 0.08em;
@@ -417,12 +418,12 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
   border: 1px solid var(--hairline);
   border-radius: 12px;
   background: var(--surface-a);
   box-shadow: var(--shadow-card);
-  padding: 12px 13px;
+  padding: 9px 13px;
 }
 
 .traffic-node-card[data-empty="true"] {
@@ -611,15 +612,11 @@
    刷新按钮 .cost-summary-action 都是旧皮肤类名，全站已无定义——表格整块
    没有底色直接压在背景图上，标题/节点名/刷新图标也无字色字重；
    ③空行/无数据行还叠了 opacity 进一步变淡。
-   修法：本页专用更厚的面板底（浅色下限 88%、深色下限 92%，用户在设置里
-   调得更高仍以设置为准）+ 玻璃模糊，小字由三级灰提到次级/主文字一档，
+   修法 v1.0.6：本页面板与全站极通透玻璃一致（--glass-bg 默认 35%）
+   + 玻璃模糊，小字由三级灰提到次级/主文字一档，
    表格与小节标题补上同款面板底，旧类名在本页作用域内补齐定义。 */
 .traffic-page {
-  --traffic-panel-bg: color-mix(
-    in srgb,
-    var(--surface) calc(max(var(--surface-alpha), 88) * 1%),
-    transparent
-  );
+  --traffic-panel-bg: var(--glass-bg);
   /* 浅色小字：原三级灰 #71717a 在半透明底上对比不足，提到 #52525b；
      次级文字同步提到 #3f3f46。深色值见下方 dark 段。 */
   --traffic-muted: #52525b;
@@ -627,13 +624,9 @@
 }
 
 :root[data-appearance="dark"] .traffic-page {
-  --traffic-panel-bg: color-mix(
-    in srgb,
-    var(--surface) calc(max(var(--surface-alpha), 92) * 1%),
-    transparent
-  );
-  --traffic-muted: #cbd5e1;
-  --traffic-soft: #e2e8f0;
+  --traffic-panel-bg: var(--glass-bg);
+  --traffic-muted: #e2e8f0;
+  --traffic-soft: #f1f5f9;
 }
 
 /* 汇总卡/节点卡/详情面板改用本页厚底（选择器权重压过 surface.css 的玻璃通用规则）。 */

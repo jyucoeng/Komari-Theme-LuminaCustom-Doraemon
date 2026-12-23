@@ -14,10 +14,10 @@ const sidebarSource = readFileSync(
 );
 
 describe("v1.0.1 审计修", () => {
-  it("审计样式最后导入，浅色底板下限 82/72", () => {
+  it("审计样式最后导入，浅色极通透下限 30/25", () => {
     expect(indexCss.indexOf("audit-fixes.css")).toBeGreaterThan(indexCss.indexOf("node-list.css"));
-    expect(indexCss).toContain("max(var(--surface-alpha), 82)");
-    expect(indexCss).toContain("max(var(--glass-overview-alpha), 72)");
+    expect(indexCss).toContain("max(var(--surface-alpha), 30)");
+    expect(indexCss).toContain("max(var(--glass-overview-alpha), 25)");
   });
 
   it("离线边框加粗+蒙版内描边、国旗描边、深色地图提亮", () => {

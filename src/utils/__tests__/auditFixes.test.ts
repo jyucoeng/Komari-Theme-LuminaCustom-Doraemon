@@ -13,7 +13,7 @@ describe("审计逐项修 v3.7.0", () => {
     expect(css).toContain("color-mix(in srgb, white 7%, var(--glass-bg))");
   });
   it("玻璃性能分级 + 浅色总览下限", () => {
-    expect(read("src/styles/index.css")).toContain("max(var(--glass-overview-alpha), 55)");
+    expect(read("src/styles/index.css")).toContain("max(var(--glass-overview-alpha), 26)");
     expect(read("src/styles/index.css")).toContain("blur(min(var(--glass-blur), 8px))");
     expect(read("src/styles/surface.css")).toContain(".server-speed-col");
   });

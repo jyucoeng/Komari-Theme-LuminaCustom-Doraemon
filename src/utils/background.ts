@@ -3,12 +3,12 @@ import type { Appearance } from "@/utils/themeSettings";
 export type ResolvedAppearance = Exclude<Appearance, "system">;
 
 export const DEFAULT_BACKGROUND_ALIGNMENT = "cover,center";
-// Doraemon 定制：玻璃感默认不透明度参考 参考站 实测——节点卡约 62% 白雾玻璃。
-export const DEFAULT_SURFACE_OPACITY = 62;
-// Doraemon 定制：顶部总览卡更透，约 42%。
-export const DEFAULT_OVERVIEW_OPACITY = 42;
-// Doraemon 定制：玻璃模糊默认 16px（参考站 实测），饱和度在 CSS 里固定 160%。
-export const DEFAULT_GLASS_BLUR = 16;
+// Doraemon 定制 v1.0.6：极通透玻璃——节点卡约 35% 白雾玻璃（用户选定预览 4 档）。
+export const DEFAULT_SURFACE_OPACITY = 35;
+// Doraemon 定制 v1.0.6：顶部总览卡更透，约 30%。
+export const DEFAULT_OVERVIEW_OPACITY = 30;
+// Doraemon 定制 v1.0.6：玻璃模糊默认 20px，饱和度在 CSS 里固定 180%。
+export const DEFAULT_GLASS_BLUR = 20;
 
 // 低于此不透明度时才叠加背景可读性遮罩。
 export const SURFACE_SCRIM_THRESHOLD = 95;
@@ -83,7 +83,7 @@ export function normalizeSurfaceOpacity(value: unknown): number {
   return Math.min(100, Math.max(0, Math.round(num)));
 }
 
-/** Doraemon 定制：总览卡不透明度（默认 42），留空/非法回落默认。 */
+/** Doraemon 定制：总览卡不透明度（默认 30），留空/非法回落默认。 */
 export function normalizeOverviewOpacity(value: unknown): number {
   const num =
     typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number.parseFloat(value) : Number.NaN;
@@ -91,7 +91,7 @@ export function normalizeOverviewOpacity(value: unknown): number {
   return Math.min(100, Math.max(0, Math.round(num)));
 }
 
-/** Doraemon 定制：玻璃模糊 px（默认 16，0–40），留空/非法回落默认。 */
+/** Doraemon 定制：玻璃模糊 px（默认 20，0–40），留空/非法回落默认。 */
 export function normalizeGlassBlur(value: unknown): number {
   const num =
     typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number.parseFloat(value) : Number.NaN;

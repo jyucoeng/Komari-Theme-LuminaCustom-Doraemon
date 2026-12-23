@@ -440,11 +440,11 @@ describe("normalizeThemeSettings", () => {
 });
 
 describe("glass migration", () => {
-  it("old surfaceOpacity 100 migrates to 62, custom kept", () => {
-    expect(normalizeThemeSettings({ surfaceOpacity: 100 }).surfaceOpacity).toBe(62);
+  it("old surfaceOpacity 100 migrates to 35, custom kept", () => {
+    expect(normalizeThemeSettings({ surfaceOpacity: 100 }).surfaceOpacity).toBe(35);
     expect(normalizeThemeSettings({ surfaceOpacity: 80 }).surfaceOpacity).toBe(80);
-    expect(normalizeThemeSettings({}).overviewOpacity).toBe(42);
-    expect(normalizeThemeSettings({}).glassBlur).toBe(16);
+    expect(normalizeThemeSettings({}).overviewOpacity).toBe(30);
+    expect(normalizeThemeSettings({}).glassBlur).toBe(20);
   });
 });
 
