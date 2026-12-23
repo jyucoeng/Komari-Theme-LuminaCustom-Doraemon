@@ -1,0 +1,262 @@
+.native-roll-value {
+  display: inline-flex;
+  align-items: baseline;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+}
+
+.native-roll-value-change {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+}
+
+.native-roll-value-measure {
+  display: inline-block;
+  visibility: hidden;
+  font: inherit;
+}
+
+.native-roll-value-old,
+.native-roll-value-new {
+  position: absolute;
+  inset: 0 auto auto 0;
+  max-width: 100%;
+  overflow: hidden;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.native-roll-value[data-direction="up"] .native-roll-value-old {
+  animation: native-roll-old-up 360ms cubic-bezier(0.22, 0.72, 0.22, 1) both;
+}
+
+.native-roll-value[data-direction="up"] .native-roll-value-new {
+  animation: native-roll-new-up 360ms cubic-bezier(0.22, 0.72, 0.22, 1) both;
+}
+
+.native-roll-value[data-direction="down"] .native-roll-value-old {
+  animation: native-roll-old-down 360ms cubic-bezier(0.22, 0.72, 0.22, 1) both;
+}
+
+.native-roll-value[data-direction="down"] .native-roll-value-new {
+  animation: native-roll-new-down 360ms cubic-bezier(0.22, 0.72, 0.22, 1) both;
+}
+
+@keyframes native-roll-old-up {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-0.42em); }
+}
+
+@keyframes native-roll-new-up {
+  from { opacity: 0; transform: translateY(0.42em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes native-roll-old-down {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(0.42em); }
+}
+
+@keyframes native-roll-new-down {
+  from { opacity: 0; transform: translateY(-0.42em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+:root[data-icon-animations="false"] svg {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .native-roll-value-old {
+    display: none;
+  }
+
+  .native-roll-value-new {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./motion.css";
+@import "./surface.css";
+@import "./skeleton.css";
+@import "./home.css";
+@import "./node-card.css";
+@import "./compact-node-card.css";
+@import "./mini-node-card.css";
+@import "./node-list.css";
+@import "./os-logo.css";
+@import "./numeric.css";
+
+@theme {
+  --font-sans:
+    "MiSans-VF", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --font-numeric: var(--font-sans);
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* 卡片表面不透明度(0–100),由背景「卡片不透明度」设置驱动。默认 100 → --surface-a
+     等于 --surface,在背景图调低它之前,表面与纯色主题逐像素一致。-a 系列变量才是浮层
+     内容表面实际绘制用的色。 */
+  /* Doraemon 定制：整体玻璃感参考 参考站 实测——节点卡 alpha 约 0.62、
+     总览卡约 0.42、blur 16px saturate(160%)、白色高光描边、柔和阴影。
+     三个变量由主题设置「玻璃卡片不透明度/总览卡不透明度/玻璃模糊」驱动，留空兜底默认值。 */
+  --surface-alpha: 62;
+  --glass-overview-alpha: 42;
+  --glass-blur: 16px;
+  --surface-a: color-mix(in srgb, var(--surface) calc(var(--surface-alpha) * 1%), transparent);
+  --surface-elev-a: color-mix(in srgb, var(--surface-elev) calc(var(--surface-alpha) * 1%), transparent);
+  --hover-bg-a: color-mix(in srgb, var(--hover-bg) calc(var(--surface-alpha) * 1%), transparent);
+  --glass-bg: var(--surface-a);
+  /* Doraemon 定制：浅色总览卡不透明度下限 55，调太低小字在背景图上看不清（深色下限见下）。 */
+  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 55) * 1%), transparent);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  /* Doraemon 定制：块中块（速度/延迟子块）专用玻璃——不能与卡片同色，
+     否则深色下子块与卡底融为一体看不见。浅色提亮为白雾渐变+亮描边，
+     深色提亮为白光渐变+亮描边，浅深都明显成块。 */
+  /* Doraemon 定制：子块拆分后每块更小，提亮收淡——只比卡底亮一档，
+     淡描边、无外投影，避免小块反光抢眼。 */
+  --glass-sub-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.32));
+  --glass-sub-border: rgba(255, 255, 255, 0.65);
+  --glass-sub-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  /* Doraemon 定制：子块嵌在已模糊的卡内，再叠 backdrop 是重复合成（33 卡×多块），关掉只留底色描边成块。 */
+  --glass-sub-filter: none;
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-filter: blur(var(--glass-blur)) saturate(160%);
+
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.003em;
+}
+
+/* Doraemon 定制：深色清楚对照参考站——深色底太透时背景图透入会吃掉文字对比，
+   节点卡不透明度下限提到约 0.85、总览卡约 0.55（用户在设置里调得更高时仍以
+   设置为准，max 取大）；backdrop blur 不变（--glass-filter 照常），浅色完全不变。 */
+:root[data-appearance="dark"] {
+  --glass-bg: color-mix(in srgb, var(--surface) calc(max(var(--surface-alpha), 85) * 1%), transparent);
+  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 55) * 1%), transparent);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  /* 深色子块：整卡近黑，子块只略亮一档（白 6%→3.5%）+ 8% 淡描边，
+     无外投影，圆角小块嵌在卡里而不是浮起来。 */
+  --glass-sub-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.035));
+  --glass-sub-border: rgba(255, 255, 255, 0.08);
+  --glass-sub-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --glass-sub-filter: none;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: var(--text-primary);
+}
+
+/* --bg-0 只挂在 <html>(画布)上,不挂 <body>。自定义背景图画在负 z-index 的
+   body::before 上,而 CSS 绘制顺序里 body 自身背景在负 z 子元素之后绘制 —— 所以若
+   把 --bg-0 放到 <body> 会盖住背景图。保持 <body> 透明让图显示;未配置背景图时,
+   <html> 仍提供纯色 --bg-0 兜底。
+   氛围层(顶光 --canvas-glow / 颗粒 --canvas-noise)也画在 <html> 背景上,天然只在
+   纯色模式出现——透明模式的 body::before 图片盖在其上,所以两者互不干扰。变量未定义时
+   回退为 none,该层不绘制。 */
+html {
+  background-color: var(--bg-0);
+  background-image: var(--canvas-noise, none), var(--canvas-glow, none);
+  background-repeat: repeat, no-repeat;
+  background-size: 140px 140px, 100% 100vh;
+  background-position: 0 0, center top;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+button,
+select,
+textarea {
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+html.theme-flip *,
+html.theme-flip *::before,
+html.theme-flip *::after {
+  transition-property: none !important;
+  animation: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--fill-secondary);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+  /* background 简写会把 clip 重置回 border-box,这里必须重新声明;border 沿用基础规则。 */
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Doraemon 定制：玻璃性能分级——移动端/触屏降 blur、降饱和，减少 33 张卡同屏
+   backdrop 合成压力；子块 backdrop 关闭见 surface.css 审计段。 */
+@media (max-width: 768px), (pointer: coarse) {
+  :root {
+    --glass-filter: blur(min(var(--glass-blur), 8px)) saturate(140%);
+  }
+}

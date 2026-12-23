@@ -1,0 +1,842 @@
+/* 今日流量统计：沿用资产页的账本语言，只保留汇总、峰值和节点明细。 */
+.traffic-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.traffic-summary-card {
+  display: flex;
+  min-width: 0;
+  min-height: 156px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface-a);
+  box-shadow: var(--shadow-card);
+  padding: 22px 24px;
+}
+
+.traffic-summary-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.traffic-summary-head > span:last-child,
+.traffic-sample-note {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.traffic-summary-total {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 780;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.traffic-summary-directions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.traffic-summary-directions span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.traffic-summary-peak-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.traffic-summary-peak-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--hairline) 76%, transparent);
+  padding: 10px 0;
+}
+
+.traffic-summary-peak-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.traffic-summary-peak-row:last-child {
+  padding-bottom: 0;
+}
+
+.traffic-summary-peak-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.traffic-summary-peak-main {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.traffic-summary-peak-main strong {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 16px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+.traffic-summary-peak-main small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 节点明细小节的标题行:标题 + 台数靠左,采样说明推右,各自留出间隙,不再挤成一团。 */
+.traffic-section-head {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.traffic-section-title {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 720;
+  letter-spacing: 0.01em;
+}
+
+.traffic-section-count {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.traffic-sample-note {
+  margin-left: auto;
+}
+
+/* assets-table 在别处无定义，这里是流量表唯一的表格骨架：合并边框、
+   单元格留白与数字列右对齐，让各列数字彼此分开、行与行有分隔。 */
+.traffic-table {
+  width: 100%;
+  border-collapse: collapse;
+  /* 数字列 nowrap，节点列吃剩余空间，避免数字被顶到表格两端。 */
+  table-layout: auto;
+}
+
+.traffic-table td {
+  padding: 11px 14px;
+  border-top: 1px solid var(--hairline);
+  vertical-align: middle;
+}
+
+/* 节点列占满弹性空间，数字列收缩贴合内容，整体不至于拉成一整条宽带。 */
+.traffic-table th:first-child,
+.traffic-table td:first-child {
+  width: 100%;
+}
+
+/* 数字列右对齐、拉开列距，避免「6.5 GB25 MB/s78 MB/s」连成一片。 */
+.traffic-table td[data-numeric] {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.traffic-table th[data-numeric],
+.traffic-table td[data-numeric] {
+  padding-left: 22px;
+}
+
+/* 有采样行 hover 轻微浮起，空说明行不受影响。 */
+.traffic-table tbody tr:not(.traffic-empty-row):hover td {
+  background: var(--hover-bg-a);
+}
+
+.traffic-table th > span {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  color: var(--text-tertiary);
+  padding: 12px 14px;
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.08em;
+}
+
+.traffic-table th[data-numeric] > span {
+  justify-content: flex-end;
+}
+
+.traffic-table th[data-action] > span,
+.traffic-table td[data-action] {
+  width: 76px;
+  justify-content: center;
+  text-align: center;
+}
+
+.traffic-detail-toggle {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 52%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-elev-a) 84%, var(--surface-a));
+  color: var(--text-secondary);
+  padding: 0 8px 0 10px;
+  font-size: 11.5px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.traffic-detail-toggle svg {
+  transition: transform 160ms ease;
+}
+
+.traffic-detail-toggle[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--border-strong) 72%, transparent);
+  color: var(--text-primary);
+}
+
+.traffic-detail-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.traffic-detail-toggle:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+.traffic-detail-toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text-secondary) 52%, transparent);
+  outline-offset: 2px;
+}
+
+.traffic-table .traffic-detail-row > td {
+  background: color-mix(in srgb, var(--fill-tertiary) 42%, var(--surface-a));
+  padding: 0;
+}
+
+.traffic-detail-panel {
+  min-width: 0;
+  padding: 12px 16px 14px;
+}
+
+.traffic-detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.traffic-detail-head strong {
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 720;
+}
+
+.traffic-detail-head span,
+.traffic-detail-empty {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 560;
+}
+
+.traffic-detail-empty {
+  padding: 18px 0 12px;
+  text-align: center;
+}
+
+.traffic-chart-loading {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+}
+
+.traffic-rate-chart {
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-a);
+  padding: 9px 10px 5px;
+}
+
+.traffic-rate-chart-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 18px;
+  padding-right: 4px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 620;
+}
+
+.traffic-rate-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.traffic-rate-chart-legend i {
+  width: 16px;
+  height: 2px;
+  border-radius: 999px;
+}
+
+.traffic-rate-chart-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.traffic-rate-chart-canvas .uplot {
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  animation: traffic-chart-reveal 420ms ease-out;
+}
+
+.traffic-rate-chart-canvas .u-title,
+.traffic-rate-chart-canvas .u-legend {
+  display: none;
+}
+
+@keyframes traffic-chart-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+.traffic-table tbody tr[data-empty="true"] td {
+  color: var(--text-tertiary);
+  opacity: 0.72;
+}
+
+.traffic-volume-value,
+.traffic-peak-value {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.traffic-volume-value strong,
+.traffic-peak-value strong {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-weight: 740;
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+.traffic-volume-value small,
+.traffic-peak-value small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.traffic-no-data {
+  color: var(--text-tertiary);
+  font-weight: 560;
+}
+
+/* 无采样节点不再逐行占位，合并成表格末尾一条说明。 */
+.traffic-empty-row > td {
+  padding: 0;
+}
+
+.traffic-empty-note {
+  display: block;
+  padding: 10px 14px 12px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.55;
+  white-space: normal;
+}
+
+.traffic-empty-note--card {
+  border: 1px dashed var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-a);
+}
+
+.traffic-card-list {
+  display: none;
+}
+
+/* React 侧按断点只挂一种布局时，用 is-active 强制可见，不再依赖 media 反转。 */
+.traffic-card-list.is-active {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.traffic-table-wrap.is-active {
+  display: block;
+}
+
+.traffic-node-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-a);
+  box-shadow: var(--shadow-card);
+  padding: 12px 13px;
+}
+
+.traffic-node-card[data-empty="true"] {
+  opacity: 0.7;
+}
+
+.traffic-node-card-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.traffic-node-card-actions > strong {
+  flex: 0 0 auto;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 14px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.traffic-node-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.traffic-node-card .traffic-detail-panel {
+  border-top: 1px solid color-mix(in srgb, var(--hairline) 76%, transparent);
+  margin-top: 2px;
+  padding: 10px 0 0;
+}
+
+.traffic-node-card-directions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.traffic-node-card-peaks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.traffic-node-card-peaks > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fill-tertiary) 66%, transparent);
+  padding: 8px 9px;
+}
+
+.traffic-node-card-peaks dt {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.traffic-node-card-peaks dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.traffic-node-card-peaks .traffic-peak-value strong {
+  font-size: 11px;
+}
+
+.traffic-node-card-peaks .traffic-peak-value small {
+  font-size: 10.5px;
+}
+
+.traffic-error {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--surface-a);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.traffic-error strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.traffic-error span {
+  font-size: 12px;
+}
+
+.traffic-error button {
+  margin-top: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-elev);
+  padding: 7px 12px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+@media (max-width: 860px) {
+  .traffic-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .traffic-summary-card {
+    min-height: 140px;
+    padding: 19px 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .traffic-table-wrap {
+    display: none;
+  }
+
+  .traffic-card-list {
+    /* 移动端卡片纵向堆叠；漏写 flex-direction 会默认 row，把全部卡片挤成一排竖条。 */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 460px) {
+  .traffic-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .traffic-summary-card {
+    min-height: 132px;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .traffic-summary-total {
+    font-size: 32px;
+  }
+
+  .traffic-summary-peak-main {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .traffic-node-card-peaks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .traffic-sample-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traffic-page .cost-summary-action.is-spinning svg {
+    animation: none;
+  }
+
+  .traffic-rate-chart-canvas .uplot {
+    animation: none;
+  }
+}
+
+/* Doraemon 定制：traffic 页浅/深色对比（v3.11.60）。
+   根源有三：①汇总/节点卡走 --glass-bg，浅色只有 62% 不透明，压在亮背景图上
+   三级灰小字（日期/峰值时刻/表头）看不清；②节点明细表格外层
+   .assets-table-wrap 与汇总标题 .assets-eyebrow、节点名 .assets-node-link、
+   刷新按钮 .cost-summary-action 都是旧皮肤类名，全站已无定义——表格整块
+   没有底色直接压在背景图上，标题/节点名/刷新图标也无字色字重；
+   ③空行/无数据行还叠了 opacity 进一步变淡。
+   修法：本页专用更厚的面板底（浅色下限 88%、深色下限 92%，用户在设置里
+   调得更高仍以设置为准）+ 玻璃模糊，小字由三级灰提到次级/主文字一档，
+   表格与小节标题补上同款面板底，旧类名在本页作用域内补齐定义。 */
+.traffic-page {
+  --traffic-panel-bg: color-mix(
+    in srgb,
+    var(--surface) calc(max(var(--surface-alpha), 88) * 1%),
+    transparent
+  );
+  /* 浅色小字：原三级灰 #71717a 在半透明底上对比不足，提到 #52525b；
+     次级文字同步提到 #3f3f46。深色值见下方 dark 段。 */
+  --traffic-muted: #52525b;
+  --traffic-soft: #3f3f46;
+}
+
+:root[data-appearance="dark"] .traffic-page {
+  --traffic-panel-bg: color-mix(
+    in srgb,
+    var(--surface) calc(max(var(--surface-alpha), 92) * 1%),
+    transparent
+  );
+  --traffic-muted: #cbd5e1;
+  --traffic-soft: #e2e8f0;
+}
+
+/* 汇总卡/节点卡/详情面板改用本页厚底（选择器权重压过 surface.css 的玻璃通用规则）。 */
+:root .traffic-page .traffic-summary-card,
+:root .traffic-page .traffic-node-card,
+:root .traffic-page .traffic-detail-panel {
+  background: var(--traffic-panel-bg);
+}
+
+/* 节点明细表格补面板底：此前整表无底，行文字直接压背景图，浅深都看不清。 */
+.traffic-page .traffic-table-wrap {
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--traffic-panel-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  overflow: hidden;
+}
+
+/* 「节点明细」小节标题行同样补面板底，不再裸压背景图。 */
+.traffic-page .traffic-section-head {
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--traffic-panel-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  padding: 10px 14px;
+}
+
+/* 旧皮肤类名补定义（仅本页）：汇总卡标题、节点名链接、刷新按钮。 */
+.traffic-page .assets-eyebrow {
+  color: var(--traffic-soft);
+  font-size: 12.5px;
+  font-weight: 720;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.traffic-page .assets-node-link {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  /* 国旗放大后仍与节点名垂直居中（v3.11.63）。 */
+  align-items: center;
+  gap: 7px;
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+/* 国旗固定不缩（Flag 自带 shrink-0），名称吃剩余空间，窄屏超长时省略号
+   截断，不被国旗挤压变形也不撑破行。 */
+.traffic-page .assets-node-link > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.traffic-page .assets-node-link:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.traffic-page .cost-summary-action {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--traffic-panel-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  color: var(--text-primary);
+}
+
+.traffic-page .cost-summary-action:hover:not(:disabled) {
+  color: var(--accent-strong);
+}
+
+.traffic-page .cost-summary-action:disabled {
+  color: var(--traffic-muted);
+  cursor: default;
+}
+
+/* 返回按钮在本页也给玻璃胶囊底（详情页的无框样式不动），压背景图可读。 */
+:root .traffic-page .instance-page-back {
+  border: 1px solid var(--glass-border);
+  background: var(--traffic-panel-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  color: var(--text-primary);
+  font-weight: 650;
+  padding: 6px 12px 6px 8px;
+}
+
+/* 小字提色：日期/实时/统计至、峰值节点与时刻、表头、台数、采样说明、
+   明细次说明、图例、详情头、空说明，统一由三级灰提到 muted/soft 并加重。 */
+.traffic-page .traffic-summary-head > span:last-child,
+.traffic-page .traffic-sample-note,
+.traffic-page .traffic-section-count,
+.traffic-page .traffic-summary-peak-main small,
+.traffic-page .traffic-table th > span,
+.traffic-page .traffic-volume-value small,
+.traffic-page .traffic-peak-value small,
+.traffic-page .traffic-no-data,
+.traffic-page .traffic-empty-note,
+.traffic-page .traffic-detail-head span,
+.traffic-page .traffic-detail-empty,
+.traffic-page .traffic-node-card-peaks dt {
+  color: var(--traffic-muted);
+  font-weight: 620;
+}
+
+.traffic-page .traffic-summary-directions,
+.traffic-page .traffic-summary-peak-label,
+.traffic-page .traffic-node-card-directions,
+.traffic-page .traffic-rate-chart-legend,
+.traffic-page .traffic-error {
+  color: var(--traffic-soft);
+}
+
+/* 表格行分隔线与表头底线加深一档，浅色下行与行分得开。 */
+.traffic-page .traffic-table td {
+  border-top-color: color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+
+.traffic-page .traffic-table thead th {
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+
+/* 空行/无数据不再叠 opacity 变淡，只靠字色区分。 */
+.traffic-page .traffic-table tbody tr[data-empty="true"] td {
+  color: var(--traffic-muted);
+  opacity: 1;
+}
+
+.traffic-page .traffic-node-card[data-empty="true"] {
+  opacity: 1;
+}
+
+/* 展开详情行与图表底改厚底，坐标轴字压在实底上才清楚。 */
+.traffic-page .traffic-table .traffic-detail-row > td {
+  background: color-mix(in srgb, var(--fill-tertiary) 42%, var(--traffic-panel-bg));
+}
+
+.traffic-page .traffic-rate-chart,
+.traffic-page .traffic-empty-note--card,
+.traffic-page .traffic-error {
+  background: var(--traffic-panel-bg);
+}
+
+/* 移动端峰值小块底加深，标签与数值分得开。 */
+.traffic-page .traffic-node-card-peaks > div {
+  background: color-mix(in srgb, var(--fill-secondary) 72%, var(--traffic-panel-bg));
+}
+
+/* 节点明细表头排序按钮：继承表头字色字号，数字列靠右对齐由 th span 的
+   justify-content 决定；选中列深蓝字+箭头，未选中只留淡 ↕ 提示可点。 */
+.traffic-page .traffic-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.traffic-page .traffic-sort-button:hover {
+  color: var(--text-primary);
+}
+
+.traffic-page .traffic-sort-button.is-active {
+  color: #3053d6;
+}
+
+:root[data-appearance="dark"] .traffic-page .traffic-sort-button.is-active {
+  color: #93c5fd;
+}
+
+.traffic-page .traffic-sort-indicator {
+  font-size: 11px;
+  font-weight: 760;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.traffic-page .traffic-sort-button.is-active .traffic-sort-indicator {
+  opacity: 1;
+}
+
+.traffic-page .traffic-sort-button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-strong) 65%, transparent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

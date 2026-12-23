@@ -1,0 +1,1840 @@
+/* 整站同步异常横幅：与单节点离线视觉区分（横幅=通道问题，卡片降饱和=该节点离线）。 */
+.home-sync-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--status-warning) 42%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--status-warning) 10%, var(--surface-a));
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.home-sync-banner strong {
+  color: color-mix(in srgb, var(--status-warning) 78%, var(--text-primary));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.home-empty-state {
+  display: flex;
+  min-height: 40vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.home-empty-state-title {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.home-empty-state-desc {
+  max-width: 28rem;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* 首页品牌铭牌：只保留站点名，绝对定位到 AppShell 已经存在的顶部留白里。 */
+.home-brand {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  height: 36px;
+  max-width: min(38rem, calc(100vw - 10rem));
+  align-items: center;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 180ms ease,
+    visibility 160ms ease;
+}
+
+.home-brand-title {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  padding: 2px 20px 3px 0;
+  font-size: clamp(18px, 1.5vw, 21px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-brand-version {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  /* Doraemon 定制：手机标题栏只给右上折叠按钮留位，标题本身不收缩不截断，
+     完整显示站点名；挤压让口号/版本号承担（见下方 639px 规则）。 */
+  .home-brand {
+    max-width: calc(100vw - 4.5rem);
+  }
+
+  .home-brand-title {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding-right: 8px;
+    font-size: 18px;
+    text-overflow: clip;
+  }
+
+  .home-brand-avatar {
+    margin-right: 6px;
+  }
+
+  .home-brand-version {
+    font-size: 10px;
+  }
+}
+
+/* 中小屏的完整快捷栏会占用顶部大部分宽度。由 React 同步显式状态类，兼容
+   Chrome 87，并覆盖平板宽度；折叠后站点名立即恢复。 */
+@media (max-width: 1023px) {
+  .home-dashboard.is-controls-expanded .home-brand {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+.home-overview {
+  /* 在线/离线配色,块状与柱状共用一处确保同步;比纯 status 色稍淡,贴合主题。 */
+  --overview-online: color-mix(in srgb, var(--status-success) 72%, transparent);
+  --overview-offline: color-mix(in srgb, var(--status-error) 55%, transparent);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* Doraemon 定制：总览卡可配置显隐/顺序，包裹层不参与布局。 */
+.overview-card-slot {
+  display: contents;
+}
+
+.home-resource-strip {
+  --resource-accent: var(--text-tertiary);
+  min-width: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-elev-a) 96%, white 4%) 0%,
+      var(--surface-a) 100%
+    );
+  box-shadow: var(--shadow-card);
+  padding: 10px 12px;
+}
+
+:root[data-appearance="dark"] .home-resource-strip {
+  background: var(--surface-a);
+}
+
+.home-resource-grid {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 8px;
+  outline: none;
+}
+
+.home-resource-grid:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-500) 62%, transparent);
+  outline-offset: 3px;
+}
+
+.home-resource-item {
+  --resource-accent: var(--text-tertiary);
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) max-content 5ch;
+  grid-template-areas:
+    "label value percent"
+    "track track track";
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 7px;
+  padding: 3px 14px;
+}
+
+.home-resource-item + .home-resource-item {
+  border-left: 1px solid var(--hairline);
+}
+
+.home-resource-item[data-metric="cpu"] { --resource-accent: var(--progress-cpu); }
+.home-resource-item[data-metric="memory"] { --resource-accent: var(--progress-memory); }
+.home-resource-item[data-metric="disk"] { --resource-accent: var(--progress-disk); }
+.home-resource-item[data-metric="load"] { --resource-accent: var(--progress-load); }
+
+.home-resource-item-head {
+  display: contents;
+}
+
+.home-resource-label {
+  grid-area: label;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-resource-percent {
+  grid-area: percent;
+  width: 5ch;
+  min-width: 5ch;
+  color: var(--resource-accent);
+  font-family: var(--font-numeric);
+  font-size: 10px;
+  font-weight: 720;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.home-resource-value {
+  display: grid;
+  grid-area: value;
+  min-width: 0;
+  grid-template-columns: 5ch repeat(3, max-content);
+  align-items: baseline;
+  justify-content: start;
+  column-gap: 0.28em;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 15px;
+  font-weight: 720;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-resource-current {
+  display: block;
+  width: 5ch;
+  min-width: 5ch;
+  text-align: right;
+}
+
+.home-resource-total {
+  display: block;
+  min-width: 0;
+}
+
+.home-resource-separator {
+  color: var(--text-tertiary);
+}
+
+.home-resource-unit {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.86em;
+  font-weight: 620;
+  text-overflow: ellipsis;
+}
+
+.home-resource-track {
+  grid-area: track;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--resource-accent) 13%, var(--hairline));
+}
+
+.home-resource-track > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--resource-accent) 78%, transparent);
+  transform-origin: left center;
+  transition: transform var(--motion-duration-normal) var(--motion-ease-standard);
+}
+
+.overview-card {
+  --metric-accent: var(--text-tertiary);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 112px;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      120% 100% at 0% 0%,
+      color-mix(in srgb, var(--metric-accent) 6%, transparent) 0%,
+      transparent 52%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-elev-a) 96%, white 4%) 0%,
+      var(--surface-a) 100%
+  );
+  box-shadow: var(--shadow-card);
+  padding: 14px 16px;
+}
+
+.overview-card[data-metric="online"] { --metric-accent: var(--status-success); }
+.overview-card[data-metric="traffic"] { --metric-accent: var(--traffic-up); }
+.overview-card[data-metric="bandwidth"] { --metric-accent: var(--speed-high); }
+/* Doraemon 定制：第三行临期/免费/付费各自的氛围色。 */
+.overview-card[data-metric="expiring"] { --metric-accent: var(--speed-high); }
+.overview-card[data-metric="freeNodes"] { --metric-accent: var(--status-success); }
+.overview-card[data-metric="paidNodes"] { --metric-accent: var(--accent-500); }
+
+/* 暗色依靠表面色阶建立层级，不叠白色顶光或指标色氛围。背景图模式仍由 --surface-a
+   保留用户配置的透明度。 */
+:root[data-appearance="dark"] .overview-card {
+  background: var(--surface-a);
+}
+
+.overview-card-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Doraemon 定制：总览卡标签左上、图标右上、大数值粗黑。
+   电脑版汉字标签放大到 14px（原 12.5px 偏小），数值字号不变；
+   手机窄屏在文件末尾断点里收回 11px，不溢出。 */
+.overview-card-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Doraemon 定制：总览卡右上只留圆图标本身，不套四方块外框/底。 */
+.overview-card-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-tertiary);
+  opacity: 0.75;
+}
+
+.overview-card-site-name {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 760;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+/* Doraemon 定制：今日流量图标只移到九宫格第一行最后一列（实时带宽卡）右上角，
+   不带字、不加边框、不加底色，图标用实时带宽橙色，累计流量卡不再放；
+   悬停提示用自绘小框右对齐贴卡片内侧完整显示，不被右边缘切掉。 */
+.overview-card-action {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #f97316;
+  box-shadow: none;
+  line-height: 1;
+  opacity: 1;
+  transition:
+    color 160ms ease,
+    opacity 160ms ease,
+    transform var(--motion-duration-instant) var(--motion-ease-standard);
+}
+
+.overview-card-action:hover {
+  background: transparent;
+  opacity: 1;
+}
+
+.overview-card-action::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-elev);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.overview-card-action:hover::after,
+.overview-card-action:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+.overview-card-action:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text-secondary) 54%, transparent);
+  outline-offset: 2px;
+}
+
+/* 续费提醒复用资产入口，不另占首页内容流。平时只露一个轻量角标，弹层覆盖展开，
+   因此不会把概览、筛选或节点卡向下推。 */
+.renewal-reminder {
+  position: relative;
+  z-index: 70;
+  flex: 0 0 auto;
+}
+
+.renewal-reminder-trigger {
+  position: relative;
+}
+
+.renewal-reminder-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  border: 2px solid var(--surface-elev);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-error) 72%, white 28%);
+  box-sizing: content-box;
+  animation: renewal-reminder-breathe 2.4s ease-in-out infinite;
+}
+
+.renewal-reminder-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid color-mix(in srgb, var(--status-error) 56%, transparent);
+  border-radius: inherit;
+  opacity: 0;
+  transform: scale(0.72);
+  animation: renewal-reminder-ring 2.4s ease-out infinite;
+}
+
+@keyframes renewal-reminder-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes renewal-reminder-ring {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  46% {
+    opacity: 0.42;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+.renewal-reminder-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 80;
+  width: min(380px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 68%, transparent);
+  border-radius: 16px;
+  background: var(--surface-elev);
+  box-shadow: 0 20px 46px -24px rgba(15, 23, 42, 0.42);
+  color: var(--text-primary);
+}
+
+.renewal-reminder-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 12px;
+}
+
+.renewal-reminder-title-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.renewal-reminder-title-line h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 760;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.renewal-reminder-count {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+
+.renewal-reminder-head p {
+  margin: 6px 0 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.renewal-reminder-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.renewal-reminder-close:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.renewal-reminder-list {
+  display: flex;
+  max-height: 300px;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+}
+
+.renewal-reminder-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  padding: 11px 12px;
+}
+
+.renewal-reminder-row-main {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 5px;
+}
+
+.renewal-reminder-row-main strong {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 720;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.renewal-reminder-row-main span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.renewal-reminder-status {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  padding: 5px 7px;
+  font-size: 10px;
+  font-weight: 720;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.renewal-reminder-status[data-tone="critical"] {
+  background: color-mix(in srgb, var(--status-error) 12%, transparent);
+  color: var(--status-error);
+}
+
+.renewal-reminder-status[data-tone="warning"] {
+  background: color-mix(in srgb, var(--status-warning) 14%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 82%, var(--text-primary));
+}
+
+.renewal-reminder-status[data-tone="success"] {
+  background: color-mix(in srgb, var(--status-success) 12%, transparent);
+  color: var(--status-success);
+}
+
+.renewal-reminder-more {
+  margin: 1px 2px 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.renewal-reminder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  border-top: 1px solid var(--hairline);
+  padding: 11px 12px 12px;
+}
+
+.renewal-reminder-actions a,
+.renewal-reminder-actions button {
+  min-height: 32px;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.renewal-reminder-detail {
+  display: inline-flex;
+  margin-right: auto;
+  align-items: center;
+  color: var(--accent-500);
+}
+
+.renewal-reminder-detail:hover {
+  background: color-mix(in srgb, var(--accent-500) 8%, transparent);
+}
+
+.renewal-reminder-later {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.renewal-reminder-later:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.renewal-reminder-dismiss {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-tertiary);
+}
+
+.renewal-reminder-dismiss:hover {
+  background: var(--hover-bg);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 520px) {
+  .renewal-reminder-panel {
+    position: fixed;
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    max-height: min(72vh, 620px);
+    border-radius: 16px;
+  }
+
+  .renewal-reminder-actions {
+    flex-wrap: wrap;
+  }
+
+  .renewal-reminder-detail {
+    flex: 1 0 100%;
+    justify-content: center;
+    margin-right: 0;
+  }
+
+  .renewal-reminder-later,
+  .renewal-reminder-dismiss {
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .renewal-reminder-dot,
+  .renewal-reminder-dot::after {
+    animation: none;
+  }
+
+  .renewal-reminder-dot {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.overview-card-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Doraemon 定制：总览大数值加粗到 900 并加大字号，参考站粗黑效果。 */
+.overview-card-value {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--text-primary);
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.overview-card-unit {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Doraemon 定制：在线节点数值与其它总览卡同号粗黑，不再缩小。 */
+.overview-card[data-metric="online"] .overview-card-value {
+  font-size: 36px;
+}
+
+.overview-card[data-metric="online"] .overview-card-unit {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Doraemon 定制：总览卡副行汉字描述放大到 13px（原 12.5px），
+   单行省略不撑宽；手机窄屏副行隐藏或收小，见各断点。 */
+.overview-card-sub {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-card-sub-compact {
+  display: none;
+}
+
+.overview-card-footer {
+  display: flex;
+  min-width: 0;
+  margin-top: auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* 底部小字说明(如资产卡的「实时汇率计算」)。 */
+.overview-card-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 概览卡片悬停 TOP 3 浮层 */
+.overview-card-tooltip {
+  position: absolute;
+  /* Doraemon 定制：TOP 提示贴卡片左右内侧完整显示，不溢出右边缘。 */
+  left: 8px;
+  right: 8px;
+  top: calc(100% + 10px);
+  z-index: 16;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-elev) 98%, black 2%);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.8);
+  padding: 8px 8px 7px;
+  animation: overview-tooltip-in var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+.overview-card-tooltip::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: translate(-50%, 50%) rotate(45deg);
+}
+
+@keyframes overview-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance-menu)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 占比底纹从 0 扫出，与浮层入场是同一个动作的两段。 */
+@keyframes overview-tooltip-share-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-card-tooltip {
+    animation: none;
+  }
+
+  .overview-card-tooltip-track::before {
+    animation: none;
+  }
+}
+
+.overview-card-tooltip-title {
+  margin: 0 4px 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+}
+
+.overview-card-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 8px 1px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* 柱只占名字这一栏，数值列始终干净——柱末端不会横穿数字。 */
+.overview-card-tooltip-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  isolation: isolate;
+}
+
+/* 名字栏本身就是柱：长度 = 该节点 / 第一名，用所在卡片的指标色着色。 */
+.overview-card-tooltip-track::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: var(--top-share, 0%);
+  border-radius: inherit;
+  /* 向右略微淡出：柱末端不加实色收口，免得那道线横穿节点名。 */
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--metric-accent) 28%, transparent),
+    color-mix(in srgb, var(--metric-accent) 17%, transparent)
+  );
+  transform-origin: left center;
+  animation: overview-tooltip-share-in var(--motion-duration-normal) var(--motion-ease-enter);
+}
+
+.overview-card-tooltip-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-card-tooltip-value {
+  color: var(--text-primary);
+  font-weight: 650;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.overview-bar {
+  display: flex;
+  justify-content: space-between;
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--progress-bg);
+}
+
+.overview-bar-online,
+.overview-bar-offline {
+  height: 100%;
+  transition: width 320ms ease;
+}
+
+.overview-bar-online {
+  background: var(--overview-online);
+}
+
+.overview-bar-offline {
+  background: var(--overview-offline);
+}
+
+/* 块状版(节点数 5–10):每台一格,规格与主题分段格(MetricBar 的 canvas 分段)
+   一致——10px 高、2px 间隙、2px 圆角、内阴影,读作有厚度的格子而非切条。颜色与
+   .overview-bar-online/offline 同源,保持同步;默认格为中性底色,只有真离线才变红,避免条状那种「首帧闪红」。 */
+.overview-blocks {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  width: 100%;
+}
+
+.overview-block {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--progress-bg);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.18);
+  transition: background 320ms ease;
+}
+
+.overview-block.is-online {
+  background: var(--overview-online);
+}
+
+.overview-block.is-offline {
+  background: var(--overview-offline);
+}
+
+/* Doraemon 定制：分组筛选栏大圆角胶囊形，与下方国家筛选栏一致，玻璃感保持。 */
+.home-group-tabs {
+  display: flex;
+  /* 渲染在与卡片网格对齐的 grid 里(见 NodeGrid),正好占一个卡片列、边缘与首张卡
+     对齐。min-width:0 让它能在列内收缩,使溢出的 tab 组改为滚动。 */
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  /* Doraemon 定制：横滚时吸附到 tab 起点，停下不露半截组名。 */
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 5px;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 54%, transparent);
+  border-radius: 999px;
+  background: var(--surface-a);
+  box-shadow:
+    0 14px 30px -26px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+  padding: 5px;
+}
+
+.home-group-tabs button {
+  display: inline-flex;
+  /* 有空间时均分宽度、从不收缩(溢出时滚动而非挤压)。max-width 上限防止单个长组名
+     独占,同时仍够宽,保证 2 个 tab 也能填满一张卡。 */
+  flex: 1 0 auto;
+  scroll-snap-align: start;
+  min-height: 32px;
+  max-width: 240px;
+  align-items: center;
+  justify-content: center;
+  /* Doraemon 定制：分组名与计数角标间距同地区胶囊（6px）。 */
+  gap: 6px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.home-group-tabs button:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--hover-bg-a) 72%, transparent);
+}
+
+/* Doraemon 定制：分组/地区选中色深浅统一（v3.11.36）——用户截图里
+   oracle 选中的蓝底白字（取色约 #3053d6）很好看，要求深色浅色都用
+   这一个选中色。此前浅色靠 surface.css 的 --accent-strong、深色另有
+   一套亮蓝渐变，两边颜色不一致；现在只留这一处固定蓝，不随外观变量
+   变化，地区数量角标同步半透明白底白字。 */
+.home-group-tabs button[data-active="true"],
+.home-region-chip[data-active="true"] {
+  background: #3053d6;
+  border-color: #3053d6;
+  box-shadow:
+    0 6px 18px -6px rgba(48, 83, 214, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.home-region-chip[data-active="true"] .home-region-chip-count,
+.home-group-tabs button[data-active="true"] .home-group-tab-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* Doraemon 定制：分组名可省略、计数角标不收缩，长组名不把数字挤掉。 */
+.home-group-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .home-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-resource-item {
+    display: block;
+    padding-inline: 9px;
+  }
+
+  .home-resource-item-head {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .home-resource-value {
+    margin: 4px 0 6px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-resource-strip {
+    padding: 9px 11px 10px;
+  }
+
+  .home-resource-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-resource-item {
+    padding: 10px 10px 4px;
+  }
+
+  .home-resource-item + .home-resource-item {
+    border-left: 0;
+  }
+
+  .home-resource-item:nth-child(even) {
+    border-left: 1px solid var(--hairline);
+  }
+
+  .home-resource-item:nth-child(n + 3) {
+    border-top: 1px solid var(--hairline);
+    padding-top: 11px;
+  }
+}
+
+@media (max-width: 680px) {
+  /* 2 列布局已由上面 1100px 断点给出,这里只收紧间距。 */
+  .home-overview {
+    gap: 10px;
+  }
+
+  .overview-card {
+    min-height: 100px;
+    border-radius: 14px;
+    padding: 12px 13px;
+    gap: 8px;
+  }
+
+  .overview-card-value {
+    font-size: 29px;
+  }
+
+  .overview-card[data-metric="online"] .overview-card-value {
+    font-size: 29px;
+  }
+
+  .overview-card[data-metric="online"] .overview-card-unit {
+    font-size: 12px;
+  }
+
+  .overview-card-footer {
+    gap: 6px;
+  }
+
+  .overview-card-sub {
+    font-size: 11px;
+    font-weight: 620;
+  }
+
+  .overview-card-sub-full {
+    display: none;
+  }
+
+  .overview-card-sub-compact {
+    display: inline;
+  }
+
+  .overview-card-caption {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Doraemon 定制：手机总览不再横滑切半，九卡 3×3 网格整宽适配（网格规则见文件末尾），
+     次要数值行直接隐藏保卡高整齐。 */
+  .home-overview {
+    display: block;
+    overflow: visible;
+  }
+
+  .home-resource-strip {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  :root[data-appearance="dark"] .home-resource-strip {
+    background: transparent;
+  }
+
+  .home-resource-grid {
+    display: flex;
+    gap: 8px;
+    margin-inline: calc(var(--app-gutter) * -1);
+    padding-inline: var(--app-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-resource-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-resource-item {
+    width: 156px;
+    min-width: 156px;
+    flex: 0 0 156px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--surface-a);
+    box-shadow: var(--shadow-card);
+    padding: 10px 11px;
+    scroll-snap-align: start;
+  }
+
+  .home-resource-item + .home-resource-item,
+  .home-resource-item:nth-child(even),
+  .home-resource-item:nth-child(n + 3) {
+    border: 1px solid var(--hairline);
+    padding-top: 10px;
+  }
+
+  .home-resource-value {
+    font-size: 13px;
+  }
+
+  .overview-card {
+    min-height: 0;
+    gap: 4px;
+    padding: 9px 10px;
+  }
+
+  .overview-card-value {
+    font-size: 19px;
+  }
+
+  .overview-card[data-metric="online"] .overview-card-value {
+    font-size: 19px;
+  }
+
+  .overview-card-footer {
+    display: none;
+  }
+
+  /* 在线卡在窄带里保留绿/红条，但压扁成细条不占高度。 */
+  .overview-bar {
+    height: 4px;
+  }
+
+  .overview-blocks {
+    gap: 3px;
+  }
+
+  .overview-block {
+    height: 4px;
+  }
+
+  .home-group-tabs {
+    width: 100%;
+    border-radius: 999px;
+    /* Doraemon 定制：窄屏隐藏分组栏粗滚动条，保留横滑。 */
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-group-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-group-tabs button {
+    min-height: 30px;
+    max-width: 200px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}
+
+/* 地区筛选栏:与分组栏同一套面板视觉(surface-a + 描边 + 圆角 + 浮起阴影);国旗 chip 换行铺开。
+   chip 的悬停/选中态与分组 tab、费用抽屉排序 tab 共用同一组样式。 */
+.home-region-bar {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 54%, transparent);
+  border-radius: 999px;
+  background: var(--surface-a);
+  box-shadow:
+    0 14px 30px -26px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+}
+
+.home-region-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-region-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.home-region-chip:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--hover-bg-a) 72%, transparent);
+}
+
+.home-region-chip-code {
+  letter-spacing: 0.02em;
+}
+
+/* 数量角标:圆角小胶囊,选中时不额外变色,靠 chip 整体高亮即可。
+   Doraemon 定制：分组计数与地区计数共用同一套角标样式，样式统一。 */
+.home-region-chip-count,
+.home-group-tab-count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--border-strong) 22%, transparent);
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-region-chip[data-active="true"] .home-region-chip-count,
+.home-group-tabs button[data-active="true"] .home-group-tab-count {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+@media (max-width: 560px) {
+  .home-region-chip {
+    min-height: 30px;
+    padding: 0 8px;
+  }
+
+  /* 窄屏地区 chips 不换行，改为单行横滑，省出一行垂直空间。 */
+  .home-region-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .home-region-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-region-chip {
+    flex: 0 0 auto;
+  }
+}
+
+/* 首页顶部为快捷设置按钮保留控制区：36px 按钮留 28px（上下各约 6px）。
+   iOS 的状态栏安全区由 app-main 统一叠加。触屏/窄屏的 40px 按钮留白见下方覆盖规则。 */
+.home-dashboard {
+  padding-top: 28px;
+}
+
+/* 首页控件条复用卡片网格列定义：分组标签自适应跨列（见下），排序控件钉在最后一列。 */
+.home-controls-bar {
+  align-items: center;
+}
+
+/* Doraemon 定制：分组条不再只占一个卡片列（组多时溢出、右端露出半截组名）。
+   跨到排序列之前、宽度按内容自适应，上限为可用宽度；实在放不下才横向滚动，
+   滚动吸附到每个 tab 起点，保证停下时不显示半截分组名。 */
+.home-controls-bar .home-group-tabs {
+  grid-column: 1 / -2;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+}
+
+.home-sort {
+  position: relative;
+}
+
+.home-controls-bar .home-sort {
+  grid-column: -2 / -1;
+  justify-self: end;
+  align-self: center;
+}
+
+.home-sort-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 54%, transparent);
+  border-radius: 14px;
+  background: var(--surface-a);
+  box-shadow:
+    0 14px 30px -26px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.home-sort-trigger svg {
+  display: block;
+  flex: none;
+}
+
+.home-sort-trigger:hover,
+.home-sort-trigger[aria-expanded="true"] {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--hover-bg-a) 60%, var(--surface-a));
+}
+
+/* panel/item 骨架及 hover/激活态与实例切换器共享,见 surface.css 的弹出菜单组选择器;
+   这里只保留排序浮层的差异项。 */
+.home-sort-panel {
+  right: 0;
+  min-width: 180px;
+  /* 移动端不超出视口 */
+  max-width: min(260px, calc(100vw - 32px));
+}
+
+.home-sort-item {
+  gap: 8px;
+}
+
+.home-sort-item-label {
+  flex: 1 1 auto;
+}
+
+.home-sort-item svg {
+  display: block;
+  flex: none;
+}
+
+.home-sort-item[data-active="true"] svg {
+  color: var(--accent-500);
+}
+
+/* 移动端让分组与排序并排；分组可横向滚动，排序保持在右侧。 */
+@media (max-width: 768px) {
+  .home-controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .home-controls-bar .home-group-tabs {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .home-controls-bar .home-sort {
+    grid-column: auto;
+    align-self: auto;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-brand {
+    top: -18px;
+  }
+
+  .home-dashboard {
+    padding-top: 24px;
+  }
+}
+
+/* 触屏 / 窄屏把快捷按钮放大到 40px 触控目标（见 surface.css 的同条 media），
+   按钮底部 top(-14)+40=+26 会探进概览卡 2px。同步抬高顶部留白到 32px，
+   让按钮与概览卡之间保持 6px 间距，与桌面 36px 按钮的留白一致。
+   必须写在 1024px 规则之后，以覆盖那里的 24px。 */
+@media (pointer: coarse), (max-width: 768px) {
+  .home-dashboard {
+    padding-top: 32px;
+  }
+}
+
+/* 触屏宽屏沿用桌面 top:-18，按钮底部 -18+40=+22，留白补到 28 保持 6px 间距。
+   写在最末以同时覆盖 1024px 的 24px 与上一条的 32px。 */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .home-dashboard {
+    padding-top: 28px;
+  }
+}
+
+/* 迷你档最多 5 列，但任何断点都不允许卡片窄于 260px；断点按页面实际 gutter
+   和列间距反推，避免 1280px 左右被固定列数压到 216px。 */
+.node-grid-mini {
+  grid-template-columns: repeat(5, minmax(var(--mini-card-min-width, 260px), 1fr));
+}
+
+@media (max-width: 1440px) {
+  .node-grid-mini {
+    grid-template-columns: repeat(4, minmax(var(--mini-card-min-width, 260px), 1fr));
+  }
+}
+
+@media (max-width: 1150px) {
+  .node-grid-mini {
+    grid-template-columns: repeat(3, minmax(var(--mini-card-min-width, 260px), 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .node-grid-mini {
+    grid-template-columns: repeat(2, minmax(var(--mini-card-min-width, 260px), 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .node-grid-mini {
+    grid-template-columns: minmax(min(100%, var(--mini-card-min-width, 260px)), 1fr);
+  }
+}
+
+/* 迷你与列表档总览卡使用密集变体。 */
+.home-overview.is-dense {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.home-overview.is-dense .overview-card {
+  min-height: 0;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 10px 13px;
+}
+
+.home-overview.is-dense .overview-card-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.home-overview.is-dense .overview-card-site-name {
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+
+.home-overview.is-dense .overview-card-value {
+  font-size: 23px;
+}
+
+.home-overview.is-dense .overview-card-unit {
+  font-size: 11px;
+}
+
+.home-overview.is-dense .overview-card[data-metric="online"] .overview-card-value {
+  font-size: 21px;
+}
+
+.home-overview.is-dense .overview-card[data-metric="online"] .overview-card-unit {
+  font-size: 10px;
+}
+
+/* Doraemon 定制：密集模式下今日图标同样不带字不加框，只保留图标本身。 */
+.home-overview.is-dense .overview-card-action {
+  padding: 0;
+}
+
+/* ─── Doraemon 定制：标题栏头像 + 口号（原自定义 Body 标题段原生搬入，
+   头像大小/口号字号可在主题设置改，下面的 30px/14px 只是兜底） ─── */
+.home-brand-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.home-brand-slogan {
+  flex: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.home-brand-slogan-short {
+  display: none;
+}
+
+/* 窄屏只留短口号，并缩小字号给标题让位（口号字号是内联样式，需 !important 覆盖）。 */
+@media (max-width: 639px) {
+  .home-brand-slogan-full {
+    display: none;
+  }
+
+  .home-brand-slogan-short {
+    display: inline;
+    font-size: 12px !important;
+  }
+
+  .home-brand-slogan + .home-brand-version {
+    margin-left: 8px;
+  }
+}
+
+/* 口号继承标题颜色：给铭牌容器定色，口号 inherit。 */
+.home-brand {
+  color: var(--text-primary);
+}
+
+/* Doraemon 定制：标题栏压在随机背景图上，浅色模式深色字压深图、
+   深色模式浅色字压浅图都会看不清。文字颜色不写死（仍继承标题色），
+   改用主题表面色做多层光晕描边：浅色是白晕托深字、深色是深晕托浅字，
+   背景图再怎么变都可读。版本号同理，并去掉半透明。 */
+.home-brand-title,
+.home-brand-slogan,
+.home-brand-version {
+  text-shadow:
+    0 0 3px var(--surface),
+    0 0 6px var(--surface),
+    0 1px 10px var(--surface),
+    0 0 16px var(--surface);
+}
+
+.home-brand-version {
+  opacity: 1;
+}
+
+/* Doraemon 定制：版本号与口号拉开间距，不贴在一起；口号隐藏时不加。 */
+.home-brand-slogan + .home-brand-version {
+  margin-left: 14px;
+}
+
+.home-brand-avatar {
+  box-shadow: 0 0 0 2px var(--surface), 0 1px 8px rgb(0 0 0 / 25%);
+}
+
+/* Doraemon 定制：世界地图点亮卡。总览区左右各半——左半总览小卡
+   3 行 3 列共 9 张铺满（卡片缩小：内边距/数值字号收一档），右半整块放地图；
+   地图隐藏时总览卡恢复大卡尺寸、只显示前 8 张 4×2 平铺。data-count 为可见总览卡张数，
+   用来把不满 6 张时的最后一行拉满，不留空格。 */
+.overview-cards-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; grid-column: 1 / -1; }
+/* 无地图：大卡一行平铺，张数几张就等分几列。 */
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* 无地图最多显示前 8 张：4 个一行×2 行大卡平铺；7 张时末卡跨 2 列拉满末行。 */
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="7"],
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-overview:not(.has-world-map) .overview-cards-grid[data-count="7"] > .overview-card-slot:last-child > .overview-card { grid-column: span 2; }
+/* Doraemon 定制：有地图左 40% 右 60%，左内 3 行 3 列共 9 小卡等高弹性填满。 */
+.home-overview.has-world-map { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; }
+.home-overview.has-world-map .overview-cards-grid {
+  grid-column: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+/* Doraemon 定制：左卡改矮。 */
+.home-overview.has-world-map .overview-cards-grid .overview-card { min-height: 0; height: 100%; gap: 4px; padding: 8px 10px; justify-content: center; }
+.home-overview.has-world-map .overview-cards-grid .overview-card-value,
+.home-overview.has-world-map .overview-cards-grid .overview-card[data-metric="online"] .overview-card-value { font-size: 24px; }
+.home-overview.has-world-map .overview-cards-grid .overview-card-unit,
+.home-overview.has-world-map .overview-cards-grid .overview-card[data-metric="online"] .overview-card-unit { font-size: 11px; }
+/* Doraemon 定制：有地图九宫格小卡的汉字描述同样放大——标签 14px、副行 13px
+   （副行原被压到 11px 最显小），数值 24px 不变；单行省略，窄列不溢出。
+   手机 ≤560px 断点在文件末尾把标签收回 11px、副行隐藏。 */
+.home-overview.has-world-map .overview-cards-grid .overview-card-label { font-size: 14px; }
+.home-overview.has-world-map .overview-cards-grid .overview-card-sub { font-size: 13px; }
+/* 藏掉几张时最后一行拉满左半不留空格：余 1 张末卡跨 3 列，余 2 张末卡跨 2 列，
+   3 张以内改为单行等分并占满整高。 */
+.home-overview.has-world-map .overview-cards-grid[data-count="4"] > .overview-card-slot:last-child > .overview-card { grid-column: span 3; }
+.home-overview.has-world-map .overview-cards-grid[data-count="5"] > .overview-card-slot:last-child > .overview-card { grid-column: span 2; }
+.home-overview.has-world-map .overview-cards-grid[data-count="7"] > .overview-card-slot:last-child > .overview-card { grid-column: span 3; }
+.home-overview.has-world-map .overview-cards-grid[data-count="8"] > .overview-card-slot:last-child > .overview-card { grid-column: span 2; }
+.home-overview.has-world-map .overview-cards-grid[data-count="3"] { grid-template-rows: minmax(0, 1fr); }
+.home-overview.has-world-map .overview-cards-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+.home-overview.has-world-map .overview-cards-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.home-overview.has-world-map .world-map-card { grid-column: auto; }
+.world-map-card { min-height: 0; }
+/* Doraemon 定制：地图标题英文原样显示，不被总览标签的大写转换改掉。 */
+.world-map-card .overview-card-label { text-transform: none; }
+/* Doraemon 定制：浅色下右上统计字原三级灰压在亮背景图上看不清，
+   改主文字深色加粗；深色保持原三级浅灰不变。 */
+.world-map-count { color: var(--text-primary); font-size: 11px; font-weight: 700; white-space: nowrap; }
+:root[data-appearance="dark"] .world-map-count { color: var(--text-tertiary); font-weight: 600; }
+/* Doraemon 定制：标题行右侧国家信息块仅手机显示（桌面用右下角弹窗）。 */
+.world-map-head-info { display: none; }
+.world-map-svg { width: 100%; height: clamp(240px, 24vw, 300px); flex: none; min-height: 0; }
+/* Doraemon 定制：精细地图（countries-10m）——国界细线描边（0.38）；
+   浅色折中调淡：填充 38%→24%、描边深蓝降为中蓝半透，
+   比旧版清楚、比深蓝版淡雅；深色星空深蓝底+亮蓝国界不变。 */
+.world-map-svg { border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, rgb(147 197 253 / 14%), transparent 70%); }
+.world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }
+:root[data-appearance="dark"] .world-map-svg { background: radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 70%) 50%, transparent 51%), radial-gradient(1px 1px at 38% 68%, rgb(255 255 255 / 50%) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 64% 18%, rgb(255 255 255 / 60%) 50%, transparent 51%), radial-gradient(1px 1px at 82% 55%, rgb(255 255 255 / 45%) 50%, transparent 51%), radial-gradient(1px 1px at 26% 84%, rgb(255 255 255 / 40%) 50%, transparent 51%), radial-gradient(ellipse at 50% 40%, #16265c 0%, #0a1230 72%); }
+:root[data-appearance="dark"] .world-map-land { fill: rgb(37 58 130 / 55%); stroke: rgb(125 170 255 / 88%); stroke-width: 0.38; }
+/* Doraemon 定制：有节点国家整块高亮——在线绿色填充、全离线红色、未知灰色；
+   悬停整块或发光点时填充加深。 */
+.world-map-country { stroke-width: 0.55; stroke-linejoin: round; transition: fill 160ms ease; }
+/* Doraemon 定制：绿色国家块平时不显示，只悬停时整块变绿。 */
+.world-map-country.is-online { fill: transparent; stroke: transparent; }
+.world-map-country.is-offline { fill: rgb(220 38 38 / 45%); stroke: rgb(220 38 38 / 85%); }
+.world-map-country.is-unknown { fill: rgb(148 163 184 / 45%); stroke: rgb(100 116 139 / 80%); }
+.world-map-country.is-hovered.is-online { fill: rgb(34 197 94 / 80%); stroke: rgb(22 163 74 / 95%); }
+.world-map-country.is-hovered.is-offline { fill: rgb(220 38 38 / 68%); }
+.world-map-country.is-hovered.is-unknown { fill: rgb(148 163 184 / 68%); }
+:root[data-appearance="dark"] .world-map-country.is-online { fill: transparent; stroke: transparent; }
+:root[data-appearance="dark"] .world-map-country.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
+/* Doraemon 定制：悬停发光点放大发光；右下角信息块显示国家与总节点数。 */
+.world-map-wrap { position: relative; }
+/* Doraemon 定制：地图自由缩放——SVG 接管触摸手势（捏合/拖动），缩放按钮右上角竖排。 */
+.world-map-svg { touch-action: none; cursor: grab; }
+.world-map-svg:active { cursor: grabbing; }
+.world-map-zoom-controls { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.world-map-zoom-controls button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border, rgb(148 163 184 / 45%)); background: rgb(15 23 42 / 55%); color: #f8fafc; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
+.world-map-zoom-controls button:hover { background: rgb(15 23 42 / 78%); }
+.world-map-point { cursor: pointer; }
+.world-map-point .world-map-dot, .world-map-point .world-map-ring { transition: r 160ms ease; }
+.world-map-point.is-hovered .world-map-dot { r: 8; filter: drop-shadow(0 0 6px rgb(245 158 11 / 95%)); }
+.world-map-point.is-hovered .world-map-ring { r: 14; stroke-width: 2.2; }
+.world-map-point.is-hovered.is-offline .world-map-dot { filter: drop-shadow(0 0 6px rgb(220 38 38 / 95%)); }
+/* Doraemon 定制：信息块加大内边距与行距，统计串词距放宽（数字/online/分隔点/node 之间留呼吸感），不再挤成一团。 */
+.world-map-hover-info { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; padding: 10px 16px; border-radius: 12px; background: rgb(15 23 42 / 72%); color: #f8fafc; pointer-events: none; backdrop-filter: blur(6px); }
+.world-map-hover-name { font-size: 13px; font-weight: 800; line-height: 1.4; letter-spacing: 0.02em; }
+.world-map-hover-count { font-size: 11px; font-weight: 600; color: rgb(226 232 240 / 90%); line-height: 1.5; letter-spacing: 0.03em; word-spacing: 0.22em; }
+.world-map-hover-info.is-online .world-map-hover-count { color: #86efac; }
+.world-map-hover-info.is-offline .world-map-hover-count { color: #fca5a5; }
+.world-map-point .world-map-dot { fill: #f59e0b; stroke: #fff7ed; stroke-width: 1.5; }
+/* Doraemon 定制：光晕只动 transform/opacity 并提示合成层，周期放慢减少整图重绘。 */
+.world-map-point .world-map-halo { fill: rgba(245, 158, 11, 0.35); transform-origin: center; transform-box: fill-box; will-change: transform, opacity; animation: world-map-pulse 2.8s ease-out infinite; }
+.world-map-point .world-map-ring { fill: none; stroke: rgba(245, 158, 11, 0.75); stroke-width: 1.6; }
+.world-map-point.is-offline .world-map-ring { stroke: rgba(220, 38, 38, 0.75); }
+.world-map-point.is-unknown .world-map-ring { stroke: rgba(148, 163, 184, 0.6); }
+.world-map-point.is-offline .world-map-dot { fill: #dc2626; }
+.world-map-point.is-offline .world-map-halo { fill: rgba(220, 38, 38, 0.32); }
+.world-map-point.is-unknown .world-map-dot { fill: #94a3b8; }
+.world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; }
+@keyframes world-map-pulse { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .world-map-halo { animation: none; } }
+@media (max-width: 1100px) {
+  /* 中小屏左右各半太挤：小卡整行在上（仍 3 列 3 行），地图整行在下；
+     无地图时大卡改 2 列换行。 */
+  .home-overview.has-world-map { grid-template-columns: minmax(0, 1fr); }
+  .home-overview:not(.has-world-map) .overview-cards-grid[data-count] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  /* Doraemon 定制：手机总览九卡 3×3 网格整宽适配，不横滑、不切半；
+     卡片缩小、数值字号适配窄列（时间 22:20:33 也放得下）。 */
+  .home-overview.has-world-map, .home-overview { display: block; overflow: visible; }
+  .overview-cards-grid, .home-overview.has-world-map .overview-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 8px;
+    overflow: visible;
+  }
+  /* 无地图最多 8 张：手机改 2 列×4 行大一点，不挤 3 列。 */
+  .home-overview:not(.has-world-map) .overview-cards-grid[data-count] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-overview.has-world-map .overview-cards-grid .overview-card { height: auto; min-height: 74px; padding: 8px 9px; }
+  /* 标签选择器带上 has-world-map 前缀，权重压过上方九宫格 14px 规则，手机才收得回 11px。 */
+  .home-overview.has-world-map .overview-cards-grid .overview-card-label,
+  .overview-cards-grid .overview-card-label { font-size: 11px; }
+  /* Doraemon 定制：手机九卡右上角统一带图标，图标缩小到 14px 不挤标签。 */
+  .overview-cards-grid .overview-card-icon svg,
+  .overview-cards-grid .overview-card-action svg { width: 14px; height: 14px; }
+  /* Doraemon 定制：手机免费/付费同样数字加单位「台」，不藏单位。 */
+  .home-overview.has-world-map .overview-cards-grid .overview-card-value,
+  .home-overview.has-world-map .overview-cards-grid .overview-card[data-metric="online"] .overview-card-value { font-size: 19px; }
+  .overview-cards-grid .overview-card[data-metric="time"] .overview-card-value { font-size: 17px; letter-spacing: -0.02em; }
+  .overview-cards-grid .overview-card-unit { font-size: 10px; }
+  .home-overview.is-dense .overview-card-value { font-size: 19px; }
+  /* Doraemon 定制：手机地图整宽在九卡下方（此前被总览卡 132px 固定宽误伤成左半窄条）；
+     标题/统计完整显示，放不下时统计换到下一行。 */
+  .world-map-card { width: 100%; margin-top: 10px; min-height: 0; padding: 12px; }
+  .world-map-card .overview-card-head { flex-wrap: wrap; gap: 2px 10px; }
+  /* Doraemon 定制：手机地图标题不跟九卡标签一起放大，保 12.5px 给右侧国家小块让位。 */
+  .world-map-card .overview-card-label { font-size: 12.5px; white-space: normal; }
+  .world-map-count { white-space: nowrap; }
+  /* Doraemon 定制：手机地图整宽完整显示——宽 100% 不横滑、不裁左右；
+     初始高度按 1000/700 加高（原 1000/560 太低像被压缩），
+     SVG meet 居中完整世界在卡内，上下留白给发光点呼吸光晕。 */
+  .world-map-wrap { overflow: hidden; border-radius: 12px; }
+  .world-map-svg { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1000 / 700; display: block; }
+  /* Doraemon 定制：手机不弹窗遮地图——标题缩短为 World Map，
+     点按国家后信息显示在标题行右侧小块，统计串换到下一行，完整不切字。 */
+  .world-map-label-sub { display: none; }
+  .world-map-hover-info { display: none; }
+  .world-map-head-info { display: inline-flex; margin-left: auto; padding: 3px 9px; border-radius: 999px; background: rgb(15 23 42 / 72%); color: #f8fafc; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+  .world-map-head-info.is-online { color: #86efac; }
+  .world-map-head-info.is-offline { color: #fca5a5; }
+  .world-map-card .world-map-count { flex-basis: 100%; }
+  /* Doraemon 定制：手机地图缩放按钮改小、半透明，横排贴右下角，
+     落在右下海洋区域，不挡主要陆地；桌面端仍右上角竖排原尺寸。 */
+  .world-map-zoom-controls { top: auto; right: 8px; bottom: 8px; flex-direction: row; gap: 4px; }
+  .world-map-zoom-controls button { width: 24px; height: 24px; border-color: rgb(148 163 184 / 32%); background: rgb(15 23 42 / 35%); font-size: 13px; backdrop-filter: blur(4px); }
+  .world-map-zoom-controls button:active { background: rgb(15 23 42 / 58%); }
+}

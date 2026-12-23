@@ -1,0 +1,463 @@
+/* 迷你节点卡片：复用 node-card.css 的面板基底，这里只定义密集巡检布局。 */
+.mini-node-card {
+  contain-intrinsic-size: auto 228px;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  color: var(--text-primary);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.mini-node-header {
+  display: flex;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+  gap: 7px;
+}
+
+.mini-node-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  transition: color 160ms ease;
+}
+
+.mini-node-title:hover {
+  color: var(--progress-cpu);
+}
+
+.mini-node-title:focus-visible,
+.mini-node-os:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.mini-node-os {
+  flex: 0 0 auto;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.mini-node-os:hover {
+  background: var(--fill-tertiary);
+  color: var(--progress-cpu);
+}
+
+.mini-node-chip-row {
+  /* Doraemon 定制：名称下标签行显示不全修复——允许换行、不设高度上限裁切。 */
+  display: flex;
+  min-width: 0;
+  min-height: 22px; /* Doraemon 定制：胶囊统一 22px 高，行高同步 */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+}
+
+.mini-node-price-tag {
+  display: inline-flex;
+  height: 22px; /* Doraemon 定制：与 mini 标签/IPv4 胶囊同高 22px（原 20px） */
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0.5rem;
+  /* Doraemon 定制：与大卡同款 参考站 浅灰价格胶囊、灰字；实色底无渐变高光，
+     玻璃背景上不反光、清晰可读。 */
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #e8eaed;
+  background-image: none;
+  box-shadow: none;
+  color: #4b5563;
+  text-shadow: none;
+  font-size: 11px; /* Doraemon 定制：与标签胶囊同字号 11px */
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mini-node-price-tag svg {
+  flex: 0 0 auto;
+  color: #6b7280;
+}
+
+/* Doraemon 定制：深色才深灰底；浅色保持上方浅灰底。 */
+html[data-appearance="dark"] .mini-node-price-tag {
+  border-color: #3f4750;
+  background: #2a2f36;
+  background-image: none;
+  box-shadow: none;
+  color: #cbd5e1;
+  text-shadow: none;
+}
+
+html[data-appearance="dark"] .mini-node-price-tag svg {
+  color: #9ca3af;
+}
+
+/* Doraemon 定制：免费绿色胶囊与收费灰色区分，实色底不反光，浅/深两套。 */
+.mini-node-price-tag.is-free {
+  border-color: #86c79b;
+  background: #d9f2e3;
+  color: #166534;
+}
+
+.mini-node-price-tag.is-free svg {
+  color: #15803d;
+}
+
+html[data-appearance="dark"] .mini-node-price-tag.is-free {
+  border-color: #2f7d4f;
+  background: #14532d;
+  color: #c8f7d4;
+}
+
+html[data-appearance="dark"] .mini-node-price-tag.is-free svg {
+  color: #4ade80;
+}
+
+.mini-node-tag-lane {
+  /* Doraemon 定制：标签独占整行换行显示，不再被价格/IP 胶囊挤压裁切。 */
+  display: flex;
+  flex: 1 1 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  overflow: visible;
+}
+
+.mini-node-tag {
+  display: inline-flex;
+  max-width: 100%;
+  height: 22px; /* Doraemon 定制：与价格胶囊同高 22px */
+  min-height: 22px;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 0.5rem;
+  border: 1px solid var(--tag-border, color-mix(in srgb, var(--tag-fg) 14%, transparent)); /* Doraemon 定制：天青标签描边 */
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: 11px; /* Doraemon 定制：与价格胶囊同字号 11px */
+  font-weight: 700;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.mini-node-vitals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.mini-node-vitals .metric-item {
+  gap: 3px;
+}
+
+/* Doraemon 定制：mini 指标副信息行（负载三值/容量/已用上限），
+   与大卡 .metric-detail 同为普通文字色，挤一挤字号收一档。 */
+.mini-metric-detail {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-metric-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-metric-label {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.mini-metric-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-metric-value strong {
+  font-weight: 650;
+}
+
+.mini-metric-value small {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+/* 一个 CSS 条带替代每项一个 Canvas：底层中性色轨道，伪元素只覆盖已使用比例。 */
+.mini-metric-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--progress-bg) 0 6px,
+    transparent 6px 8px
+  );
+}
+
+.mini-metric-track::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--mini-metric-fill);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--mini-metric-color) 0 6px,
+    transparent 6px 8px
+  );
+}
+
+/* Doraemon 定制：mini 卡拆分式毛玻璃——网速/流量/到期三块挤一挤，
+   延迟/丢包各一块，与大卡同款子块变量；块间 6px 缝露出整卡底色，
+   不再用分隔线平铺。 */
+.mini-node-flow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+}
+
+.mini-node-flow-group,
+.mini-node-health-item {
+  border-radius: 10px;
+  background: var(--glass-sub-bg);
+  border: 1px solid var(--glass-sub-border);
+  box-shadow: var(--glass-sub-shadow);
+  backdrop-filter: var(--glass-sub-filter);
+  -webkit-backdrop-filter: var(--glass-sub-filter);
+}
+
+.mini-node-flow-group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 8px;
+}
+
+.mini-node-flow-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.mini-node-flow-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  opacity: 0.9;
+}
+
+/* Doraemon 定制：到期/剩余标签紧贴图标在左，数字在右（行本身 space-between）。 */
+.mini-node-flow-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-node-flow-row strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-node-flow-row small {
+  margin-left: 1px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* Doraemon 定制：网速/流量/到期显隐弹性——列数由 data-block-count 在 CSS 里决定
+   （1 块整行、2 块各半、3 块各三分之一），不用内联 style（会压过手机两列规则，
+   与大卡同因）；只剩 1 块时块内两行改左右并排各占一半，图标与数值不再被
+   space-between 拉到整行两端。 */
+.mini-node-flow[data-block-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.mini-node-flow[data-block-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mini-node-flow[data-block-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mini-node-flow[data-block-count="1"] .mini-node-flow-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+}
+.mini-node-flow[data-block-count="1"] .mini-node-flow-row {
+  flex: 1 1 0;
+}
+.mini-node-flow[data-block-count="2"] .mini-node-flow-group {
+  padding: 7px 10px;
+}
+
+/* 底部那一组整体吸底，说明见 .compact-node-tail。gap 与迷你卡自身的 8px 一致。 */
+.mini-node-tail {
+  display: flex;
+  margin-top: auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+/* Doraemon 定制：连接行在延迟区上方，健康组本身只纵向排布不重复吸底。 */
+.mini-node-health-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Doraemon 定制：TCP 行上方只一条横线（连接行自己的上边框），
+   三网胶囊上方不再重复画线，与大卡/小视图/列表统一。 */
+.mini-node-ping-tabs {
+  padding-top: 0;
+  border-top: none;
+}
+
+.mini-node-health {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mini-node-health-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+}
+
+.mini-node-health-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-node-health-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.mini-node-health-value {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+}
+
+.mini-node-health-value small {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.mini-node-health-empty {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mini-health-bars {
+  display: block;
+  width: 100%;
+  height: 23px;
+}
+
+/* Doraemon 定制：迷你卡柱子 tooltip 的定位容器。 */
+.mini-health-bars-wrap {
+  position: relative;
+  display: block;
+}
+
+/* Doraemon 定制：手机 mini 适配（≤560px）——网速/流量/到期 3 块改 2 列+末块跨列，
+   三网胶囊整宽三等分，指标副信息缩小，数值完整不切。 */
+@media (max-width: 560px) {
+  .mini-node-card { padding: 12px; gap: 8px; }
+  .mini-node-vitals { gap: 9px 12px; }
+  .mini-metric-detail { font-size: 9.5px; }
+  /* 手机 mini 3 块整宽：前 2 块各 50%、到期跨整行，数值完整不切。 */
+  .mini-node-flow { width: 100%; }
+  .mini-node-flow[data-block-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini-node-flow[data-block-count="3"] .mini-node-flow-group:last-child { grid-column: span 2; }
+  .mini-node-flow-group { padding: 7px 9px; }
+  .mini-node-flow-row strong { overflow: visible; text-overflow: clip; }
+  .mini-node-ping-tabs .ping-task-tabs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px;
+  }
+  .mini-node-ping-tabs .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
+  .mini-node-ping-tabs .ping-task-tab-label { max-width: none; }
+  .mini-node-health { gap: 8px; }
+  .mini-node-health-item { padding: 7px 8px; }
+  .mini-node-health-value { font-size: 12.5px; }
+}

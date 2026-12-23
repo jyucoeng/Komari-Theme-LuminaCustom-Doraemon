@@ -1,0 +1,476 @@
+import { describe, expect, it } from "vitest";
+import { normalizeThemeSettings } from "@/utils/themeSettings";
+
+describe("normalizeThemeSettings", () => {
+  it("keeps mini and falls unknown saved view modes back to compact", () => {
+    const settings = normalizeThemeSettings({
+      desktopNodeViewMode: "retired-view",
+      mobileNodeViewMode: "retired-view",
+    } as never);
+
+    expect(settings.desktopNodeViewMode).toBe("compact");
+    expect(settings.mobileNodeViewMode).toBe("compact");
+    expect(normalizeThemeSettings({ desktopNodeViewMode: "mini" }).desktopNodeViewMode).toBe(
+      "mini",
+    );
+    expect(normalizeThemeSettings({ mobileNodeViewMode: "mini" }).mobileNodeViewMode).toBe("mini");
+    expect(normalizeThemeSettings({ mobileNodeViewMode: "list" }).mobileNodeViewMode).toBe(
+      "list",
+    );
+  });
+
+  it("defaults detail chart/network units and falls back on unknown values", () => {
+    const base = normalizeThemeSettings({});
+    expect(base.detailChartUnit).toBe("bytes");
+    expect(base.detailNetworkUnit).toBe("mbs");
+
+    expect(normalizeThemeSettings({ detailChartUnit: "percent" }).detailChartUnit).toBe("percent");
+    expect(normalizeThemeSettings({ detailChartUnit: "nope" } as never).detailChartUnit).toBe(
+      "bytes",
+    );
+    expect(normalizeThemeSettings({ detailNetworkUnit: "mbps" }).detailNetworkUnit).toBe("mbps");
+    // 旧版 "auto" 与未知值归一化到 MB/s（字节族自适应）。
+    expect(normalizeThemeSettings({ detailNetworkUnit: "auto" } as never).detailNetworkUnit).toBe(
+      "mbs",
+    );
+    expect(normalizeThemeSettings({ detailNetworkUnit: "nope" } as never).detailNetworkUnit).toBe(
+      "mbs",
+    );
+  });
+
+  it("defaults home sort to disabled with weight ascending and falls back to a field's natural direction", () => {
+    const base = normalizeThemeSettings({});
+    // 默认关闭(与参考站点一致),需站长显式开启。
+    expect(base.enableHomeSort).toBe(false);
+    expect(normalizeThemeSettings({ enableHomeSort: true }).enableHomeSort).toBe(true);
+    expect(base.homeSortField).toBe("default");
+    expect(base.homeSortDirection).toBe("asc");
+
+    // 指定字段但缺省方向 → 回落该字段自然方向(网速为降序)。
+    expect(normalizeThemeSettings({ homeSortField: "speed" } as never).homeSortDirection).toBe("desc");
+    // 非法字段回落 default。
+    expect(normalizeThemeSettings({ homeSortField: "nope" } as never).homeSortField).toBe("default");
+    // Doraemon 定制：离线位置默认原位置，置顶/置底可配，非法回落原位置。
+    expect(base.offlineNodePosition).toBe("original");
+    expect(normalizeThemeSettings({ offlineNodePosition: "top" }).offlineNodePosition).toBe("top");
+    expect(normalizeThemeSettings({ offlineNodePosition: "bottom" }).offlineNodePosition).toBe(
+      "bottom",
+    );
+    expect(normalizeThemeSettings({ offlineNodePosition: "nope" } as never).offlineNodePosition).toBe(
+      "original",
+    );
+  });
+
+  it("defaults connections display to on unless explicitly disabled", () => {
+    // 默认开启(与参考站点一致);仅显式 false 才关闭。
+    expect(normalizeThemeSettings({}).showConnections).toBe(true);
+    expect(normalizeThemeSettings({ showConnections: false }).showConnections).toBe(false);
+    expect(normalizeThemeSettings({ showConnections: true }).showConnections).toBe(true);
+    // Doraemon 定制：三网胶囊四视图单独开关，默认大卡/小视图/mini 开、列表关。
+    const tabs = (s: Record<string, unknown>) => {
+      const r = normalizeThemeSettings(s);
+      return [
+        r.showPingTaskTabsLarge,
+        r.showPingTaskTabsCompact,
+        r.showPingTaskTabsMini,
+        r.showPingTaskTabsList,
+      ];
+    };
+    expect(tabs({})).toEqual([true, true, true, false]);
+    expect(tabs({ showPingTaskTabsList: true })).toEqual([true, true, true, true]);
+    expect(tabs({ showPingTaskTabsLarge: false })).toEqual([false, true, true, false]);
+    expect(tabs({ showPingTaskTabsCompact: false, showPingTaskTabsMini: false })).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+    // 旧总开关迁移：旧关 + 四开关仍是默认（后端填入）= 四视图全关。
+    expect(tabs({ showPingTaskTabs: false })).toEqual([false, false, false, false]);
+    expect(
+      tabs({
+        showPingTaskTabs: false,
+        showPingTaskTabsLarge: true,
+        showPingTaskTabsCompact: true,
+        showPingTaskTabsMini: true,
+        showPingTaskTabsList: false,
+      }),
+    ).toEqual([false, false, false, false]);
+    // 任一新开关偏离默认后以新开关为准；旧开不影响新默认（列表仍关）。
+    expect(tabs({ showPingTaskTabs: false, showPingTaskTabsList: true })).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(tabs({ showPingTaskTabs: true })).toEqual([true, true, true, false]);
+    // Doraemon 定制：四视图合一设置项，填要显示的视图；留空全不显示，中文名也认。
+    expect(tabs({ showPingTaskTabsViews: "large,compact,mini" })).toEqual([true, true, true, false]);
+    expect(tabs({ showPingTaskTabsViews: "large,compact,mini,list" })).toEqual([true, true, true, true]);
+    expect(tabs({ showPingTaskTabsViews: "list" })).toEqual([false, false, false, true]);
+    expect(tabs({ showPingTaskTabsViews: "" })).toEqual([false, false, false, false]);
+    expect(tabs({ showPingTaskTabsViews: "大卡、小视图" })).toEqual([true, true, false, false]);
+    // 迁移：新项是后端填入的默认值、旧四开关改过时以旧四开关为准，不丢设置。
+    expect(
+      tabs({ showPingTaskTabsViews: "large,compact,mini", showPingTaskTabsList: true }),
+    ).toEqual([true, true, true, true]);
+    expect(
+      tabs({ showPingTaskTabsViews: "large,compact,mini", showPingTaskTabsLarge: false }),
+    ).toEqual([false, true, true, false]);
+    // 新项改过（非默认）时以新项为准，旧开关不再干扰。
+    expect(tabs({ showPingTaskTabsViews: "mini", showPingTaskTabsList: true })).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
+    // Doraemon 定制：网速/流量/到期三块默认开、各自显式 false 才隐藏。
+    expect(normalizeThemeSettings({}).showSpeedBlock).toBe(true);
+    expect(normalizeThemeSettings({ showSpeedBlock: false }).showSpeedBlock).toBe(false);
+    expect(normalizeThemeSettings({}).showTrafficBlock).toBe(true);
+    expect(normalizeThemeSettings({ showTrafficBlock: false }).showTrafficBlock).toBe(false);
+    expect(normalizeThemeSettings({}).showBillingBlock).toBe(true);
+    expect(normalizeThemeSettings({ showBillingBlock: false }).showBillingBlock).toBe(false);
+    // Doraemon 定制：详情页各块开关默认开、显式 false 才隐藏（含 IP）。
+    const detailKeys = ["detailShowStatus","detailShowHardware","detailShowSystem","detailShowGpu","detailShowRealtimeNetwork","detailShowTodayTraffic","detailShowTotalTraffic","detailShowConnections","detailShowLoad","detailShowLoadChart","detailShowIp","detailShowPrice"] as const;
+    for (const key of detailKeys) {
+      expect(normalizeThemeSettings({})[key]).toBe(true);
+      expect(normalizeThemeSettings({ [key]: false })[key]).toBe(false);
+    }
+  });
+
+  it("defaults both animation systems to on and keeps legacy/mixed values orthogonal", () => {
+    const defaults = normalizeThemeSettings({});
+    expect(defaults.enableIconAnimations).toBe(true);
+    expect(defaults.enableDataAnimations).toBe(true);
+
+    const interfaceOff = normalizeThemeSettings({ enableIconAnimations: false });
+    expect(interfaceOff.enableIconAnimations).toBe(false);
+    expect(interfaceOff.enableDataAnimations).toBe(true);
+
+    const dataOff = normalizeThemeSettings({ enableDataAnimations: false });
+    expect(dataOff.enableIconAnimations).toBe(true);
+    expect(dataOff.enableDataAnimations).toBe(false);
+
+    const bothOff = normalizeThemeSettings({
+      enableIconAnimations: false,
+      enableDataAnimations: false,
+    });
+    expect(bothOff.enableIconAnimations).toBe(false);
+    expect(bothOff.enableDataAnimations).toBe(false);
+
+    // 兼容旧存储：只有显式 boolean false 才关闭，缺失或旧字符串不会误伤另一开关。
+    const legacy = normalizeThemeSettings({
+      enableIconAnimations: "false",
+      enableDataAnimations: 0,
+    } as never);
+    expect(legacy.enableIconAnimations).toBe(true);
+    expect(legacy.enableDataAnimations).toBe(true);
+  });
+
+  it("merges legacy hiddenNodes text with the Komari nodes selector", () => {
+    expect(normalizeThemeSettings({}).hiddenNodes).toEqual([]);
+    expect(
+      normalizeThemeSettings({
+        hiddenNodes: "节点A, 节点A\nuuid-1；节点B",
+        hiddenNodeIds: ["uuid-1", "uuid-2"],
+      } as never).hiddenNodes,
+    ).toEqual(["节点A", "uuid-1", "节点B", "uuid-2"]);
+  });
+
+  it("normalizes Komari pingtasks arrays and keeps an empty selection automatic", () => {
+    expect(normalizeThemeSettings({}).homepagePingTaskIds).toEqual([]);
+    expect(
+      normalizeThemeSettings({ homepagePingTasks: [3, 1, 3, -1, 2.5] } as never)
+        .homepagePingTaskIds,
+    ).toEqual([3, 1]);
+    expect(
+      normalizeThemeSettings({ homepagePingTasks: "[2,\"4\",2]" } as never)
+        .homepagePingTaskIds,
+    ).toEqual([2, 4]);
+  });
+
+  it("keeps legacy attention thresholds until the official full save removes the old key", () => {
+    const mergedBeforeSave = normalizeThemeSettings({
+      attentionCpuPct: 90,
+      attentionMemoryPct: 90,
+      attentionDiskPct: 90,
+      attentionLossPct: 5,
+      attentionTrafficRemainPct: 10,
+      attentionExpireDays: 7,
+      attentionThresholds: {
+        cpuPct: 75,
+        memoryPct: 76,
+        diskPct: 77,
+        lossPct: 4,
+        trafficRemainPct: 12,
+        expireDays: 9,
+      },
+    });
+    expect(mergedBeforeSave.attentionThresholds).toEqual({
+      cpuPct: 75,
+      memoryPct: 76,
+      diskPct: 77,
+      lossPct: 4,
+      trafficRemainPct: 12,
+      expireDays: 9,
+    });
+
+    const afterSave = normalizeThemeSettings({
+      attentionCpuPct: 80,
+      attentionMemoryPct: 70,
+      attentionDiskPct: 60,
+      attentionLossPct: 3,
+      attentionTrafficRemainPct: 15,
+      attentionExpireDays: 5,
+    });
+    expect(afterSave.attentionThresholds).toEqual({
+      cpuPct: 80,
+      memoryPct: 70,
+      diskPct: 60,
+      lossPct: 3,
+      trafficRemainPct: 15,
+      expireDays: 5,
+    });
+  });
+
+  it("parses homeGroupOrder from richtext and keeps array compatibility", () => {
+    expect(normalizeThemeSettings({ homeGroupOrder: "B, A\nB" } as never).homeGroupOrder).toEqual([
+      "B",
+      "A",
+    ]);
+    expect(normalizeThemeSettings({ homeGroupOrder: ["Z", "Y"] }).homeGroupOrder).toEqual([
+      "Z",
+      "Y",
+    ]);
+  });
+
+  it("defaults header brand and tab settings to current look, honors overrides", () => {
+    // Doraemon 定制：标题栏/标签页可配置，缺失时保持现状。
+    const base = normalizeThemeSettings({});
+    expect(base.showBrandAvatar).toBe(true);
+    expect(base.brandAvatarUrl).toBe("/favicon.ico");
+    expect(base.brandAvatarSize).toBe(30);
+    expect(base.showBrandSlogan).toBe(true);
+    expect(base.brandSlogan).toBe("我们的口号是:努力薅免费🐔，尽量不花钱.");
+    expect(base.brandSloganShort).toBe("努力薅免费🐔");
+    expect(base.brandSloganFontSize).toBe(14);
+    expect(base.showBrandVersion).toBe(true);
+    expect(base.tabTitle).toBe("");
+    expect(base.tabFaviconUrl).toBe("/favicon.ico");
+
+    const custom = normalizeThemeSettings({
+      showBrandAvatar: false,
+      brandAvatarUrl: " https://example.com/a.png ",
+      brandAvatarSize: 999,
+      brandSlogan: "",
+      brandSloganFontSize: 1,
+      showBrandVersion: false,
+      tabTitle: " 我的标签 ",
+      tabFaviconUrl: "",
+    });
+    expect(custom.showBrandAvatar).toBe(false);
+    expect(custom.brandAvatarUrl).toBe("https://example.com/a.png");
+    expect(custom.brandAvatarSize).toBe(64); // 夹到上限
+    expect(custom.brandSlogan).toBe(""); // 清空口号 = 不显示，不回落默认
+    expect(custom.brandSloganFontSize).toBe(10); // 夹到下限
+    expect(custom.showBrandVersion).toBe(false);
+    expect(custom.tabTitle).toBe("我的标签");
+    expect(custom.tabFaviconUrl).toBe("/favicon.ico"); // URL 清空回落默认
+  });
+
+  it("defaults latency bar stops and offline card to current look, honors overrides", () => {
+    // Doraemon 定制：延迟柱子配色 + 离线卡片可配置，缺失时保持现状。
+    const base = normalizeThemeSettings({});
+    expect(base.latencyBarStops).toEqual([
+      { ms: 50, color: "#5da894" },
+      { ms: 100, color: "#2fbf71" },
+      { ms: 150, color: "#a8e063" },
+      { ms: 175, color: "#f6c453" },
+      { ms: 200, color: "#e8a04c" },
+      { ms: 240, color: "#f45b6b" },
+      { ms: 400, color: "#e60012" },
+    ]);
+    expect(base.lossBarStops).toEqual([
+      { percent: 0, color: "#5da894" },
+      { percent: 1, color: "#2fbf71" },
+      { percent: 3, color: "#a8e063" },
+      { percent: 5, color: "#f6c453" },
+      { percent: 8, color: "#e8a04c" },
+      { percent: 10, color: "#f45b6b" },
+      { percent: 30, color: "#e60012" },
+    ]);
+    expect(base.timeoutBarColor).toBe("#991b1b"); // 纯超时默认深红
+    expect(base.metricBarRedThresholdPct).toBe(90); // 指标变红阈值默认 90%
+    expect(base.offlineCard).toEqual({
+      text: "已离线",
+      textColor: "#dc2626",
+      textSize: 30,
+      showSince: true,
+      maskLightColor: "#cbd5e1", // 灰蓝磨砂，白蒙版在白卡上看不见
+      maskLightOpacity: 88,
+      maskLightBlur: 10,
+      maskDarkColor: "#0f172a",
+      maskDarkOpacity: 88, // 深色整块蒙版更实
+      maskDarkBlur: 8,
+      maskRadius: 14, // 与卡片外框同圆角，整块蒙版贴合外框
+      maskInset: 0, // 四边不内缩，毛玻璃拉满整卡
+      maskTop: 0,
+    });
+
+    const custom = normalizeThemeSettings({
+      latencyBarStop1Ms: 80,
+      latencyBarStop1Color: "00FF00",
+      latencyBarStop6Ms: 500,
+      latencyBarStop6Color: "bad",
+      lossBarStop1Percent: 2,
+      lossBarStop1Color: "00FF00",
+      lossBarStop4Percent: "",
+      lossBarStop4Color: "",
+      offlineText: "",
+      offlineTextColor: "#0000ff",
+      offlineTextSize: 999,
+      offlineShowSince: false,
+      offlineMaskLightOpacity: 250,
+      offlineMaskDarkColor: "nope",
+      offlineMaskRadius: -3,
+      timeoutBarColor: "",
+    });
+    expect(custom.latencyBarStops[0]).toEqual({ ms: 80, color: "#00ff00" });
+    expect(custom.latencyBarStops[6]).toEqual({ ms: 500, color: "#f45b6b" }); // 颜色非法回落默认，排序后在末位
+    expect(custom.latencyBarStops[5]).toEqual({ ms: 400, color: "#e60012" }); // 旧配置无第7项用默认大红
+    // 自定义第 1 项 2% 排序后落在默认 1% 之后。
+    expect(custom.lossBarStops[1]).toEqual({ percent: 2, color: "#00ff00" });
+    // 丢包色标留空（阈值+颜色都空）回落内置默认，不会被当成阈值 0。
+    expect(custom.lossBarStops[3]).toEqual({ percent: 5, color: "#f6c453" });
+    expect(custom.lossBarStops[6]).toEqual({ percent: 30, color: "#e60012" }); // 旧配置无第7项用默认大红
+    expect(custom.offlineCard.text).toBe(""); // 清空大字 = 不显示
+    expect(custom.offlineCard.textColor).toBe("#0000ff");
+    expect(custom.offlineCard.textSize).toBe(64); // 夹到上限
+    expect(custom.offlineCard.showSince).toBe(false);
+    expect(custom.offlineCard.maskLightOpacity).toBe(100); // 夹到上限
+    expect(custom.offlineCard.maskDarkColor).toBe("#0f172a"); // 非法回落默认
+    expect(custom.offlineCard.maskRadius).toBe(0); // 夹到下限
+    expect(custom.timeoutBarColor).toBe("#991b1b"); // 留空回落默认深红
+    expect(normalizeThemeSettings({ timeoutBarColor: "#450a0a" }).timeoutBarColor).toBe("#450a0a");
+    // 指标变红阈值可改：自定义生效，超范围夹到 1–100，留空/非法回落默认 90。
+    expect(normalizeThemeSettings({ metricBarRedThresholdPct: 80 }).metricBarRedThresholdPct).toBe(80);
+    expect(normalizeThemeSettings({ metricBarRedThresholdPct: 150 }).metricBarRedThresholdPct).toBe(100);
+    expect(normalizeThemeSettings({ metricBarRedThresholdPct: "" as never }).metricBarRedThresholdPct).toBe(90);
+    expect(normalizeThemeSettings({ metricBarRedThresholdPct: "bad" as never }).metricBarRedThresholdPct).toBe(90);
+    // 旧版 5 色标默认已保存进面板时整组迁移到新 7 色标（与延迟同色序）；
+    // 自己改过任意一项的不迁移，保留自定义。
+    const legacyLoss = normalizeThemeSettings({
+      lossBarStop1Percent: 0,
+      lossBarStop1Color: "#2da17f",
+      lossBarStop2Percent: 5,
+      lossBarStop2Color: "#ade256",
+      lossBarStop3Percent: 8,
+      lossBarStop3Color: "#f2ce3d",
+      lossBarStop4Percent: 10,
+      lossBarStop4Color: "#ed5d77",
+      lossBarStop5Percent: 30,
+      lossBarStop5Color: "#e60012",
+    }).lossBarStops;
+    expect(legacyLoss).toEqual(base.lossBarStops);
+    const customLoss = normalizeThemeSettings({
+      lossBarStop1Percent: 0,
+      lossBarStop1Color: "#2da17f",
+      lossBarStop2Percent: 5,
+      lossBarStop2Color: "#ade256",
+      lossBarStop3Percent: 8,
+      lossBarStop3Color: "#f2ce3d",
+      lossBarStop4Percent: 10,
+      lossBarStop4Color: "#ff0000", // 改过一项，不迁移
+      lossBarStop5Percent: 30,
+      lossBarStop5Color: "#e60012",
+    }).lossBarStops;
+    expect(customLoss).toContainEqual({ percent: 10, color: "#ff0000" });
+    expect(customLoss).toContainEqual({ percent: 0, color: "#2da17f" });
+    // 旧已保存配置（白 + 18%）迁移到新浅色蒙版默认；改过的不受影响。
+    const legacy = normalizeThemeSettings({
+      offlineMaskLightColor: "#ffffff",
+      offlineMaskLightOpacity: 18,
+      offlineMaskLightBlur: 4,
+    }).offlineCard;
+    expect(legacy.maskLightColor).toBe("#cbd5e1");
+    expect(legacy.maskLightOpacity).toBe(88);
+    expect(legacy.maskLightBlur).toBe(10);
+    // 上一版默认（灰蓝 45% + 模糊 6px）同样迁移到 88% + 10px。
+    const prevDefault = normalizeThemeSettings({
+      offlineMaskLightColor: "#cbd5e1",
+      offlineMaskLightOpacity: 45,
+      offlineMaskLightBlur: 6,
+    }).offlineCard;
+    expect(prevDefault.maskLightOpacity).toBe(88);
+    expect(prevDefault.maskLightBlur).toBe(10);
+    const kept = normalizeThemeSettings({
+      offlineMaskLightColor: "#ffffff",
+      offlineMaskLightOpacity: 60,
+    }).offlineCard;
+    // 旧块中块默认（圆角 17 / 内缩 14 / 顶部 46 或 70）迁移到整块蒙版，改过的保留。
+    const legacyGeometry = normalizeThemeSettings({
+      offlineMaskRadius: 17,
+      offlineMaskInset: 14,
+      offlineMaskTop: 46,
+    }).offlineCard;
+    expect(legacyGeometry.maskRadius).toBe(14);
+    expect(legacyGeometry.maskInset).toBe(0);
+    expect(legacyGeometry.maskTop).toBe(0);
+    expect(normalizeThemeSettings({ offlineMaskTop: 70 }).offlineCard.maskTop).toBe(0);
+    expect(normalizeThemeSettings({ offlineMaskTop: 90 }).offlineCard.maskTop).toBe(90);
+    expect(normalizeThemeSettings({ offlineMaskInset: 8 }).offlineCard.maskInset).toBe(8);
+    // 深色旧默认 75% 迁移到更实的 88%，改过的保留。
+    expect(
+      normalizeThemeSettings({ offlineMaskDarkOpacity: 75 }).offlineCard.maskDarkOpacity,
+    ).toBe(88);
+    expect(
+      normalizeThemeSettings({ offlineMaskDarkOpacity: 60 }).offlineCard.maskDarkOpacity,
+    ).toBe(60);
+    expect(kept.maskLightColor).toBe("#ffffff"); // 自己调高过就保留
+    expect(kept.maskLightOpacity).toBe(60);
+  });
+});
+
+describe("glass migration", () => {
+  it("old surfaceOpacity 100 migrates to 62, custom kept", () => {
+    expect(normalizeThemeSettings({ surfaceOpacity: 100 }).surfaceOpacity).toBe(62);
+    expect(normalizeThemeSettings({ surfaceOpacity: 80 }).surfaceOpacity).toBe(80);
+    expect(normalizeThemeSettings({}).overviewOpacity).toBe(42);
+    expect(normalizeThemeSettings({}).glassBlur).toBe(16);
+  });
+});
+
+describe("overview 9 cards", () => {
+  it("defaults 9 cards, migrates legacy third row, respects new saved settings", () => {
+    const base = normalizeThemeSettings({});
+    expect(Object.values(base.overviewCards).filter((c) => c.show)).toHaveLength(9);
+    // 旧版第三行总连接(7)/临期(8)/免费(9) 已保存配置：临期/免费前移一位，
+    // 付费卡补顺序 9 凑满 9 张；后端填入的付费默认字段不影响迁移判断。
+    const legacy = normalizeThemeSettings({
+      overviewConnectionsShow: true,
+      overviewConnectionsOrder: 7,
+      overviewConnectionsTitle: "总连接",
+      overviewExpiringOrder: 8,
+      overviewFreeNodesOrder: 9,
+      overviewPaidNodesShow: true,
+      overviewPaidNodesOrder: 9,
+      overviewPaidNodesTitle: "付费节点",
+    });
+    expect(legacy.overviewCards.expiring.order).toBe(7);
+    expect(legacy.overviewCards.freeNodes.order).toBe(8);
+    expect(legacy.overviewCards.paidNodes).toEqual({
+      show: true, title: "付费节点", color: "", order: 9,
+    });
+    expect(Object.values(legacy.overviewCards).filter((c) => c.show)).toHaveLength(9);
+    // 新版明确关掉付费卡被尊重，不被迁移加回。
+    const saved = normalizeThemeSettings({
+      overviewExpiringOrder: 7,
+      overviewFreeNodesOrder: 8,
+      overviewPaidNodesShow: false,
+      overviewPaidNodesOrder: 9,
+      overviewPaidNodesTitle: "付费节点",
+    });
+    expect(saved.overviewCards.paidNodes.show).toBe(false);
+  });
+});

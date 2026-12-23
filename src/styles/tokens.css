@@ -1,0 +1,304 @@
+/* LuminaLite 配色 tokens。dark 模式调色板逐像素取自参考卡片图
+   (2026-04-21_01-07-38.png),这里每个 hex 都对应参考图中真实的像素颜色。 */
+
+/* 圆角刻度（曾经 2–20px 混用了 16 档，已归并）：
+   2px  柱状条/圆点等微元素
+   6px  小按钮、图标按钮
+   8px  卡片内的内嵌元素（输入框、tooltip 行、分段块）
+   12px 中等面板、浮层
+   14px 节点卡片、列表容器
+   16px 页面级面板、概览卡、模态
+   999px 胶囊
+   新增样式请从这套刻度里取值，不要再引入 9px / 11px / 13px 这类中间值。 */
+
+/* token 只声明在根元素上：用 :root 限定，避免卡片等带 data-appearance 的元素
+   重新声明 token、把写在 <html> 上的自定义配色覆盖给“盖住”（大卡文字/图标曾因此不生效）。 */
+:root,
+:root[data-appearance="light"] {
+  --bg-0: #f4f4f5;
+
+  --surface: #ffffff;
+  --surface-elev: #ffffff;
+  --surface-sunken: #f4f4f5;
+
+  --border: rgba(24, 24, 27, 0.08);
+  --border-subtle: rgba(24, 24, 27, 0.06);
+  --border-strong: rgba(24, 24, 27, 0.13);
+  --hairline: rgba(24, 24, 27, 0.08);
+
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+  --text-on-strong: #ffffff;
+  /* Doraemon 定制：延迟/丢包数字浅色用深色字保证可读，深色改纯白（见 dark 段）。 */
+  --metric-number-color: #18181b;
+
+  --fill-secondary: rgba(24, 24, 27, 0.1);
+  --fill-tertiary: rgba(24, 24, 27, 0.05);
+
+  --hover-bg: #f4f4f5;
+
+  --progress-bg: #e4e4e7;
+  --progress-cpu: #3b82f6;
+  --progress-memory: #8b5cf6;
+  --progress-swap: #6366f1;
+  --progress-disk: #e97b35;
+  --progress-network: #10b981;
+  --progress-load: #ec4899;
+  /* compact 卡分段流量条的 heat 曲线 —— 与大卡 OKLCH trafficQuotaSegmentColor()
+     的色标一致(metricTone.ts),`in oklch` 插值使各档感知均匀、相邻色不互相污浊。
+     色相 green→chartreuse→yellow→orange→red,亮度在 yellow 处最高,绿色只占约 10%。
+     compact 条会在其上叠一层中性遮罩,覆盖到 --compact-gauge-fill 处。
+     OKLCH 需 2023+ 浏览器,与主题 color-mix() 的基线一致。 */
+  --traffic-heat-spectrum: linear-gradient(
+    to right in oklch,
+    oklch(0.72 0.16 150) 0%,
+    oklch(0.72 0.16 150) 10%,
+    oklch(0.8 0.18 128) 28%,
+    oklch(0.86 0.18 110) 44%,
+    oklch(0.8 0.18 85) 58%,
+    oklch(0.72 0.19 62) 72%,
+    oklch(0.65 0.21 40) 86%,
+    oklch(0.6 0.22 27) 100%
+  );
+
+  --status-success: #2f9e65;
+  --status-warning: #e9a23b;
+  --status-error: #dc2626;
+  --status-info: #3b82f6;
+  /* 品牌强调色,Spinner 转动弧等引用。 */
+  --accent-500: #3b82f6;
+  /* 品牌深调:比 --accent-500 更沉、微偏靛,只用于主 CTA / 报头 / 激活态渐变的暗端,
+     让品牌蓝有「azure→indigo」的体积感而非一块平涂色。数据色(--progress-cpu 等)不受影响。 */
+  --accent-strong: #2f5be0;
+  /* 速率热力四档(现实可见区间):B/s 超低速绿 → KB/s 低速琥珀 → MB/s 高速橙 → GB/s 及以上 急速红。 */
+  --speed-idle: #3aa76a;
+  --speed-low: #d9992b;
+  --speed-high: #e07a35;
+  --speed-max: #d6463d;
+  /* 流量上/下行方向色（图标、出站/入站箭头） */
+  --traffic-up: #3b82f6;
+  --traffic-down: #2f9e65;
+  --status-online: #2f9e65;
+  --status-offline: #dc2626;
+  /* Doraemon 定制：卡片状态边框专用色——在线淡鼠尾草绿、离线同等柔和的
+     砖红，低饱和半透明，不扎眼但仍能区分在线/离线；hover 略加深。
+     状态圆点/文字仍用上方高饱和 --status-*，只边框走这套。 */
+  --card-status-online-border: rgba(107, 143, 113, 0.55);
+  --card-status-online-border-hover: rgba(88, 128, 98, 0.75);
+  --card-status-offline-border: rgba(185, 92, 84, 0.55);
+  --card-status-offline-border-hover: rgba(172, 76, 68, 0.75);
+
+  --tag-red-bg: #fee2e2;
+  --tag-red-fg: #b91c1c;
+  --tag-gray-bg: #e5e5e5;
+  --tag-gray-fg: #3f3f46;
+
+  --shadow-card: none;
+
+  --ring: rgba(59, 130, 246, 0.35);
+
+  /* 画布氛围层(只在纯色模式可见——透明模式的 body::before 图片会盖住 <html> 背景)。
+     顶部一道极淡的品牌冷光,给平铺画布一点「顶光」的纵深;亮色下几乎不可察,仅去掉死板。 */
+  --canvas-glow: radial-gradient(
+    1100px 560px at 50% -8%,
+    color-mix(in srgb, var(--accent-500) 5%, transparent) 0%,
+    transparent 60%
+  );
+}
+
+:root[data-appearance="dark"] {
+  /* 默认深度 100(近黑/AMOLED)，与纯黑画布配套；用户调节滑块时由 <html> 内联样式覆盖。
+     需与 useMetricColors.ts 的 DEFAULT_DARK_DEPTH 保持一致。 */
+  --dark-depth: 100;
+
+  /* 画布固定纯黑(AMOLED-friendly)；--dark-depth 继续控制卡片与边框的层级深度。 */
+  --bg-0: #000000;
+
+  --surface: color-mix(in srgb, #262c36, #080a0d calc(var(--dark-depth, 0) * 1%));
+  --surface-elev: color-mix(in srgb, #2a313c, #101318 calc(var(--dark-depth, 0) * 1%));
+  --surface-sunken: color-mix(in srgb, #151b23, #030405 calc(var(--dark-depth, 0) * 1%));
+
+  --border: color-mix(in srgb, #3d444d, #2d333b calc(var(--dark-depth, 0) * 1%));
+  --border-subtle: color-mix(in srgb, rgba(61, 68, 77, 0.7), rgba(45, 51, 59, 0.72) calc(var(--dark-depth, 0) * 1%));
+  --border-strong: color-mix(in srgb, #656c76, #555b64 calc(var(--dark-depth, 0) * 1%));
+  --hairline: color-mix(in srgb, rgba(61, 68, 77, 0.7), rgba(45, 51, 59, 0.72) calc(var(--dark-depth, 0) * 1%));
+
+  /* Doraemon 定制：深色玻璃块下字体提亮——主文字近白、次文字浅灰、三级文字
+     仍清晰，避免半透明深底+背景图透入时看不清。 */
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-tertiary: #cbd5e1;
+  --text-on-strong: #151b23;
+  /* Doraemon 定制：块中块延迟/丢包数字深色统一纯白，不再橙/绿分色。 */
+  --metric-number-color: #ffffff;
+
+  --fill-secondary: rgba(101, 108, 118, 0.2);
+  --fill-tertiary: rgba(101, 108, 118, 0.12);
+
+  --hover-bg: color-mix(in srgb, #2f3742, #171a1f calc(var(--dark-depth, 0) * 1%));
+
+  --progress-bg: color-mix(in srgb, #343b45, #24282e calc(var(--dark-depth, 0) * 1%));
+  --progress-cpu: #539bf5;
+  --progress-memory: #b083f0;
+  --progress-swap: #986ee2;
+  --progress-disk: #e0823d;
+  --progress-network: #57ab5a;
+  --progress-load: #e275ad;
+  /* 与 light 模式相同的 OKLCH heat 曲线(在 dark 的 #343b45 轨道上也清晰)。
+     与 trafficQuotaSegmentColor() 一致,详见上方说明。 */
+  --traffic-heat-spectrum: linear-gradient(
+    to right in oklch,
+    oklch(0.72 0.16 150) 0%,
+    oklch(0.72 0.16 150) 10%,
+    oklch(0.8 0.18 128) 28%,
+    oklch(0.86 0.18 110) 44%,
+    oklch(0.8 0.18 85) 58%,
+    oklch(0.72 0.19 62) 72%,
+    oklch(0.65 0.21 40) 86%,
+    oklch(0.6 0.22 27) 100%
+  );
+
+  --status-success: #57ab5a;
+  --status-warning: #daaa3f;
+  --status-error: #f47067;
+  --status-info: #539bf5;
+  --accent-500: #539bf5;
+  --accent-strong: #4184e4;
+  --speed-idle: #57ab5a;
+  --speed-low: #daaa3f;
+  --speed-high: #e0823d;
+  --speed-max: #f47067;
+  /* 流量上/下行方向色（图标、出站/入站箭头） */
+  --traffic-up: #539bf5;
+  --traffic-down: #57ab5a;
+  --status-online: #57ab5a;
+  --status-offline: #f47067;
+  /* Doraemon 定制：深色卡片状态边框——比浅色提亮一档（实测 0.48 透明度在深底上太暗），
+     在深玻璃底上仍看得出绿/红，但不发荧光；hover 略加深。 */
+  --card-status-online-border: rgba(146, 190, 160, 0.6);
+  --card-status-online-border-hover: rgba(158, 202, 172, 0.8);
+  --card-status-offline-border: rgba(218, 138, 130, 0.6);
+  --card-status-offline-border-hover: rgba(230, 152, 144, 0.8);
+
+  --tag-red-bg: rgba(244, 112, 103, 0.16);
+  --tag-red-fg: #ffb8b0;
+  --tag-gray-bg: rgba(145, 152, 161, 0.18);
+  --tag-gray-fg: #f1f5f9;
+
+  --shadow-card: none;
+
+  --ring: rgba(83, 155, 245, 0.5);
+
+  --canvas-glow: none;
+  --canvas-noise: none;
+}
+
+/* 标签配色 — DStatus 风格 pill,按标签颜色名取色 */
+[data-tag="ruby"],
+[data-tag="red"],
+[data-tag="tomato"],
+[data-tag="crimson"] {
+  --tag-bg: var(--tag-red-bg);
+  --tag-fg: var(--tag-red-fg);}
+[data-tag="gold"],
+[data-tag="amber"],
+[data-tag="yellow"] {
+  --tag-bg: rgba(233, 162, 59, 0.16);
+  --tag-fg: #b45309;}
+[data-tag="orange"],
+[data-tag="bronze"],
+[data-tag="brown"] {
+  --tag-bg: rgba(233, 123, 53, 0.16);
+  --tag-fg: #e97b35;}
+[data-tag="green"],
+[data-tag="grass"],
+[data-tag="mint"],
+[data-tag="jade"],
+[data-tag="lime"] {
+  --tag-bg: rgba(84, 180, 132, 0.16);
+  --tag-fg: #54b484;}
+[data-tag="blue"] {
+  --tag-bg: rgba(78, 129, 238, 0.16);
+  --tag-fg: #2563eb;}
+/* Doraemon 定制：天青色组名实对齐——sky/cyan/teal 才是天青（浅色近白淡天青底、
+   天青字与描边），紫粉组回归紫粉，不再写 cyan 显示蓝、写 purple 显示天青。 */
+[data-tag="sky"],
+[data-tag="cyan"],
+[data-tag="teal"] {
+  --tag-bg: #ecfeff;
+  --tag-fg: #0e7490;
+  --tag-border: rgba(8, 145, 178, 0.45);}
+[data-tag="violet"],
+[data-tag="purple"],
+[data-tag="plum"],
+[data-tag="iris"],
+[data-tag="indigo"],
+[data-tag="pink"] {
+  --tag-bg: rgba(168, 85, 247, 0.14);
+  --tag-fg: #7e22ce;
+  --tag-border: rgba(168, 85, 247, 0.35);}
+[data-tag="slate"] {
+  --tag-bg: rgba(100, 116, 139, 0.16);
+  --tag-fg: #64748b;}
+[data-tag="gray"],
+[data-tag=""] {
+  --tag-bg: var(--tag-gray-bg);
+  --tag-fg: var(--tag-gray-fg);}
+
+/* Doraemon 定制：深色主题胶囊/标签提亮——浅色系字色在深玻璃上对比不足，
+   深色下统一换亮色字+稍深的半透明底，天青标签用淡天青半透明底亮天青字。 */
+:root[data-appearance="dark"] [data-tag="gold"],
+:root[data-appearance="dark"] [data-tag="amber"],
+:root[data-appearance="dark"] [data-tag="yellow"] { --tag-fg: #fcd34d; }
+:root[data-appearance="dark"] [data-tag="orange"],
+:root[data-appearance="dark"] [data-tag="bronze"],
+:root[data-appearance="dark"] [data-tag="brown"] { --tag-fg: #fdba74; }
+:root[data-appearance="dark"] [data-tag="green"],
+:root[data-appearance="dark"] [data-tag="grass"],
+:root[data-appearance="dark"] [data-tag="mint"],
+:root[data-appearance="dark"] [data-tag="jade"],
+:root[data-appearance="dark"] [data-tag="lime"] { --tag-fg: #6ee7b7; }
+:root[data-appearance="dark"] [data-tag="blue"] { --tag-fg: #93c5fd; }
+:root[data-appearance="dark"] [data-tag="sky"],
+:root[data-appearance="dark"] [data-tag="cyan"],
+:root[data-appearance="dark"] [data-tag="teal"] {
+  --tag-bg: rgba(34, 211, 238, 0.14);
+  --tag-fg: #67e8f9;
+  --tag-border: rgba(103, 232, 249, 0.45);
+}
+:root[data-appearance="dark"] [data-tag="violet"],
+:root[data-appearance="dark"] [data-tag="purple"],
+:root[data-appearance="dark"] [data-tag="plum"],
+:root[data-appearance="dark"] [data-tag="iris"],
+:root[data-appearance="dark"] [data-tag="indigo"],
+:root[data-appearance="dark"] [data-tag="pink"] {
+  --tag-bg: rgba(168, 85, 247, 0.2);
+  --tag-fg: #d8b4fe;
+  --tag-border: rgba(216, 180, 254, 0.4);
+}
+:root[data-appearance="dark"] [data-tag="slate"] { --tag-fg: #cbd5e1; }
+
+/* 动效刻度(统一动效基础设施,primitives 见 motion.css):时长/曲线/位移/上限全部从这里取值,
+   新增动效不要再写死 150ms/260ms 这类散值。JS/WAAPI 侧的同值常量在 utils/motion.ts,
+   改动时必须两边同步(motion 相关测试会校验对齐)。 */
+:root {
+  --motion-duration-instant: 80ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-normal: 220ms;
+  --motion-duration-slow: 320ms;
+  --motion-flash-duration: 600ms;
+
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* 与 AnimatedValue 数值滚动同一条曲线(index.css 的 native-roll keyframes 写死了它)。 */
+  --motion-ease-emphasized: cubic-bezier(0.22, 0.72, 0.22, 1);
+
+  --motion-distance-tooltip: 2px;
+  --motion-distance-menu: 4px;
+  --motion-distance-overlay: 10px;
+
+  /* FLIP 重排的卡片数上限,超量直接跳转不播动画;与 utils/motion.ts 的 MOTION_COUNT_FLIP_MAX 同值。 */
+  --motion-count-flip-max: 24;
+}

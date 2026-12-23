@@ -1,0 +1,1610 @@
+/* 列表档(桌面专属)。所有节点收进一个连续数据面板，减少重复卡片轮廓，强化横向比较。 */
+.node-list-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+.node-list {
+  display: flex;
+  min-width: var(--node-list-min-width, 1120px);
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-a);
+}
+
+.node-list-row {
+  display: grid;
+  grid-template-columns: var(
+    --node-list-grid-template,
+    minmax(196px, 2.4fr)
+      minmax(88px, 0.9fr)
+      minmax(92px, 0.95fr)
+      minmax(116px, 1.1fr)
+      minmax(82px, 1fr)
+      minmax(82px, 1fr)
+      minmax(82px, 1fr)
+      minmax(72px, 0.78fr)
+      minmax(94px, 1fr)
+      minmax(110px, 1.15fr)
+      minmax(102px, 1fr)
+      minmax(280px, 1.7fr)
+  );
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.node-list-row:not(.node-list-head):hover {
+  background: color-mix(in srgb, var(--hover-bg-a) 72%, var(--surface-a));
+}
+
+.node-list-row:not(.node-list-head):focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.node-list-row:last-child {
+  border-bottom: 0;
+}
+
+/* Doraemon 定制：列表离线行要一眼看得出，但别太突兀——整行四周一圈
+   1px 柔和砖红边框（inset box-shadow 画满四边，首尾列也闭合，不受行
+   border 限制；与卡片离线边框共用 --card-status-offline-border，
+   柔和程度与在线绿边一致），配淡红底，浅色深色都协调，
+   hover 略加深也不冲淡；指标仍压饱和表示停更。
+   列表在线行不描框（整表连续面板，靠状态绿点区分），只离线行描红框。 */
+.node-list-row.is-offline {
+  position: relative;
+  z-index: 1;
+  background: color-mix(in srgb, var(--status-offline) 10%, var(--surface-a));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border) 90%, transparent);
+}
+
+.node-list-row.is-offline:not(.node-list-head):hover {
+  background: color-mix(in srgb, var(--status-offline) 15%, var(--surface-a));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 90%, transparent);
+}
+
+/* Doraemon 定制：列表节点名前加状态小圆点——在线绿点、离线红点、
+   未知灰点，扫一眼就知道哪台掉线。 */
+.node-list-status-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  /* 与国旗留足间距（行内 gap 7px 之外再加 4px），避免红点和日本国旗
+     的红圆粘连看混。 */
+  margin-right: 4px;
+  border-radius: 999px;
+  background: var(--text-tertiary);
+}
+
+/* Doraemon 定制：列表国旗加一圈细描边——日本国旗白底红圆，没描边时
+   浅色下白底融进背景、只剩红圆，容易和状态红点混淆；描边后国旗是
+   方形、状态点是圆形，一眼分得开，浅深色都成立。 */
+.node-list-node-head img {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 55%, transparent);
+  border-radius: 2px;
+}
+
+.node-list-status-dot.is-online {
+  background: var(--status-online);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-online) 22%, transparent);
+}
+
+.node-list-status-dot.is-offline {
+  background: var(--status-offline);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-offline) 26%, transparent);
+}
+
+/* 与卡片视图一致：离线行的指标是停更的残影，压低饱和度，名称列保持可读。 */
+.node-list-row.is-offline .node-list-cell:not(.node-list-node) {
+  filter: saturate(0.3);
+  opacity: 0.66;
+}
+
+.node-list-row.is-loading {
+  display: block;
+  min-height: 46px;
+  opacity: 0.5;
+}
+
+/* 表头:无边框/背景,只做列标签。 */
+.node-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 38px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elev-a);
+  padding-top: 9px;
+  padding-bottom: 9px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 680;
+  letter-spacing: 0.04em;
+}
+
+.node-list-cell {
+  min-width: 0;
+}
+
+/* Doraemon 定制：节点名首列不再 sticky 单独成框——旧实色底在毛玻璃整行上
+   是一块突兀白框；改为透明融入行背景，hover / 离线底色由整行统一承担。 */
+.node-list-row > :first-child {
+  background: transparent;
+}
+
+/* 除节点列外都居中,与格内内容(gauge / 堆叠)对齐。 */
+.col-metric,
+.col-load,
+.col-live,
+.col-net,
+.col-life {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ── 节点列:[旗+名/标签 文本块] + OS 图标(钉右缘、竖直居中,与卡片一样) ──
+   flex-wrap 是为了「需要关注」原因条:命中时它以 align-self:stretch 独占一行排在节点名上方,
+   不挤右侧各指标列。 */
+.node-list-node {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+
+.node-list-node-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.node-list-node-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.node-list-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.node-list-row.is-offline .node-list-name {
+  color: var(--status-offline);
+  font-weight: 800;
+}
+
+.col-os {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  text-align: left;
+}
+
+.node-list-os-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.node-list-row.is-offline .node-list-os-name {
+  color: color-mix(in srgb, var(--status-offline) 60%, var(--text-secondary) 40%);
+}
+
+.node-list-chips {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  max-height: 22px; /* Doraemon 定制：胶囊统一 22px 高，容器上限同步防裁切 */
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+/* 列表档标签字号比卡片略小,一行密集排列更耐看。
+   Doraemon 定制：高度与卡片一致写死 22px、上下内边距清零——此前
+   padding 2px 6px 让价格胶囊（min-height 22 + 上下 padding）比标签
+   胶囊（固定 22）高一截，「免费」与 icehost/cereshost 标签不等高。 */
+.node-list-chips .dstatus-tag-chip,
+.node-list-chips .dstatus-price-chip {
+  height: 22px;
+  min-height: 22px;
+  font-size: 10px;
+  line-height: 1;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+
+/* ── 指标格:数值 + 细 CSS 分段条 ── */
+.node-list-gauge {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.node-list-gauge-value {
+  font-size: 12.5px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.node-list-gauge-value small {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* 14 段轨：窄列里比 18 段更清晰，与大卡 mask 分段同一手法。 */
+.node-list-gauge-track {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--list-gauge-color) 0,
+    var(--list-gauge-color) var(--list-gauge-fill, 0%),
+    var(--progress-bg) var(--list-gauge-fill, 0%),
+    var(--progress-bg) 100%
+  );
+  -webkit-mask: repeating-linear-gradient(
+    to right,
+    #000 0,
+    #000 calc((100% + 2px) / 14 - 2px),
+    transparent calc((100% + 2px) / 14 - 2px),
+    transparent calc((100% + 2px) / 14)
+  );
+  mask: repeating-linear-gradient(
+    to right,
+    #000 0,
+    #000 calc((100% + 2px) / 14 - 2px),
+    transparent calc((100% + 2px) / 14 - 2px),
+    transparent calc((100% + 2px) / 14)
+  );
+}
+
+@supports not (mask: repeating-linear-gradient(to right, #000 0, #000 1px)) {
+  .node-list-gauge-track {
+    --list-segment-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27 preserveAspectRatio=%27none%27%3E%3Crect width=%2784%27 height=%27100%27 rx=%2716%27 ry=%2724%27 fill=%27black%27/%3E%3C/svg%3E");
+    -webkit-mask-image: var(--list-segment-mask);
+    -webkit-mask-position: left top;
+    -webkit-mask-repeat: repeat-x;
+    -webkit-mask-size: calc((100% + 2px) / 14) 100%;
+    mask-image: var(--list-segment-mask);
+    mask-position: left top;
+    mask-repeat: repeat-x;
+    mask-size: calc((100% + 2px) / 14) 100%;
+  }
+}
+
+/* ── 堆叠格(实时/流量/网络/在线到期):每行一个值 ── */
+.node-list-stack {
+  gap: 2px;
+}
+
+.node-list-line {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.node-list-line-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  opacity: 0.85;
+}
+
+.node-list-line-value {
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.node-list-line-value small {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+/* Network column: ping tasks share one row. A per-task line was about doubling row height. */
+.node-list-latency {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.node-list-latency .health-bar-row {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 8px;
+}
+
+/* Doraemon 定制：列表网络列延迟/丢包两行小块，标签钉左、柱子撑满、数值钉右。
+   两行同构：标签定宽、数值等宽占位，柱子 canvas 宽度才完全一致；
+   柱宽封顶 7px 后在 canvas 内居中，canvas 一宽一窄就会错位看着不等长。 */
+.node-list-ping-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 柱子 flex-basis 归零只吃剩余空间，不被 canvas 内联 width:100% 撑偏。 */
+.node-list-ping-row .health-bar-row {
+  flex: 1 1 0;
+}
+
+/* Doraemon 定制：柱子外包一层量位置给 tooltip 锚点用，弹性规则同柱子本身，
+   两行宽度仍完全一致。 */
+.node-list-ping-bars {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 8px;
+}
+
+.node-list-ping-bars .health-bar-row {
+  display: block;
+  width: 100%;
+}
+
+/* Doraemon 定制：列表柱子 tooltip 的 portal 锚点层——fixed 定位与柱带同宽
+   同高，tooltip 本体复用卡片 .ping-bucket-tooltip（柱上方 5px、两行居中、
+   浅色毛玻璃/深色深底）；portal 到 body 不被列表容器裁切，锚点横向已在
+   JS 里夹紧到视口内。顶部放不下时 .is-below 翻到柱子下方。 */
+.node-list-ping-tooltip-anchor {
+  position: fixed;
+  height: 8px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.node-list-ping-tooltip-anchor.is-below .ping-bucket-tooltip {
+  bottom: auto;
+  top: calc(100% + 5px);
+}
+
+.node-list-ping-label {
+  flex: 0 0 24px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: left;
+}
+
+/* 延迟 ms 与丢包 % 共用等宽占位、右对齐，数值位数变化不挤压柱子。 */
+.node-list-ping-value {
+  flex: 0 0 46px;
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.node-list-ping-value small {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+/* Three tasks share the column width and must not wrap. Labels ellipsize before values. */
+.node-list-latency .ping-task-tabs {
+  width: 100%;
+  flex-wrap: nowrap;
+  justify-content: stretch;
+  gap: 4px;
+}
+
+.node-list-latency .ping-task-tab {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  gap: 3px;
+  padding: 1px 4px 3px;
+}
+
+.node-list-latency .ping-task-tab-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 8em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.node-list-latency .ping-task-tab-value {
+  flex: 0 0 auto;
+}
+
+/* High loss no longer prints "100.0%". The border carries the loss color; the bottom bar stays. */
+.node-list-latency .ping-task-tab[data-loss="high"] {
+  border-color: color-mix(in srgb, var(--ping-task-loss) 62%, var(--hairline));
+  background: color-mix(in srgb, var(--ping-task-loss) 16%, transparent);
+}
+
+/* 流量列:↑↓ 两行在左,配额% 钉在两行后面、竖直居中。 */
+.col-traffic {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.node-list-traffic-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.node-list-traffic-quota {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 720;
+  letter-spacing: 0.02em;
+}
+
+/* Doraemon 定制：列表流量列配额百分比与口径小标签上下叠、居中。 */
+.node-list-traffic-quota-wrap {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+/* ── 交互式表头（点击排序 + 快速按列筛选） ── */
+.node-list-head-cell {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.node-list-head-cell.is-align-left {
+  justify-content: flex-start;
+}
+
+.node-list-head-cell.is-align-center {
+  justify-content: center;
+}
+
+.node-list-head-cell.is-align-right {
+  justify-content: flex-end;
+}
+
+.node-list-head-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.node-list-head-sort-btn:hover,
+.node-list-head-sort-btn:focus-visible {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+.node-list-head-cell.is-sorted .node-list-head-sort-btn {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.node-list-head-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-list-head-sort-indicator {
+  flex: 0 0 auto;
+  font-size: 10px;
+  opacity: 0.45;
+}
+
+.node-list-head-cell.is-sorted .node-list-head-sort-indicator {
+  opacity: 1;
+  font-weight: 800;
+}
+
+.node-list-head-filter-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-tertiary);
+  opacity: 0.72;
+  cursor: pointer;
+  transition:
+    opacity 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.node-list-head-cell:hover .node-list-head-filter-btn,
+.node-list-head-filter-btn:focus-visible,
+.node-list-head-filter-btn.is-active {
+  opacity: 1;
+}
+
+.node-list-head-filter-btn:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+.node-list-head-filter-btn.is-active {
+  color: #ffffff;
+  background: #3053d6;
+}
+
+/* ── 扩展字段单元格样式 ── */
+.node-list-cell.is-align-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.node-list-cell.is-align-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.node-list-cell.is-align-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.node-list-inline {
+  gap: 6px;
+}
+
+.node-list-ellipsis {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.node-list-muted {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.node-list-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-elev-a);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Doraemon 定制：列表「分组」列灰色胶囊，与大卡分组副标题同款
+   （--tag-gray 底/字、22px 高、11px 字），浅/深色随变量走。 */
+.node-list-group-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  max-width: 100%;
+  padding: 0 0.58rem;
+  border-radius: 8px;
+  background: var(--tag-gray-bg);
+  color: var(--tag-gray-fg);
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-list-badge.is-ok {
+  border-color: color-mix(in srgb, var(--status-online) 35%, var(--border));
+  color: var(--status-online);
+}
+
+.node-list-badge.is-warn {
+  border-color: color-mix(in srgb, var(--status-offline) 35%, var(--border));
+  color: var(--status-offline);
+}
+
+.node-list-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 660;
+}
+
+.node-list-status-pill.is-online {
+  background: color-mix(in srgb, var(--status-online) 14%, transparent);
+  color: var(--status-online);
+}
+
+.node-list-status-pill.is-offline {
+  background: color-mix(in srgb, var(--status-offline) 24%, transparent);
+  color: var(--status-offline);
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-offline) 55%, transparent);
+}
+
+.node-list-status-pill.is-unknown {
+  background: color-mix(in srgb, var(--text-tertiary) 14%, transparent);
+  color: var(--text-tertiary);
+}
+
+.node-list-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── 排序下拉搜索与滚动列表 ── */
+.home-sort-panel {
+  min-width: 210px;
+  max-width: 260px;
+}
+
+.home-sort-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 4px;
+}
+
+.home-sort-search-icon {
+  color: var(--text-tertiary);
+  margin-right: 6px;
+  flex: 0 0 auto;
+}
+
+.home-sort-search-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+
+.home-sort-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.home-sort-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.home-sort-empty {
+  padding: 10px 8px;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+/* ── 节点全字段搜索、筛选与列定制工具栏 (NodeDataToolbar) ── */
+.node-data-toolbar-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Doraemon 定制：搜索栏整条大圆角胶囊（玻璃底在 surface.css），
+   右侧状态/筛选/字段/默认按钮圆角与整条一致，均为 999px。 */
+.node-data-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+}
+
+.node-toolbar-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-a);
+  transition: border-color 150ms ease;
+}
+
+.node-toolbar-search:focus-within {
+  border-color: var(--ring);
+}
+
+.node-toolbar-search-icon {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.node-toolbar-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.node-toolbar-search-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.node-toolbar-search-clear {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.node-toolbar-search-clear:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+.node-toolbar-status-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-a);
+}
+
+.node-toolbar-status-pill {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.node-toolbar-status-pill:hover {
+  color: var(--text-primary);
+}
+
+/* Doraemon 定制：全部/在线/离线等筛选选中态与分组/国家统一选中蓝
+   #3053d6 白字（深浅一致），不再是浅底弱选中。 */
+.node-toolbar-status-pill[data-active="true"] {
+  background: #3053d6;
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 6px 18px -6px rgba(48, 83, 214, 0.65);
+}
+
+.node-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.node-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-a);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.node-toolbar-btn:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+/* Doraemon 定制：筛选/字段等工具栏按钮激活态同统一选中蓝 #3053d6。 */
+.node-toolbar-btn[data-active="true"] {
+  border-color: #3053d6;
+  background: #3053d6;
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 6px 18px -6px rgba(48, 83, 214, 0.65);
+}
+.node-toolbar-btn[data-active="true"] .node-toolbar-badge {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.node-toolbar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-500);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.node-toolbar-badge.is-subtle {
+  background: var(--surface-elev-a);
+  color: var(--text-tertiary);
+  border: 1px solid var(--hairline);
+}
+
+/* ── 已激活筛选胶囊栏 ── */
+.node-toolbar-active-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-a);
+  font-size: 12px;
+}
+
+.node-toolbar-match-count {
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+
+.node-toolbar-match-count strong {
+  color: var(--text-primary);
+  font-weight: 720;
+}
+
+.node-toolbar-active-chips {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.node-toolbar-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  /* Doraemon 定制：已激活筛选胶囊同统一深蓝选中，不再浅蓝。 */
+  border: 1px solid #3053d6;
+  border-radius: 8px;
+  background: #3053d6;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.node-toolbar-active-chip:hover {
+  background: #2745b8;
+}
+
+.node-toolbar-reset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.node-toolbar-reset-link:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+/* ── 筛选与列定制抽屉面板 ── */
+.node-toolbar-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-elev-a);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.22);
+}
+
+.node-toolbar-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.node-toolbar-drawer-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 720;
+}
+
+.node-toolbar-drawer-subtitle {
+  margin: 3px 0 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.node-toolbar-drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.node-toolbar-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-a);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.node-toolbar-text-btn:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+.node-toolbar-text-btn.is-danger:hover {
+  color: var(--status-offline);
+  border-color: color-mix(in srgb, var(--status-offline) 40%, var(--border));
+}
+
+.node-toolbar-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-a));
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 660;
+  cursor: pointer;
+}
+
+.node-toolbar-icon-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.node-toolbar-icon-close:hover {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+/* ── 快捷预设胶囊 ── */
+.node-filter-presets,
+.node-columns-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.node-filter-presets-label {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.node-filter-preset-chip {
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-a);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 580;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.node-filter-preset-chip:hover {
+  border-color: var(--accent-500);
+  color: var(--text-primary);
+  background: var(--hover-bg-a);
+}
+
+/* 快捷条件已添加：实底强调色，一眼看出已生效、不会重复堆叠。 */
+.node-filter-preset-chip[data-active="true"] {
+  border-color: #3053d6;
+  background: #3053d6;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+/* ── 多条件筛选规则行 ── */
+.node-filter-rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.node-filter-empty {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface-a);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.node-filter-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-a);
+}
+
+.node-filter-rule-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.node-toolbar-select,
+.node-toolbar-input {
+  min-height: 31px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-elev-a);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+
+/* Doraemon 定制：下拉菜单改实底不透明——半透明底在背景图上看不清选项。
+   select 本体与展开的 option 都用不透明的 --surface-elev。 */
+.node-toolbar-select {
+  background: var(--surface-elev);
+}
+
+.node-toolbar-select option {
+  background: var(--surface-elev);
+  color: var(--text-primary);
+}
+
+.node-toolbar-select:focus,
+.node-toolbar-input:focus {
+  border-color: var(--ring);
+}
+
+.node-filter-field-select {
+  min-width: 170px;
+}
+
+.node-filter-op-select {
+  min-width: 130px;
+}
+
+.node-filter-value-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 180px;
+}
+
+.node-filter-value-input {
+  width: 120px;
+  flex: 1 1 90px;
+}
+
+.node-filter-between-sep {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.node-filter-unit {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.node-filter-rule-remove {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.node-filter-rule-remove:hover {
+  background: var(--hover-bg-a);
+  color: var(--status-offline);
+}
+
+.node-filter-enum-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.node-filter-enum-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-elev-a);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.node-filter-enum-chip[data-active="true"] {
+  border-color: #3053d6;
+  background: #3053d6;
+  color: #ffffff;
+  font-weight: 800;
+}
+.node-filter-enum-chip[data-active="true"] small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.node-filter-enum-chip small {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.node-filter-enum-empty {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+/* ── 字段列顺序与 64 项分类选择器 ── */
+.node-columns-active-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-a);
+}
+
+.node-columns-section-title {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.node-columns-active-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.node-column-order-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-elev-a);
+  font-size: 11.5px;
+  cursor: grab;
+}
+
+.node-column-order-index {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.node-column-order-label {
+  color: var(--text-primary);
+  font-weight: 620;
+}
+
+.node-column-order-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.node-column-order-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.node-column-order-controls button:hover:not(:disabled) {
+  background: var(--hover-bg-a);
+  color: var(--text-primary);
+}
+
+.node-column-order-controls button:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.node-columns-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-a);
+}
+
+.node-columns-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.node-columns-category-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.node-columns-category-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.node-columns-category-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.node-columns-category-title small {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.node-columns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+}
+
+.node-column-field-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-a);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.node-column-field-card:hover {
+  background: var(--hover-bg-a);
+}
+
+.node-column-field-card[data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-a));
+}
+
+.node-column-field-check {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-elev-a);
+  color: #fff;
+}
+
+.node-column-field-card[data-active="true"] .node-column-field-check {
+  border-color: #3053d6;
+  background: #3053d6;
+}
+
+.node-column-field-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.node-column-field-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 640;
+}
+
+.node-column-field-name small {
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.node-column-field-desc {
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Doraemon 定制：手机搜索区适配——搜索框整宽一行（占位完整显示），
+   全部/在线/离线/筛选/排序第二行弹性等分不溢出，浮动元素压不到按钮文字。 */
+@media (max-width: 560px) {
+  .node-data-toolbar {
+    border-radius: 20px;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .node-toolbar-search {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 40px;
+  }
+
+  .node-toolbar-search-input {
+    font-size: 13px;
+  }
+
+  .node-toolbar-status-pills {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .node-toolbar-status-pill {
+    flex: 1 1 0;
+    min-height: 32px;
+    padding: 4px 0;
+    white-space: nowrap;
+  }
+
+  .node-toolbar-actions {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .node-toolbar-actions .node-toolbar-btn,
+  .node-toolbar-actions .home-sort {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .node-toolbar-actions .node-toolbar-btn {
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .node-toolbar-actions .home-sort-trigger {
+    width: 100%;
+    justify-content: center;
+    height: 38px;
+    padding: 0 6px;
+  }
+
+  .node-toolbar-active-bar {
+    border-radius: 16px;
+  }
+}
+
+/* Doraemon 定制：手机列表适配（≤560px）——表格保持横向滚动不挤压列宽，
+   滚动容器不撑破页面，惯性滚动，细滚动条提示可横滑。 */
+@media (max-width: 560px) {
+  .node-list-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .node-list-scroll::-webkit-scrollbar { height: 4px; }
+}

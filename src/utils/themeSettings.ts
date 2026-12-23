@@ -1,0 +1,825 @@
+import type { ThemeSettings } from "@/types/komari";
+import {
+  DEFAULT_BACKGROUND_ALIGNMENT,
+  DEFAULT_GLASS_BLUR,
+  DEFAULT_OVERVIEW_OPACITY,
+  DEFAULT_SURFACE_OPACITY,
+  normalizeBackgroundAlignment,
+  normalizeBackgroundUrl,
+  normalizeGlassBlur,
+  normalizeOverviewOpacity,
+  normalizeSurfaceOpacity,
+} from "@/utils/background";
+import { normalizeNodeIdentityList } from "@/utils/nodeIdentity";
+import { normalizeHomeGroupOrder } from "@/utils/homeNodes";
+import {
+  HOME_SORT_NATURAL_DIRECTION,
+  isHomeSortDirection,
+  isOfflineNodePosition,
+  isHomeSortField,
+  type HomeSortDirection,
+  type HomeSortField,
+  type OfflineNodePosition,
+} from "@/utils/homeSort";
+import {
+  DEFAULT_ATTENTION_THRESHOLDS,
+  normalizeAttentionThresholds,
+  type AttentionThresholds,
+} from "@/utils/nodeAttention";
+import {
+  DEFAULT_LIST_COLUMNS,
+  normalizeListColumns,
+  type NodeFieldId,
+} from "@/utils/nodeFields";
+import {
+  DEFAULT_LATENCY_BAR_STOPS,
+  DEFAULT_LOSS_BAR_STOPS,
+  DEFAULT_METRIC_BAR_RED_THRESHOLD_PCT,
+  DEFAULT_TIMEOUT_BAR_COLOR,
+  normalizeLatencyBarStops,
+  normalizeLossBarStops,
+  normalizeMetricBarRedThresholdPct,
+  normalizeTimeoutBarColor,
+  type LatencyBarStop,
+  type LossBarStop,
+} from "@/utils/metricTone";
+
+export type Appearance = "system" | "light" | "dark";
+export type NodeViewMode = "large" | "compact" | "mini" | "list";
+export type DetailChartUnit = "percent" | "bytes";
+// 只保留两个单位族，各族内自适应进位；旧存储值 "auto" 归一化到 mbs（见 normalize）。
+export type DetailNetworkUnit = "mbs" | "mbps";
+
+/** Doraemon 定制：离线卡片（大字/蒙版）可配置，默认值 = 当前调好的效果。 */
+export interface OfflineCardSettings {
+  /** 离线大字文字，清空 = 不显示大字。 */
+  text: string;
+  textColor: string;
+  textSize: number;
+  showSince: boolean;
+  maskLightColor: string;
+  /** 浅色蒙版不透明度 0–100（%）。 */
+  maskLightOpacity: number;
+  maskLightBlur: number;
+  maskDarkColor: string;
+  maskDarkOpacity: number;
+  maskDarkBlur: number;
+  maskRadius: number;
+  /** 蒙版左右/底部内缩（px）；默认 0，毛玻璃拉满整卡。 */
+  maskInset: number;
+  /** 蒙版顶部内缩（px）；默认 0 整块蒙版，节点名称一行在蒙版上方清晰显示。 */
+  maskTop: number;
+}
+
+export const DEFAULT_OFFLINE_CARD: OfflineCardSettings = {
+  text: "已离线",
+  textColor: "#dc2626",
+  textSize: 30,
+  showSince: true,
+  // Doraemon 定制：浅色蒙版默认灰蓝磨砂 88% + 模糊 10px（72% 仍太透明，用户反馈后继续加深）。
+  maskLightColor: "#cbd5e1",
+  maskLightOpacity: 88,
+  maskLightBlur: 10,
+  maskDarkColor: "#0f172a",
+  // Doraemon 定制：深色整块蒙版更实（75% 仍偏透，用户要求减小透明度），与浅色同为 88%。
+  maskDarkOpacity: 88,
+  maskDarkBlur: 8,
+  // Doraemon 定制：整块蒙版与卡片外框一样大（圆角同为 14px、四边不内缩），
+  // 不再做内嵌块中块；节点名称一行由 CSS 抬到蒙版上方保持清晰。
+  maskRadius: 14,
+  maskInset: 0,
+  maskTop: 0,
+};
+
+/** Doraemon 定制：首页顶部四张总览卡可配置（显隐/顺序/标题/数值颜色）。
+ *  color 为空 = 保持当前样子（带宽随速率变色、其余主题文字色）。 */
+export interface OverviewCardSettings {
+  show: boolean;
+  title: string;
+  color: string;
+  order: number;
+}
+export type OverviewCardKey = "time" | "online" | "bandwidth" | "traffic" | "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes";
+// Doraemon 定制：总览左半 3 行×3 列共 9 小卡，默认顺序如下；每卡可显隐/排序/改标题颜色。
+export const DEFAULT_OVERVIEW_CARDS: Record<OverviewCardKey, OverviewCardSettings> = {
+  time: { show: true, title: "当前时间", color: "", order: 1 },
+  online: { show: true, title: "在线节点", color: "", order: 2 },
+  bandwidth: { show: true, title: "实时带宽", color: "", order: 3 },
+  traffic: { show: true, title: "累计流量", color: "", order: 4 },
+  trafficUp: { show: true, title: "上传流量", color: "", order: 5 },
+  trafficDown: { show: true, title: "下载流量", color: "", order: 6 },
+  // Doraemon 定制：第三行临期/免费/付费（免费与付费拆成两张卡，不再有总连接卡）。
+  expiring: { show: true, title: "临期节点", color: "", order: 7 },
+  freeNodes: { show: true, title: "免费节点", color: "", order: 8 },
+  paidNodes: { show: true, title: "付费节点", color: "", order: 9 },
+};
+
+/**
+ * Doraemon 定制：总览数值颜色按明暗适配。
+ * 已保存的浅色深字（如 #111827）切到深色卡上对比太低，几乎看不见；
+ * 深色下把过暗颜色向近白自动提亮（极暗色直接近白，亮色如带宽橙原样保留），
+ * 浅色始终用保存色原样，不改用户配置本身。
+ */
+export function resolveOverviewValueColor(
+  color: string,
+  appearance: "light" | "dark",
+): string {
+  if (appearance !== "dark" || !color) return color;
+  const match = /^#([0-9a-f]{6})$/i.exec(color.trim());
+  if (!match) return color;
+  const rgb = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16));
+  const luminance = (channels: number[]) => {
+    const linear = channels.map((v) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  };
+  const current = luminance(rgb);
+  if (current >= 0.3) return color;
+  if (current <= 0.03) return "#f8fafc";
+  // 向近白混合到足够亮，尽量保留原色相（如深红提亮成浅红）。
+  const target = [248, 250, 252];
+  for (let t = 0.05; t <= 1; t += 0.05) {
+    const mixed = rgb.map((v, i) => Math.round(v + (target[i] - v) * t));
+    if (luminance(mixed) >= 0.3 || t >= 1) {
+      return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    }
+  }
+  return "#f8fafc";
+}
+
+export interface ResolvedThemeSettings {
+  defaultAppearance: Appearance;
+  desktopNodeViewMode: NodeViewMode;
+  mobileNodeViewMode: NodeViewMode;
+  enableAdminButton: boolean;
+  enableIconAnimations: boolean;
+  enableDataAnimations: boolean;
+  showPingChart: boolean;
+  showHomeOverview: boolean;
+  /** Doraemon 定制：世界地图点亮卡显隐。 */
+  showWorldMap: boolean;
+  showGroupTabs: boolean;
+  showRegionBar: boolean;
+  showCardGroup: boolean;
+  homeGroupOrder: string[];
+  listDefaultColumns: NodeFieldId[];
+  enableHomeSort: boolean;
+  homeSortField: HomeSortField;
+  homeSortDirection: HomeSortDirection;
+  /** Doraemon 定制：离线节点位置（置顶/置底/原位置）。 */
+  offlineNodePosition: OfflineNodePosition;
+  enableAttentionSort: boolean;
+  showNodeHistory: boolean;
+  showVisitorInfo: boolean;
+  attentionThresholds: AttentionThresholds;
+  compactShowTrafficTotal: boolean;
+  compactShowBilling: boolean;
+  compactShowUptime: boolean;
+  showConnections: boolean;
+  /** Doraemon 定制：三网（Ping 任务）胶囊按视图单独显隐。 */
+  showPingTaskTabsLarge: boolean;
+  showPingTaskTabsCompact: boolean;
+  showPingTaskTabsMini: boolean;
+  showPingTaskTabsList: boolean;
+  /** Doraemon 定制：大卡网速/流量/到期三块显隐。 */
+  showSpeedBlock: boolean;
+  showTrafficBlock: boolean;
+  showBillingBlock: boolean;
+  detailChartUnit: DetailChartUnit;
+  detailNetworkUnit: DetailNetworkUnit;
+  detailSplitLayout: boolean;
+  /** Doraemon 定制：详情页各块显隐，默认开。 */
+  detailShowStatus: boolean;
+  detailShowHardware: boolean;
+  detailShowSystem: boolean;
+  detailShowGpu: boolean;
+  detailShowRealtimeNetwork: boolean;
+  detailShowTodayTraffic: boolean;
+  detailShowTotalTraffic: boolean;
+  detailShowConnections: boolean;
+  detailShowLoad: boolean;
+  detailShowLoadChart: boolean;
+  /** Doraemon 定制：详情页 IP 显隐（仅登录态显示），默认开。 */
+  detailShowIp: boolean;
+  /** Doraemon 定制：详情页价格行显隐，默认开；脱敏由 maskPriceIp 控制。 */
+  detailShowPrice: boolean;
+  /** Doraemon 定制：价格/IP 打码，默认关。 */
+  maskPriceIp: boolean;
+  hiddenNodes: string[];
+  homepagePingTaskIds: number[];
+  // Doraemon 定制：标题栏头像/口号/版本号 + 浏览器标签页标题/favicon，均可在主题设置改。
+  showBrandAvatar: boolean;
+  brandAvatarUrl: string;
+  brandAvatarSize: number;
+  showBrandSlogan: boolean;
+  brandSlogan: string;
+  brandSloganShort: string;
+  brandSloganFontSize: number;
+  showBrandVersion: boolean;
+  /** 空字符串 = 跟站点名。 */
+  tabTitle: string;
+  tabFaviconUrl: string;
+  // Doraemon 定制：延迟柱子 6 个色标（阈值 ms + 颜色）、丢包柱子 4 个色标
+  // （阈值 % + 颜色）与离线卡片，均可在主题设置改，留空回落内置默认。
+  latencyBarStops: LatencyBarStop[];
+  lossBarStops: LossBarStop[];
+  /** 纯超时柱颜色（默认深红 #991b1b，比大红还深）。 */
+  timeoutBarColor: string;
+  /** Doraemon 定制：指标进度条变红阈值（%），默认 90。 */
+  metricBarRedThresholdPct: number;
+  offlineCard: OfflineCardSettings;
+  overviewCards: Record<OverviewCardKey, OverviewCardSettings>;
+  enableBackgroundImage: boolean;
+  backgroundImage: string;
+  backgroundImageMobile: string;
+  backgroundAlignment: string;
+  surfaceOpacity: number;
+  /** Doraemon 定制：总览卡玻璃不透明度（默认 42）。 */
+  overviewOpacity: number;
+  /** Doraemon 定制：玻璃模糊 px（默认 16）。 */
+  glassBlur: number;
+}
+
+export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
+  defaultAppearance: "system",
+  desktopNodeViewMode: "large",
+  mobileNodeViewMode: "compact",
+  enableAdminButton: true,
+  enableIconAnimations: true,
+  enableDataAnimations: true,
+  showPingChart: true,
+  showHomeOverview: true,
+  showWorldMap: true,
+  showGroupTabs: true,
+  showRegionBar: true,
+  showCardGroup: true,
+  homeGroupOrder: [],
+  listDefaultColumns: [...DEFAULT_LIST_COLUMNS],
+  enableHomeSort: false,
+  homeSortField: "default",
+  homeSortDirection: HOME_SORT_NATURAL_DIRECTION.default,
+  // Doraemon 定制：离线默认留在原位置，不再恒定置底；可在设置里改置顶/置底。
+  offlineNodePosition: "original",
+  // 默认关闭:它会改变访客看到的节点顺序,与 enableHomeSort 一样交由站长显式开启。
+  enableAttentionSort: false,
+  // 默认关闭:开启后首页会额外批量拉一次 24 小时指标(全站一次请求,节点多时载荷不小),
+  // 由站长权衡后再开。
+  showNodeHistory: false,
+  // 默认开启：它展示的是访客自己的 IP，不涉及站点数据；站长若不希望页面向第三方
+  // 接口发请求，可在设置里关掉。
+  showVisitorInfo: true,
+  attentionThresholds: DEFAULT_ATTENTION_THRESHOLDS,
+  compactShowTrafficTotal: true,
+  compactShowBilling: true,
+  compactShowUptime: true,
+  showConnections: true,
+  // Doraemon 定制：三网胶囊默认大卡/小视图/mini 显示、列表隐藏（列表太花）。
+  showPingTaskTabsLarge: true,
+  showPingTaskTabsCompact: true,
+  showPingTaskTabsMini: true,
+  showPingTaskTabsList: false,
+  showSpeedBlock: true,
+  showTrafficBlock: true,
+  showBillingBlock: true,
+  detailChartUnit: "bytes",
+  detailNetworkUnit: "mbs",
+  detailSplitLayout: true,
+  detailShowStatus: true,
+  detailShowHardware: true,
+  detailShowSystem: true,
+  detailShowGpu: true,
+  detailShowRealtimeNetwork: true,
+  detailShowTodayTraffic: true,
+  detailShowTotalTraffic: true,
+  detailShowConnections: true,
+  detailShowLoad: true,
+  detailShowLoadChart: true,
+  detailShowIp: true,
+  detailShowPrice: true,
+  maskPriceIp: false,
+  hiddenNodes: [],
+  homepagePingTaskIds: [],
+  // Doraemon 定制：标题栏/标签页默认值保持现状（头像开 /favicon.ico 30px、口号开、版本号显示）。
+  showBrandAvatar: true,
+  brandAvatarUrl: "/favicon.ico",
+  brandAvatarSize: 30,
+  showBrandSlogan: true,
+  brandSlogan: "我们的口号是:努力薅免费🐔，尽量不花钱.",
+  brandSloganShort: "努力薅免费🐔",
+  brandSloganFontSize: 14,
+  showBrandVersion: true,
+  tabTitle: "",
+  tabFaviconUrl: "/favicon.ico",
+  latencyBarStops: DEFAULT_LATENCY_BAR_STOPS.map((stop) => ({ ...stop })),
+  lossBarStops: DEFAULT_LOSS_BAR_STOPS.map((stop) => ({ ...stop })),
+  timeoutBarColor: DEFAULT_TIMEOUT_BAR_COLOR,
+  metricBarRedThresholdPct: DEFAULT_METRIC_BAR_RED_THRESHOLD_PCT,
+  offlineCard: { ...DEFAULT_OFFLINE_CARD },
+  overviewCards: {
+    time: { ...DEFAULT_OVERVIEW_CARDS.time },
+    online: { ...DEFAULT_OVERVIEW_CARDS.online },
+    bandwidth: { ...DEFAULT_OVERVIEW_CARDS.bandwidth },
+    traffic: { ...DEFAULT_OVERVIEW_CARDS.traffic },
+    trafficUp: { ...DEFAULT_OVERVIEW_CARDS.trafficUp },
+    trafficDown: { ...DEFAULT_OVERVIEW_CARDS.trafficDown },
+    expiring: { ...DEFAULT_OVERVIEW_CARDS.expiring },
+    freeNodes: { ...DEFAULT_OVERVIEW_CARDS.freeNodes },
+    paidNodes: { ...DEFAULT_OVERVIEW_CARDS.paidNodes },
+  },
+  enableBackgroundImage: true,
+  // Doraemon 定制：默认随机背景图接口，设置项保留可改/可关。
+  backgroundImage: "https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php",
+  backgroundImageMobile: "",
+  backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
+  surfaceOpacity: DEFAULT_SURFACE_OPACITY,
+  overviewOpacity: DEFAULT_OVERVIEW_OPACITY,
+  glassBlur: DEFAULT_GLASS_BLUR,
+};
+
+export function isAppearance(value: unknown): value is Appearance {
+  return value === "system" || value === "light" || value === "dark";
+}
+
+function normalizeAppearance(
+  value: unknown,
+  fallback: Appearance = DEFAULT_THEME_SETTINGS.defaultAppearance,
+): Appearance {
+  return isAppearance(value) ? value : fallback;
+}
+
+export function isNodeViewMode(value: unknown): value is NodeViewMode {
+  return value === "large" || value === "compact" || value === "mini" || value === "list";
+}
+
+function normalizeNodeViewMode(
+  value: unknown,
+  fallback: NodeViewMode,
+): NodeViewMode {
+  if (isNodeViewMode(value)) return value;
+  // 未知旧字符串统一落到小卡，避免升级后出现无选中项。
+  return typeof value === "string" && value.length > 0 ? "compact" : fallback;
+}
+
+// Doraemon 定制：手机四档都能选（含列表），移动端配置存 list 直接生效。
+function normalizeMobileNodeViewMode(
+  value: unknown,
+  fallback: NodeViewMode,
+): NodeViewMode {
+  return normalizeNodeViewMode(value, fallback);
+}
+
+function enabledUnlessFalse(value: unknown) {
+  return value !== false;
+}
+
+// Doraemon 定制：三网胶囊四视图合一设置项解析 + 旧开关迁移。
+// 面板 managed 配置不支持一个设置项里嵌四个子开关，所以四视图收进一个
+// 文本项 showPingTaskTabsViews：填要显示的视图（large,compact,mini,list），
+// 默认大卡/小视图/mini 显示、列表隐藏；留空=四视图都不显示。
+// 也认中文名（大卡/小视图/mini/列表）与中文逗号/顿号/空格/换行分隔，写错不崩。
+// 迁移：新项缺失时沿用旧四开关/旧总开关的解析；新项是后端填入的默认值
+// 且旧四开关偏离默认（用户改过）时以旧四开关为准，避免升级丢设置；
+// 用户在新版保存后旧键不再下发，新项直接生效。
+const PING_TASK_TABS_VIEWS_DEFAULT = "large,compact,mini";
+const PING_TASK_TABS_VIEW_ALIASES: Record<string, string> = {
+  large: "large",
+  compact: "compact",
+  mini: "mini",
+  list: "list",
+  大卡: "large",
+  小视图: "compact",
+  小卡: "compact",
+  列表: "list",
+};
+
+function parsePingTaskTabsViews(value: string) {
+  const views = new Set(
+    value
+      .split(/[,，、\s]+/)
+      .map((token) => PING_TASK_TABS_VIEW_ALIASES[token.trim().toLowerCase()])
+      .filter(Boolean),
+  );
+  return {
+    showPingTaskTabsLarge: views.has("large"),
+    showPingTaskTabsCompact: views.has("compact"),
+    showPingTaskTabsMini: views.has("mini"),
+    showPingTaskTabsList: views.has("list"),
+  };
+}
+
+function resolvePingTaskTabs(settings: (ThemeSettings & Record<string, unknown>) | null | undefined) {
+  const large = settings?.showPingTaskTabsLarge;
+  const compact = settings?.showPingTaskTabsCompact;
+  const mini = settings?.showPingTaskTabsMini;
+  const list = settings?.showPingTaskTabsList;
+  const oldAllDefault =
+    enabledUnlessFalse(large) && enabledUnlessFalse(compact) && enabledUnlessFalse(mini) && list !== true;
+  const views = settings?.showPingTaskTabsViews;
+  if (typeof views === "string" && !(views.trim() === PING_TASK_TABS_VIEWS_DEFAULT && !oldAllDefault)) {
+    return parsePingTaskTabsViews(views);
+  }
+  // 旧总开关迁移：旧关 + 四开关仍是后端填入的默认值（开/开/开/关）= 四视图全关。
+  if (settings?.showPingTaskTabs === false && oldAllDefault) {
+    return {
+      showPingTaskTabsLarge: false,
+      showPingTaskTabsCompact: false,
+      showPingTaskTabsMini: false,
+      showPingTaskTabsList: false,
+    };
+  }
+  return {
+    showPingTaskTabsLarge: enabledUnlessFalse(large),
+    showPingTaskTabsCompact: enabledUnlessFalse(compact),
+    showPingTaskTabsMini: enabledUnlessFalse(mini),
+    // 列表默认关：仅显式 true 才显示。
+    showPingTaskTabsList: list === true,
+  };
+}
+
+// Doraemon 定制：标题栏/标签页文本设置。口号类允许清空（清空=不显示该段），
+// 非字符串（设置缺失）才回落默认值；URL 类清空回落默认地址，避免破图。
+function normalizeBrandText(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function normalizeBrandUrl(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : fallback;
+}
+
+// 像素类设置夹到合理范围，非法值回落默认。
+function normalizeBrandPx(value: unknown, fallback: number, min: number, max: number): number {
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(parsed)));
+}
+
+function normalizePingTaskIds(value: unknown): number[] {
+  let entries: unknown = value;
+  if (typeof value === "string") {
+    try {
+      entries = JSON.parse(value);
+    } catch {
+      entries = value.split(/[\s,，;；]+/);
+    }
+  }
+  if (!Array.isArray(entries)) return [];
+
+  return Array.from(
+    new Set(
+      entries
+        .map((entry) => (typeof entry === "number" ? entry : Number(entry)))
+        .filter((entry) => Number.isSafeInteger(entry) && entry > 0),
+    ),
+  );
+}
+
+function normalizeDetailChartUnit(value: unknown): DetailChartUnit {
+  return value === "percent" ? "percent" : "bytes";
+}
+
+function normalizeDetailNetworkUnit(value: unknown): DetailNetworkUnit {
+  // 旧版 "auto" 与未知值统一落到 MB/s（字节族自适应）。
+  return value === "mbps" ? "mbps" : "mbs";
+}
+
+// 管理员默认排序:字段非法回落 default;方向非法时回落该字段的自然方向(文本升、数值降)。
+function normalizeHomeSortDefault(
+  field: unknown,
+  direction: unknown,
+): { homeSortField: HomeSortField; homeSortDirection: HomeSortDirection } {
+  const homeSortField = isHomeSortField(field) ? field : "default";
+  return {
+    homeSortField,
+    homeSortDirection: isHomeSortDirection(direction)
+      ? direction
+      : HOME_SORT_NATURAL_DIRECTION[homeSortField],
+  };
+}
+
+function hasOwn(settings: object | null | undefined, key: string): boolean {
+  return Boolean(settings) && Object.prototype.hasOwnProperty.call(settings, key);
+}
+
+const ATTENTION_FLAT_KEYS = [
+  "attentionCpuPct",
+  "attentionMemoryPct",
+  "attentionDiskPct",
+  "attentionLossPct",
+  "attentionTrafficRemainPct",
+  "attentionExpireDays",
+] as const;
+
+/**
+ * 官方 managed 将 attentionThresholds 扁平为 6 个 number 键。旧嵌套对象存在时优先，
+ * 避免被 Komari 自动合并进公开配置的 manifest 默认值遮蔽；首次官方保存移除旧键后切到扁平值。
+ */
+export function resolveAttentionThresholds(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): AttentionThresholds {
+  const legacy = settings?.attentionThresholds;
+  if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) {
+    return normalizeAttentionThresholds(legacy as Record<string, unknown>);
+  }
+
+  const hasFlat = ATTENTION_FLAT_KEYS.some((key) => hasOwn(settings, key));
+  if (!hasFlat) return normalizeAttentionThresholds({});
+  return normalizeAttentionThresholds({
+    cpuPct: settings?.attentionCpuPct,
+    memoryPct: settings?.attentionMemoryPct,
+    diskPct: settings?.attentionDiskPct,
+    lossPct: settings?.attentionLossPct,
+    trafficRemainPct: settings?.attentionTrafficRemainPct,
+    expireDays: settings?.attentionExpireDays,
+  });
+}
+
+// Doraemon 定制：颜色设置接受 #rrggbb / rrggbb，非法/缺失回落默认。
+function normalizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const match = /^#?([0-9a-f]{6})$/i.exec(value.trim());
+  return match ? `#${match[1].toLowerCase()}` : fallback;
+}
+
+// 延迟柱子色标在官方 managed 里扁平为 latencyBarStop{1..7}Ms / Color 共 14 个键。
+function resolveLatencyBarStops(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): LatencyBarStop[] {
+  return normalizeLatencyBarStops(
+    DEFAULT_LATENCY_BAR_STOPS.map((_, index) => ({
+      ms: settings?.[`latencyBarStop${index + 1}Ms`] as number | undefined,
+      color: settings?.[`latencyBarStop${index + 1}Color`] as string | undefined,
+    })),
+  );
+}
+
+// 丢包柱子色标在官方 managed 里扁平为 lossBarStop{1..7}Percent / Color 共 14 个键；
+// 删除配置/留空时 normalizeLossBarStops 回落内置默认色标（与延迟同色序）。
+// 旧版只有 5 个色标且默认值已保存进面板配置，整组正好等于旧默认时迁移到
+// 新的 7 色标默认（第 6/7 项缺失或等于新默认也算）；自己改过任意一项的不迁移。
+const LEGACY_LOSS_BAR_STOPS: readonly LossBarStop[] = [
+  { percent: 0, color: "#2da17f" },
+  { percent: 5, color: "#ade256" },
+  { percent: 8, color: "#f2ce3d" },
+  { percent: 10, color: "#ed5d77" },
+  { percent: 30, color: "#e60012" },
+];
+
+function resolveLossBarStops(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): LossBarStop[] {
+  const raw = DEFAULT_LOSS_BAR_STOPS.map((_, index) => ({
+    percent: settings?.[`lossBarStop${index + 1}Percent`] as number | string | undefined,
+    color: settings?.[`lossBarStop${index + 1}Color`] as string | undefined,
+  }));
+  const matchesStop = (
+    item: { percent?: number | string; color?: string },
+    stop: LossBarStop,
+  ) =>
+    Number(item.percent) === stop.percent &&
+    typeof item.color === "string" &&
+    item.color.trim().toLowerCase().replace(/^#?/, "#") === stop.color;
+  const isLegacyDefault =
+    LEGACY_LOSS_BAR_STOPS.every((stop, index) => matchesStop(raw[index], stop)) &&
+    raw.slice(LEGACY_LOSS_BAR_STOPS.length).every((item, index) => {
+      const fallback = DEFAULT_LOSS_BAR_STOPS[LEGACY_LOSS_BAR_STOPS.length + index];
+      return (
+        (item.percent == null || item.percent === "") &&
+          (item.color == null || item.color === "")
+        ? true
+        : matchesStop(item, fallback)
+      );
+    });
+  return normalizeLossBarStops(isLegacyDefault ? undefined : raw);
+}
+
+// 离线卡片设置同样扁平为 offline* 键；数值夹范围、颜色非法回落默认，
+// 大字文字允许清空（清空 = 不显示大字），非字符串才回落默认。
+function resolveOfflineCard(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): OfflineCardSettings {
+  const d = DEFAULT_OFFLINE_CARD;
+  // Doraemon 定制：旧默认已保存进面板配置时迁移到新默认（88% + 模糊 10px），
+  // 包括最早的白 + ≤20%、灰蓝 45% + 模糊 6px、灰蓝 72% + 模糊 10px；自己改过的不受影响。
+  const savedLightColor = normalizeHexColor(settings?.offlineMaskLightColor, d.maskLightColor);
+  const savedLightOpacity = normalizeBrandPx(settings?.offlineMaskLightOpacity, d.maskLightOpacity, 0, 100);
+  const savedLightBlur = normalizeBrandPx(settings?.offlineMaskLightBlur, d.maskLightBlur, 0, 40);
+  const legacyLightMask =
+    (savedLightColor === "#ffffff" && savedLightOpacity <= 20) ||
+    (savedLightColor === "#cbd5e1" && savedLightOpacity === 45 && savedLightBlur === 6) ||
+    (savedLightColor === "#cbd5e1" && savedLightOpacity === 72 && savedLightBlur === 10);
+  return {
+    text: normalizeBrandText(settings?.offlineText, d.text),
+    textColor: normalizeHexColor(settings?.offlineTextColor, d.textColor),
+    textSize: normalizeBrandPx(settings?.offlineTextSize, d.textSize, 12, 64),
+    showSince: enabledUnlessFalse(settings?.offlineShowSince),
+    maskLightColor: legacyLightMask
+      ? d.maskLightColor
+      : normalizeHexColor(settings?.offlineMaskLightColor, d.maskLightColor),
+    maskLightOpacity: legacyLightMask
+      ? d.maskLightOpacity
+      : normalizeBrandPx(settings?.offlineMaskLightOpacity, d.maskLightOpacity, 0, 100),
+    maskLightBlur: legacyLightMask
+      ? d.maskLightBlur
+      : normalizeBrandPx(settings?.offlineMaskLightBlur, d.maskLightBlur, 0, 40),
+    maskDarkColor: normalizeHexColor(settings?.offlineMaskDarkColor, d.maskDarkColor),
+    // 深色旧默认 55% / 75% 已保存时迁移到更实的 88%；自己改过的其它值保留。
+    maskDarkOpacity: [55, 75].includes(
+      normalizeBrandPx(settings?.offlineMaskDarkOpacity, d.maskDarkOpacity, 0, 100),
+    )
+      ? d.maskDarkOpacity
+      : normalizeBrandPx(settings?.offlineMaskDarkOpacity, d.maskDarkOpacity, 0, 100),
+    maskDarkBlur: normalizeBrandPx(settings?.offlineMaskDarkBlur, d.maskDarkBlur, 0, 40),
+    // 旧块中块默认（圆角 17 / 内缩 14 / 顶部 46 或更早的 70）已保存时迁移到整块蒙版；
+    // 自己改过的其它值保留。
+    maskRadius:
+      normalizeBrandPx(settings?.offlineMaskRadius, d.maskRadius, 0, 40) === 17
+        ? d.maskRadius
+        : normalizeBrandPx(settings?.offlineMaskRadius, d.maskRadius, 0, 40),
+    maskInset:
+      normalizeBrandPx(settings?.offlineMaskInset, d.maskInset, 0, 40) === 14
+        ? d.maskInset
+        : normalizeBrandPx(settings?.offlineMaskInset, d.maskInset, 0, 40),
+    maskTop: [46, 70].includes(
+      normalizeBrandPx(settings?.offlineMaskTop, d.maskTop, 0, 200),
+    )
+      ? d.maskTop
+      : normalizeBrandPx(settings?.offlineMaskTop, d.maskTop, 0, 200),
+  };
+}
+
+// 首页总览卡扁平为 overview{Online|Bandwidth|Traffic|Expiring|FreeNodes|PaidNodes}{Show|Title|Color|Order}；
+// 标题留空回落默认，颜色留空/非法 = 不覆盖（保持当前样子），顺序夹 1–99。
+function resolveOverviewCards(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): Record<OverviewCardKey, OverviewCardSettings> {
+  const prefixes: Record<OverviewCardKey, string> = {
+    time: "overviewTime",
+    online: "overviewOnline",
+    bandwidth: "overviewBandwidth",
+    traffic: "overviewTraffic",
+    trafficUp: "overviewTrafficUp",
+    trafficDown: "overviewTrafficDown",
+    expiring: "overviewExpiring",
+    freeNodes: "overviewFreeNodes",
+    paidNodes: "overviewPaidNodes",
+  };
+  const result = {} as Record<OverviewCardKey, OverviewCardSettings>;
+  (Object.keys(prefixes) as OverviewCardKey[]).forEach((key) => {
+    const prefix = prefixes[key];
+    const d = DEFAULT_OVERVIEW_CARDS[key];
+    result[key] = {
+      show: typeof settings?.[`${prefix}Show`] === "boolean" ? (settings[`${prefix}Show`] as boolean) : d.show,
+      title: normalizeBrandUrl(settings?.[`${prefix}Title`], d.title),
+      color: normalizeHexColor(settings?.[`${prefix}Color`], ""),
+      order: normalizeBrandPx(settings?.[`${prefix}Order`], d.order, 1, 99),
+    };
+  });
+  // Doraemon 定制：旧版第三行是总连接(7)/临期(8)/免费(9)，已保存配置里
+  // 临期顺序 8、免费顺序 9，且后端会把新付费卡字段默认值（显示/顺序 9/
+  // 标题付费节点）填进配置。认这个旧默认签名，把临期/免费前移一位、
+  // 付费卡补到顺序 9，凑满 9 张；新版里明确改过顺序/关掉付费卡
+  // （付费字段非全默认）不命中签名，用户设置被尊重。
+  const isLegacyThirdRow =
+    settings != null &&
+    settings.overviewExpiringOrder === 8 &&
+    settings.overviewFreeNodesOrder === 9 &&
+    result.paidNodes.show === true &&
+    result.paidNodes.order === 9 &&
+    result.paidNodes.title === "付费节点" &&
+    result.paidNodes.color === "";
+  if (isLegacyThirdRow) {
+    result.expiring = { ...result.expiring, order: 7 };
+    result.freeNodes = { ...result.freeNodes, order: 8 };
+    result.paidNodes = { ...DEFAULT_OVERVIEW_CARDS.paidNodes };
+  }
+  return result;
+}
+
+export function normalizeThemeSettings(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): ResolvedThemeSettings {
+  return {
+    defaultAppearance: normalizeAppearance(settings?.defaultAppearance),
+    desktopNodeViewMode: normalizeNodeViewMode(
+      settings?.desktopNodeViewMode,
+      DEFAULT_THEME_SETTINGS.desktopNodeViewMode,
+    ),
+    mobileNodeViewMode: normalizeMobileNodeViewMode(
+      settings?.mobileNodeViewMode,
+      DEFAULT_THEME_SETTINGS.mobileNodeViewMode,
+    ),
+    enableAdminButton: enabledUnlessFalse(settings?.enableAdminButton),
+    enableIconAnimations: enabledUnlessFalse(settings?.enableIconAnimations),
+    enableDataAnimations: enabledUnlessFalse(settings?.enableDataAnimations),
+    showPingChart: enabledUnlessFalse(settings?.showPingChart),
+    showHomeOverview: enabledUnlessFalse(settings?.showHomeOverview),
+    showWorldMap: enabledUnlessFalse(settings?.showWorldMap),
+    showGroupTabs: enabledUnlessFalse(settings?.showGroupTabs),
+    showRegionBar: enabledUnlessFalse(settings?.showRegionBar),
+    showCardGroup: enabledUnlessFalse(settings?.showCardGroup),
+    homeGroupOrder: normalizeHomeGroupOrder(settings?.homeGroupOrder),
+    listDefaultColumns: normalizeListColumns(
+      settings?.listDefaultColumns,
+      DEFAULT_THEME_SETTINGS.listDefaultColumns,
+    ),
+    // 默认关闭(需手动开启):与参考站点默认一致,访客端排序由站长显式开启。
+    enableHomeSort: settings?.enableHomeSort === true,
+    ...normalizeHomeSortDefault(settings?.homeSortField, settings?.homeSortDirection),
+    // 离线位置非法/缺失回落默认原位置。
+    offlineNodePosition: isOfflineNodePosition(settings?.offlineNodePosition)
+      ? settings.offlineNodePosition
+      : DEFAULT_THEME_SETTINGS.offlineNodePosition,
+    enableAttentionSort: settings?.enableAttentionSort === true,
+    showNodeHistory: settings?.showNodeHistory === true,
+    showVisitorInfo: enabledUnlessFalse(settings?.showVisitorInfo),
+    attentionThresholds: resolveAttentionThresholds(settings),
+    compactShowTrafficTotal: enabledUnlessFalse(settings?.compactShowTrafficTotal),
+    compactShowBilling: enabledUnlessFalse(settings?.compactShowBilling),
+    compactShowUptime: enabledUnlessFalse(settings?.compactShowUptime),
+    // 默认开启:与参考站点默认一致;未上报连接数的节点会显示为 0,站长可手动关闭。
+    showConnections: enabledUnlessFalse(settings?.showConnections),
+    // Doraemon 定制：三网胶囊四视图合一设置项（旧开关迁移见 resolvePingTaskTabs）。
+    ...resolvePingTaskTabs(settings),
+    // Doraemon 定制：网速/流量/到期三块默认显示，仅显式 false 隐藏对应块。
+    showSpeedBlock: enabledUnlessFalse(settings?.showSpeedBlock),
+    showTrafficBlock: enabledUnlessFalse(settings?.showTrafficBlock),
+    showBillingBlock: enabledUnlessFalse(settings?.showBillingBlock),
+    detailChartUnit: normalizeDetailChartUnit(settings?.detailChartUnit),
+    detailNetworkUnit: normalizeDetailNetworkUnit(settings?.detailNetworkUnit),
+    detailSplitLayout: enabledUnlessFalse(settings?.detailSplitLayout),
+    // Doraemon 定制：详情页各块默认显示，仅显式 false 隐藏对应块。
+    detailShowStatus: enabledUnlessFalse(settings?.detailShowStatus),
+    detailShowHardware: enabledUnlessFalse(settings?.detailShowHardware),
+    detailShowSystem: enabledUnlessFalse(settings?.detailShowSystem),
+    detailShowGpu: enabledUnlessFalse(settings?.detailShowGpu),
+    detailShowRealtimeNetwork: enabledUnlessFalse(settings?.detailShowRealtimeNetwork),
+    detailShowTodayTraffic: enabledUnlessFalse(settings?.detailShowTodayTraffic),
+    detailShowTotalTraffic: enabledUnlessFalse(settings?.detailShowTotalTraffic),
+    detailShowConnections: enabledUnlessFalse(settings?.detailShowConnections),
+    detailShowLoad: enabledUnlessFalse(settings?.detailShowLoad),
+    detailShowLoadChart: enabledUnlessFalse(settings?.detailShowLoadChart),
+    detailShowIp: enabledUnlessFalse(settings?.detailShowIp),
+    // Doraemon 定制：详情页价格行默认显示，仅显式 false 隐藏；空值回退默认开。
+    detailShowPrice: enabledUnlessFalse(settings?.detailShowPrice),
+    maskPriceIp: settings?.maskPriceIp === true,
+    hiddenNodes: normalizeNodeIdentityList([
+      ...normalizeNodeIdentityList(settings?.hiddenNodes),
+      ...normalizeNodeIdentityList(settings?.hiddenNodeIds),
+    ]),
+    homepagePingTaskIds: normalizePingTaskIds(settings?.homepagePingTasks),
+    // Doraemon 定制：标题栏/标签页设置，缺失时用默认值（保持现状）。
+    showBrandAvatar: enabledUnlessFalse(settings?.showBrandAvatar),
+    brandAvatarUrl: normalizeBrandUrl(
+      settings?.brandAvatarUrl,
+      DEFAULT_THEME_SETTINGS.brandAvatarUrl,
+    ),
+    brandAvatarSize: normalizeBrandPx(
+      settings?.brandAvatarSize,
+      DEFAULT_THEME_SETTINGS.brandAvatarSize,
+      12,
+      64,
+    ),
+    showBrandSlogan: enabledUnlessFalse(settings?.showBrandSlogan),
+    brandSlogan: normalizeBrandText(settings?.brandSlogan, DEFAULT_THEME_SETTINGS.brandSlogan),
+    brandSloganShort: normalizeBrandText(
+      settings?.brandSloganShort,
+      DEFAULT_THEME_SETTINGS.brandSloganShort,
+    ),
+    brandSloganFontSize: normalizeBrandPx(
+      settings?.brandSloganFontSize,
+      DEFAULT_THEME_SETTINGS.brandSloganFontSize,
+      10,
+      24,
+    ),
+    showBrandVersion: enabledUnlessFalse(settings?.showBrandVersion),
+    tabTitle: normalizeBrandText(settings?.tabTitle, DEFAULT_THEME_SETTINGS.tabTitle).trim(),
+    tabFaviconUrl: normalizeBrandUrl(
+      settings?.tabFaviconUrl,
+      DEFAULT_THEME_SETTINGS.tabFaviconUrl,
+    ),
+    latencyBarStops: resolveLatencyBarStops(settings),
+    lossBarStops: resolveLossBarStops(settings),
+    // 纯超时柱颜色：留空/非法回落默认深红（旧配置无此键同样生效）。
+    timeoutBarColor: normalizeTimeoutBarColor(settings?.timeoutBarColor),
+    // 指标变红阈值：留空/非法回落默认 90，夹到 1–100（旧配置无此键同样生效）。
+    metricBarRedThresholdPct: normalizeMetricBarRedThresholdPct(
+      settings?.metricBarRedThresholdPct,
+    ),
+    offlineCard: resolveOfflineCard(settings),
+    overviewCards: resolveOverviewCards(settings),
+    // 默认开:让已配置背景图的存量站点升级后行为不变;关闭 = 保留 URL 但不加载背景图。
+    enableBackgroundImage: enabledUnlessFalse(settings?.enableBackgroundImage),
+    backgroundImage: normalizeBackgroundUrl(settings?.backgroundImage),
+    backgroundImageMobile: normalizeBackgroundUrl(settings?.backgroundImageMobile),
+    backgroundAlignment: normalizeBackgroundAlignment(settings?.backgroundAlignment),
+    // Doraemon 定制：旧默认 100（近实色）自动迁移到玻璃默认 62；用户改过其它值保留。
+    surfaceOpacity:
+      normalizeSurfaceOpacity(settings?.surfaceOpacity) === 100
+        ? DEFAULT_SURFACE_OPACITY
+        : normalizeSurfaceOpacity(settings?.surfaceOpacity),
+    overviewOpacity: normalizeOverviewOpacity(settings?.overviewOpacity),
+    glassBlur: normalizeGlassBlur(settings?.glassBlur),
+  };
+}

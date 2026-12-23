@@ -1,0 +1,182 @@
+// Doraemon 定制：首页世界地图点亮卡（真实国家轮廓 + 有节点国家整块
+// 高亮 + 地区呼吸发光点；悬停国家/发光点时右下角显示国家与节点数）。
+// 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { HomeNodeSummary } from "@/services/wsStore";
+import { aggregateWorldMapRegions, type WorldMapRegion } from "@/utils/worldMap";
+import { WORLD_COUNTRY_PATHS } from "./worldCountryPaths";
+import { WORLD_LAND_PATH } from "./worldLandPath";
+
+export function WorldMapCard({ nodes }: { nodes: HomeNodeSummary[] }) {
+  const regions = useMemo(() => aggregateWorldMapRegions(nodes), [nodes]);
+  const lit = regions.filter((r) => r.state === "online").length;
+  // Doraemon 定制：当前悬停的地区，右下角信息块与发光点放大共用。
+  const [hoveredCode, setHoveredCode] = useState<string | null>(null);
+  const hovered: WorldMapRegion | undefined = regions.find((r) => r.code === hoveredCode);
+  const label = (r: WorldMapRegion) => `${r.name}（${r.code}）：${r.online}/${r.total} 在线`;
+  // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
+  // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
+  const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ dist: number; k: number } | null>(null);
+  const dragMovedRef = useRef(false);
+  const clampZoom = (k: number, x: number, y: number) => {
+    const kk = Math.min(4, Math.max(1, k));
+    return {
+      k: kk,
+      x: Math.min(0, Math.max(1000 - 1000 * kk, x)),
+      y: Math.min(0, Math.max(395 - 395 * kk, y)),
+    };
+  };
+  // 以 viewBox 坐标 fx/fy 为焦点缩放，焦点下的地图点保持不动。
+  const zoomAt = (factor: number, fx = 500, fy = 197.5) =>
+    setZoom((z) => {
+      const k = Math.min(4, Math.max(1, z.k * factor));
+      const ratio = k / z.k;
+      return clampZoom(k, fx - ratio * (fx - z.x), fy - ratio * (fy - z.y));
+    });
+  // 屏幕坐标转 viewBox 坐标（meet 留边也算准）。
+  const toViewBox = (clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return { x: 500, y: 197.5 };
+    const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+    return { x: pt.x, y: pt.y };
+  };
+  // 滚轮缩放要阻止页面滚动，React onWheel 是 passive，必须原生非 passive 监听。
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const focal = toViewBox(event.clientX, event.clientY);
+      zoomAt(event.deltaY < 0 ? 1.15 : 1 / 1.15, focal.x, focal.y);
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    dragMovedRef.current = false;
+    if (pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: zoom.k };
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    const prev = pointersRef.current.get(event.pointerId);
+    if (!prev) return;
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.size === 2 && pinchRef.current) {
+      // 双指捏合：距离比决定缩放倍数，中点为焦点。
+      const [a, b] = [...pointersRef.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const focal = toViewBox((a.x + b.x) / 2, (a.y + b.y) / 2);
+      const targetK = pinchRef.current.k * (dist / pinchRef.current.dist);
+      setZoom((z) => {
+        const ratio = Math.min(4, Math.max(1, targetK)) / z.k;
+        return clampZoom(z.k * ratio, focal.x - ratio * (focal.x - z.x), focal.y - ratio * (focal.y - z.y));
+      });
+      dragMovedRef.current = true;
+      return;
+    }
+    if (pointersRef.current.size === 1 && zoom.k > 1) {
+      // 单指/鼠标拖动平移（屏幕像素换算 viewBox 单位）。
+      const rect = event.currentTarget.getBoundingClientRect();
+      const scale = 1000 / rect.width;
+      const dx = (event.clientX - prev.x) * scale;
+      const dy = (event.clientY - prev.y) * scale;
+      if (Math.abs(event.clientX - prev.x) + Math.abs(event.clientY - prev.y) > 2) dragMovedRef.current = true;
+      setZoom((z) => clampZoom(z.k, z.x + dx, z.y + dy));
+    }
+  };
+  const endPointer = (event: React.PointerEvent<SVGSVGElement>) => {
+    pointersRef.current.delete(event.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
+  };
+  return (
+    <article className="overview-card world-map-card" data-metric="world-map" aria-label="World Map">
+      <div className="overview-card-head">
+        <span className="overview-card-label">World Map<span className="world-map-label-sub"> · Node Distribution</span></span>
+        {/* Doraemon 定制：手机点按国家后信息显示在标题行右侧小块，不弹窗遮地图；桌面隐藏，仍用右下角弹窗。 */}
+        {hovered && (
+          <span className={`world-map-head-info is-${hovered.state}`} aria-live="polite">
+            {hovered.name} {hovered.code} · {hovered.online}/{hovered.total} online
+          </span>
+        )}
+        <span className="world-map-count">{regions.length} regions · {nodes.length} nodes · {lit} lit</span>
+      </div>
+      <div className="world-map-wrap" onMouseLeave={() => setHoveredCode(null)}>
+        {/* viewBox 与 worldLandPath / worldMap 投影一致：1000x395，纬度 84~-58 */}
+        <svg
+          ref={svgRef}
+          className="world-map-svg"
+          viewBox="0 0 1000 395"
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label={`已点亮 ${lit} 个地区`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endPointer}
+          onPointerCancel={endPointer}
+          onClickCapture={(event) => {
+            // 拖动/捏合后的 click 不触发国家选中。
+            if (dragMovedRef.current) { event.stopPropagation(); dragMovedRef.current = false; }
+          }}
+        >
+          <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
+          <path d={WORLD_LAND_PATH} className="world-map-land" />
+          {/* Doraemon 定制：有节点国家整块高亮（在线绿/全离线红/未知灰），
+              悬停整块或发光点都触发右下角信息块。 */}
+          {regions.map((r) =>
+            WORLD_COUNTRY_PATHS[r.code] ? (
+              <path
+                key={`country-${r.code}`}
+                d={WORLD_COUNTRY_PATHS[r.code]}
+                className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}`}
+                onMouseEnter={() => setHoveredCode(r.code)}
+                onClick={() => setHoveredCode(r.code)}
+              >
+                <title>{label(r)}</title>
+              </path>
+            ) : null,
+          )}
+          {regions.map((r) => (
+            <g
+              key={r.code}
+              className={`world-map-point is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}`}
+              onMouseEnter={() => setHoveredCode(r.code)}
+              onClick={() => setHoveredCode(r.code)}
+            >
+              <title>{label(r)}</title>
+              <circle cx={r.x} cy={r.y} r={16} className="world-map-halo" />
+              {/* Doraemon 定制：点亮圆圈光晕外环 */}
+              <circle cx={r.x} cy={r.y} r={11} className="world-map-ring" />
+              <circle cx={r.x} cy={r.y} r={6} className="world-map-dot" />
+            </g>
+          ))}
+          </g>
+        </svg>
+        {/* Doraemon 定制：地图缩放按钮（放大/缩小/重置），桌面手机都可用。 */}
+        <div className="world-map-zoom-controls">
+          <button type="button" aria-label="放大地图" onClick={() => zoomAt(1.4)}>+</button>
+          <button type="button" aria-label="缩小地图" onClick={() => zoomAt(1 / 1.4)}>−</button>
+          <button type="button" aria-label="重置地图" onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>
+        </div>
+        {/* Doraemon 定制：悬停时右下角显示对应国家与总节点数（在线/总数）；
+            国家中文+代码（如 印度 IN），绿色统计串用英文（2/2 online · 2 nodes）。 */}
+        {hovered && (
+          <div className={`world-map-hover-info is-${hovered.state}`} aria-live="polite">
+            <span className="world-map-hover-name">{hovered.name} {hovered.code}</span>
+            <span className="world-map-hover-count">
+              {hovered.online}/{hovered.total} online · {hovered.total} {hovered.total === 1 ? "node" : "nodes"}
+            </span>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

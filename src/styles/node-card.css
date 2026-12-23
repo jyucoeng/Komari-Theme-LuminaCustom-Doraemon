@@ -1,0 +1,1286 @@
+/* 大卡、小卡与迷你卡共用的运维面板基底。层级依赖表面色与描边，不使用阴影、顶光或悬浮位移。 */
+.server-card,
+.compact-node-card,
+.mini-node-card {
+  position: relative;
+  /* 撑满网格行高。grid 的 stretch 落在外层的 .min-w-0 包装上，卡片自身是 height:auto，
+     所以同一行里内容多一点的卡片就会比邻居高出一截 —— 多任务延迟标签行(+30px)最明显，
+     标签/价格 chip 的差异也能造成 ±6px。撑满之后由各档卡片的末块 margin-top:auto 吸底，
+     富余空间落在图表与页脚之间，「在线 / 到期」这条横向扫描带才会齐平。 */
+  height: 100%;
+  background: var(--surface-a);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  /* Doraemon 定制：玻璃 backdrop-filter 与 content-visibility/paint containment 冲突
+     （会吞掉模糊），去掉两者让卡片真玻璃；33 张卡 blur 16px 现代设备可承受。 */
+  contain: layout style;
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+.server-card {
+  contain-intrinsic-size: auto 360px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.server-card::before,
+.compact-node-card::before,
+.mini-node-card::before {
+  content: none;
+}
+.server-card {
+  cursor: pointer; /* Doraemon 定制：整卡可点进详情 */
+}
+.server-card:hover,
+.compact-node-card:hover,
+.mini-node-card:hover {
+  border-color: var(--status-success);
+  background: color-mix(in srgb, var(--hover-bg-a) 38%, var(--surface-a));
+}
+
+/* Doraemon 定制：离线效果以当前面板（原自定义 Body 调好）为准——只有
+   .offline-overlay 磨砂蒙版 + 红色「已离线」大字 + 离线时间（见文件末尾）。
+   原主题自带的离线卡样式（红底红框、内容降饱和压暗、红标题）已去掉，
+   卡片底色/边框/标题与在线卡一致，蒙版下内容保持原样透出。 */
+
+.server-card-content {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 16px;
+  gap: 10px;
+}
+
+.server-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.server-card-title-block {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.server-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.server-card-title-link {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color 160ms ease;
+}
+.server-card-title-link:hover {
+  color: var(--progress-cpu);
+}
+
+.server-card-detail-link {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: 0;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    outline-color 160ms ease;
+}
+.server-card-detail-link:hover {
+  color: var(--progress-cpu);
+  background: var(--fill-tertiary);
+}
+
+.server-card-detail-link:focus-visible,
+.server-card-title-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Doraemon 定制（参考站 卡片）：状态点与标题行右侧系统图标+国旗。 */
+.server-status-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--status-offline);
+}
+.server-status-dot[data-online="true"] {
+  background: var(--status-success);
+}
+.server-card-title-icons {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+.server-card-title-icons .server-card-detail-link {
+  width: auto;
+  height: auto;
+}
+.server-card-uptime-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px; /* Doraemon 定制：在线徽标与价格/标签胶囊同高 22px */
+  min-height: 22px;
+  border-radius: 999px;
+  background: var(--fill-tertiary);
+  padding: 0 0.58rem;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.server-card-subtitle {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  height: 22px; /* Doraemon 定制：分组胶囊与价格/标签同高 22px */
+  min-height: 22px;
+  align-items: center;
+  margin: 0;
+  border-radius: 8px;
+  background: var(--tag-gray-bg);
+  padding: 0 0.58rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tag-gray-fg);
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.server-card-subtitle-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Doraemon 定制：IPv4/IPv6 双栈标识，参考 参考站 节点详情页标签——
+   翡翠绿字、极淡薄荷绿半透明底、1px 浅绿描边、小圆角；仅字样，不显示真实 IP。
+   首页卡片与详情页共用同一组件/样式。 */
+.ip-stack-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  border: 1px solid rgba(16, 163, 127, 0.28);
+  background: rgba(16, 163, 127, 0.08);
+  color: #10a37f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* 深色玻璃卡上翡翠绿原色偏暗，提亮一档保证可读，底/描边仍是同色系半透明。 */
+:root[data-appearance="dark"] .ip-stack-badge {
+  border-color: rgba(45, 212, 168, 0.38);
+  background: rgba(16, 163, 127, 0.16);
+  color: #2dd4a8;
+}
+
+.server-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.server-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Doraemon 定制：指标标签旁口径小标签（如「流量 · max」，后台英文原始值）——弱化小字，
+   四视图共用；不换行、固定不缩，右侧百分比照常靠右不被挤压。 */
+.metric-label-note {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.metric-detail {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 13px;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 0;
+}
+
+.metric-detail[data-empty="true"] {
+  opacity: 0;
+}
+
+/* Doraemon 定制：分段方块式进度条原样样式——18 段、段间 2px 缝、
+   8px 高、2px 圆角（硬停止渐变填充 + repeating mask 切段）；
+   指标内容仍用现在的（CPU/内存/硬盘/流量），只样式对齐。 */
+.metric-track {
+  height: 8px;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--metric-track-color) 0,
+    var(--metric-track-color) var(--metric-track-fill, 0%),
+    var(--progress-bg) var(--metric-track-fill, 0%),
+    var(--progress-bg) 100%
+  );
+  -webkit-mask: repeating-linear-gradient(
+    to right,
+    #000 0,
+    #000 calc((100% + 2px) / 18 - 2px),
+    transparent calc((100% + 2px) / 18 - 2px),
+    transparent calc((100% + 2px) / 18)
+  );
+  mask: repeating-linear-gradient(
+    to right,
+    #000 0,
+    #000 calc((100% + 2px) / 18 - 2px),
+    transparent calc((100% + 2px) / 18 - 2px),
+    transparent calc((100% + 2px) / 18)
+  );
+}
+
+/* 大卡分区使用一套连续节奏，避免每个数据块都变成小卡片。 */
+.server-card-stack > .card-metric-section + .card-metric-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Doraemon 定制（参考站 卡片）：拆分式毛玻璃——不是整段一块，而是
+   速率/累计/到期三列各一个小块、延迟与丢包各一个小块，块间留缝，
+   整卡底色透出来。子块只比卡底略亮、淡描边、圆角 10px。 */
+/* Doraemon 定制：选择器权重必须压过上面分区的通用分隔线规则，否则
+   网速块上方、TCP 行上方会多出一条线，与连接行自己的横线叠成两三条；
+   TCP 行上方只留连接行那一条横线（四视图统一）。 */
+.server-card-stack > .card-metric-section.server-speed-grid,
+.server-card-stack > .card-metric-section.server-health-glass {
+  border-top: none;
+  padding-top: 0;
+}
+.server-speed-col,
+.server-health-block {
+  border-radius: 10px;
+  /* 块中块毛玻璃：专用变量（见 index.css --glass-sub-*）。 */
+  background: var(--glass-sub-bg);
+  border: 1px solid var(--glass-sub-border);
+  box-shadow: var(--glass-sub-shadow);
+  backdrop-filter: var(--glass-sub-filter);
+  -webkit-backdrop-filter: var(--glass-sub-filter);
+}
+.server-speed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.server-speed-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.server-speed-col > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.server-speed-total {
+  color: var(--text-secondary);
+}
+/* Doraemon 定制：到期/剩余标签紧贴图标在左、数字在右。 */
+.server-speed-col > span.server-billing-row {
+  justify-content: space-between;
+}
+.server-billing-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+/* Doraemon 定制：网速/流量/到期显隐弹性——列数由 data-block-count 在 CSS 里决定
+   （1 块整行、2 块各半、3 块各三分之一），不用内联 style：内联列数会压过
+   手机媒体查询的两列规则，3 块时末块跨列只占左约 60%、流量 GB 被切（真机实测）。
+   只剩 1 块时块内两行改左右并排各占一半，不再上下堆在整行左侧留大片空白。 */
+.server-speed-grid[data-block-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.server-speed-grid[data-block-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.server-speed-grid[data-block-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.server-speed-grid[data-block-count="1"] .server-speed-col {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+}
+.server-speed-grid[data-block-count="1"] .server-speed-col > span {
+  flex: 1 1 0;
+}
+.server-speed-grid[data-block-count="2"] .server-speed-col {
+  padding: 8px 12px;
+}
+/* Doraemon 定制：连接行在延迟毛玻璃块内顶部，与下方三网胶囊/延迟区间隔 8px。 */
+.server-health-glass > .server-connections-line + .server-health-section {
+  margin-top: 8px;
+}
+/* Doraemon 定制：TCP/UDP 连接行上方一条横线隔开，四视图统一。 */
+.server-connections-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.traffic-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.traffic-stat-head,
+.traffic-stat-foot,
+.server-health-head,
+.server-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.traffic-stat-label,
+.server-health-label,
+.server-card-meta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.traffic-stat-value {
+  flex: 0 0 auto;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.traffic-stat-trend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.traffic-dot-strip {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 10px;
+}
+
+.traffic-stat-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.traffic-stat-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.traffic-stat-live[data-live="false"] {
+  color: var(--status-offline);
+}
+
+.traffic-stat-live[data-live="false"] .traffic-stat-live-dot {
+  animation: none;
+  opacity: 0.6;
+}
+
+.traffic-stat-unit,
+.server-health-unit,
+.server-card-meta-unit {
+  margin-left: 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.server-health-empty {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.server-health-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-elev) 56%, transparent);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.traffic-stat-foot {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.traffic-stat-total-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 流量配额:label + 剩余在左、used/limit 在右,单行;下方为 18 个 .traffic-quota-segment
+   分段,每段按位置由 trafficQuotaSegmentColor() 内联着色,点亮范围取决于 used fraction。 */
+.traffic-quota {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  /* 在 stack gap 之外额外加点上间距,避免「剩余流量」挤到「出站/入站」那行。 */
+  margin-top: 0;
+}
+
+.traffic-quota-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.traffic-quota-label {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.traffic-quota-label svg {
+  flex: 0 0 auto;
+  align-self: center;
+  color: inherit;
+}
+
+/* 剩余值与 used/limit 文本同样式(同字号/字重/弱化色、不加粗),让整行不喧宾夺
+   主,heat 配色只由进度条承载。 */
+.traffic-quota-remain {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.traffic-quota-usage {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.traffic-quota-track {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 每段一个纯色块,按其绝对位置着色(green→amber→red);used 比例到达则上色,否则
+   用中性轨道色 —— 由 NodeTrafficQuota 经 trafficQuotaSegmentColor() 内联设置。用纯色
+   块(而非平滑 gradient)得到清晰的阶梯式油表读数;2px flex gap 即段间间隙。 */
+.traffic-quota-segment {
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px;
+}
+
+.server-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Doraemon 定制：延迟/丢包两小块之间只留 8px 缝，与上方三列一致。 */
+  gap: 8px;
+}
+
+/* 多任务标签独占健康分区的第一行(跨延迟/丢包两列),不挤压柱状图宽度。 */
+.server-health-tabs {
+  margin-bottom: 8px;
+}
+
+/* 24 小时历史条:整宽一条,96 格才有足够的水平分辨率;放在健康区之下、页脚之上。
+   它在 .server-card-stack 内,而页脚在 stack 之外,所以不影响页脚的 margin-top:auto 吸底。 */
+.server-history-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.server-history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.server-history-ratio {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.node-history-strip {
+  width: 100%;
+  min-width: 0;
+}
+
+.node-history-canvas {
+  display: block;
+  width: 100%;
+}
+
+.server-health-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  /* Doraemon 定制：延迟/丢包各成小块，内边距与速度三列小块一致。 */
+  padding: 8px 10px;
+}
+
+.server-health-chart-wrap {
+  position: relative;
+}
+
+.server-health-tooltip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 16;
+  min-width: 140px;
+  max-width: 220px;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 86%, black 14%);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-elev) 98%, black 2%);
+  box-shadow:
+    0 20px 40px -22px rgba(0, 0, 0, 0.72),
+    0 8px 18px -14px rgba(0, 0, 0, 0.5);
+  padding: 9px 10px;
+  backdrop-filter: blur(14px);
+}
+
+.server-health-value,
+.server-card-meta-value {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+.health-bar-row {
+  display: block;
+  width: 100%;
+  height: 18px;
+}
+
+/* 「需要关注」标记。四种卡片布局与列表行共用:左缘一条竖色条 + 极淡的整体染色。
+   刻意不用边框或角标 —— 卡片已经有一堆彩色进度条,再加边框会
+   和它们打架;左缘竖条在网格里能顺着一列扫下来,是最省视觉预算的"这几台要看"信号。
+   只有一档:离线不算异常(见 nodeAttention.ts 的 AttentionLevel),所以不需要靠色相分级。 */
+.server-card[data-attention],
+.compact-node-card[data-attention],
+.mini-node-card[data-attention],
+.node-list-row[data-attention] {
+  position: relative;
+  --attention-accent: var(--status-warning, hsl(38 92% 50%));
+}
+
+.server-card[data-attention]::after,
+.compact-node-card[data-attention]::after,
+.mini-node-card[data-attention]::after,
+.node-list-row[data-attention]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--attention-accent);
+  pointer-events: none;
+}
+
+/* 卡片加一层极淡的整体染色;列表行本身是透明底,染色会盖掉斑马纹和 hover,只留左缘竖条。 */
+.server-card[data-attention],
+.compact-node-card[data-attention],
+.mini-node-card[data-attention] {
+  background: color-mix(in srgb, var(--attention-accent) 4%, var(--surface-a));
+}
+
+/* 「需要关注」的可见原因条 —— 置顶后一眼能看出为什么被顶上来,不用 hover 等 tooltip。
+   三种卡片都是 padding 内收的 flex 列(大卡 content 18px/紧凑卡 14px/迷你卡 13px,卡片本体
+   overflow: hidden):负外边距把胶囊纵向压进既有 gap、横向拉到卡片边缘,全宽一条不会打断
+   指标扫读,也不额外占高。左缘的 3px 竖条与文字自然衔接。
+   列表行里的节点列没有横向 padding,负外边距收零,降级为节点名上方的一行小胶囊。 */
+.attention-reasons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  /* 横向出血只到边框内侧(13px = 18px padding − 4px 圆角留白 − 1px 边框),不全宽压过圆角。
+     上下负边距把胶囊压进卡片既有 gap,不额外占高。 */
+  margin: -8px -13px -8px;
+  border-radius: 8px;
+  padding: 4px 10px 4px 13px;
+  background: color-mix(in srgb, var(--status-warning, hsl(38 92% 50%)) 11%, transparent);
+  color: color-mix(in srgb, var(--status-warning, hsl(38 92% 50%)) 62%, var(--text-primary));
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.compact-node-card .attention-reasons {
+  /* 9px = 14px padding − 4px 留白 − 1px 边框。 */
+  margin: -4px -9px -4px;
+}
+
+.mini-node-card .attention-reasons {
+  /* 8px = 13px padding − 4px 留白 − 1px 边框。 */
+  margin: -3px -8px -3px;
+}
+
+.node-list-node .attention-reasons {
+  align-self: stretch;
+  margin: 0 0 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 6px;
+}
+
+.attention-reasons svg {
+  flex: none;
+}
+
+.attention-reasons > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 多任务延迟标签(三网延迟)。四种卡片布局共用同一套类名,只用 data-size 调字号,
+   保证“电信 / 联通 / 移动”在大卡、小卡、迷你卡、列表里读起来是同一个控件。 */
+.ping-task-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ping-task-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: transparent;
+  /* 底部多留 2px 给丢包色条(::after),文字不会压在色条上。 */
+  padding: 2px 6px 4px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+/* 丢包热力色条:绿=无丢包、黄/红=有丢包、轨道色=无样本。常驻但不占宽度,
+   于是"哪条线路在丢包"一眼扫得出来,而标签宽度与只显示延迟时完全一致。 */
+.ping-task-tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--ping-task-loss, var(--progress-bg));
+  opacity: 0.9;
+}
+
+.ping-task-tab:hover {
+  background: var(--hover-bg);
+}
+
+.ping-task-tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--status-info) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.ping-task-tab.is-active {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--hover-bg) 76%, transparent);
+  color: var(--text-secondary);
+}
+
+/* 触控设备加大命中区，避免多任务标签挤在一起时误点。 */
+@media (pointer: coarse), (max-width: 720px) {
+  .ping-task-tab {
+    min-height: 32px;
+    padding: 5px 8px 7px;
+    touch-action: manipulation;
+  }
+
+  .ping-task-tabs[data-size="small"] .ping-task-tab {
+    min-height: 30px;
+    padding: 4px 7px 6px;
+  }
+}
+
+.ping-task-tab-label {
+  min-width: 0;
+  max-width: 5.5rem;
+  overflow: hidden;
+  font-weight: 620;
+  text-overflow: ellipsis;
+}
+
+.ping-task-tab-value {
+  font-weight: 700;
+  /* 未选中任务的值也保持可读:颜色由内联的延迟热力色覆盖,这里只兜底无样本情况。 */
+  color: var(--text-secondary);
+}
+
+.ping-task-tab-value small {
+  margin-left: 1px;
+  font-size: 0.82em;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+/* 只在真的丢包时渲染(见 LOSS_TEXT_THRESHOLD),所以这里不为常态的 "0.0%" 预留宽度。 */
+.ping-task-tab-loss {
+  margin-left: 1px;
+  font-weight: 700;
+}
+
+.ping-task-tab-loss small {
+  margin-left: 1px;
+  font-size: 0.82em;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.ping-task-tabs[data-size="small"] .ping-task-tab {
+  gap: 3px;
+  border-radius: 6px;
+  padding: 1px 5px 3px;
+  font-size: 9.5px;
+}
+
+.ping-task-tabs[data-size="small"] .ping-task-tab-label {
+  max-width: 4.25rem;
+}
+
+.server-card-footer {
+  /* 吸底：卡片被撑到行高后，富余空间全部落在这条分隔线之上。 */
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.server-card-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* 标签行 — 无上边框,pill 紧贴 footer meta 行之后 */
+.dstatus-tags-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.375rem;
+  overflow: hidden;
+  padding-top: 0.125rem;
+}
+
+.dstatus-tags-measure {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  width: max-content;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dstatus-tag-chip {
+  /* 可收缩:单个超宽标签(无标签能完整放下时保留)会省略号截断到行宽而非溢出;
+     能放下的标签永不收缩,因为 measure 阶段已保证其总宽度放得下。 */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 10rem;
+  border: 1px solid var(--tag-border, color-mix(in srgb, var(--tag-fg) 14%, transparent)); /* Doraemon 定制：天青标签描边，其余标签淡描边 */
+  border-radius: 999px; /* Doraemon 定制：标签胶囊全圆角 */
+  /* Doraemon 定制：与价格/在线徽标同高 22px，上下内边距清零靠 flex 居中。 */
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 0.62rem;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.01em;
+}
+
+.dstatus-price-chip {
+  /* Doraemon 定制：价格/免费参考 参考站——浅灰胶囊、灰字（如「¥168/一次性」
+     「免费」），紧跟在线徽章；实色底、无渐变/高光/文字阴影，玻璃卡上不反光，
+     灰字加深到 #4b5563 保证清晰。尺寸与在线徽章一致。 */
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* Doraemon 定制：币种图标与价格文字间距（列表/mini 有图标时） */
+  /* Doraemon 定制：写死 22px 与标签/在线徽标同高，不再 min-height 撑高。 */
+  height: 22px;
+  min-height: 22px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #e8eaed;
+  background-image: none;
+  box-shadow: none;
+  color: #4b5563;
+  text-shadow: none;
+  padding: 0 0.58rem; /* Doraemon 定制：上下内边距清零，高度由 height 22px 定 */
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dstatus-price-chip svg {
+  flex: 0 0 auto;
+  color: #6b7280;
+}
+
+/* Doraemon 定制：圆形币种图标（$ / ¥），迷你/列表价格仍用，与胶囊同色。 */
+.price-chip-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Doraemon 定制：深色才深灰底；浅色保持上方浅灰底。 */
+html[data-appearance="dark"] .dstatus-price-chip {
+  border-color: #3f4750;
+  background: #2a2f36;
+  background-image: none;
+  box-shadow: none;
+  color: #cbd5e1;
+  text-shadow: none;
+}
+
+html[data-appearance="dark"] .dstatus-price-chip svg {
+  color: #9ca3af;
+}
+
+/* Doraemon 定制：免费绿色胶囊与收费灰色区分；实色底无渐变/高光/文字阴影，
+   玻璃卡上不反光。浅色淡绿底深绿字，深色深绿底亮绿字。 */
+.dstatus-price-chip.is-free {
+  border-color: #86c79b;
+  background: #d9f2e3;
+  color: #166534;
+}
+
+.dstatus-price-chip.is-free svg {
+  color: #15803d;
+}
+
+html[data-appearance="dark"] .dstatus-price-chip.is-free {
+  border-color: #2f7d4f;
+  background: #14532d;
+  color: #c8f7d4;
+}
+
+html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
+  color: #4ade80;
+}
+
+@media (max-width: 720px) {
+  .server-card-content {
+    padding: 16px;
+  }
+
+  /* 卡片内边距收窄时原因条同步收窄(11px = 16px padding − 4px 留白 − 1px 边框)。 */
+  .server-card .attention-reasons {
+    margin-left: -11px;
+    margin-right: -11px;
+  }
+
+  .server-card-title-link {
+    font-size: 15px;
+  }
+
+  .server-speed-grid {
+    gap: 8px;
+    font-size: 11px;
+  }
+  .server-health-grid {
+    gap: 12px;
+  }
+}
+
+/* ─── Doraemon 定制：柱子 tooltip（参考站 样式） ───
+   两行居中（HH:MM:SS + 数值），近纯白底约 95% 不透明、淡灰描边、
+   圆角 7px、柔和浅阴影、无箭头；柱子正上方居中，底边距柱顶约 5px
+   （柱带高 23px、hover 柱 22.4px 居中，bottom 100%+5px 即约 5px）。
+   深色主题深底白字，形状排版一致。 */
+.ping-bucket-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  z-index: 16;
+  transform: translateX(-50%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #222222;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  /* 100.0% 等长数值不能被时间行宽度截断：按内容撑宽并给足最小宽度。 */
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 104px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 14px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+:root[data-appearance="dark"] .ping-bucket-tooltip {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(24, 24, 27, 0.95);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* 时间行深灰（深色主题随容器转白）；第二行圆点+数值同为柱子色标颜色。 */
+.ping-bucket-tooltip-time,
+.ping-bucket-tooltip-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.ping-bucket-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ping-bucket-tooltip-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+/* ─── Doraemon 定制：离线磨砂蒙版（原自定义 Body 第 12–15 项原生搬入） ───
+   整块蒙版：毛玻璃四边拉满整卡、与卡片外框一样大，不再做内嵌块中块；
+   节点名称、分组胶囊、标签胶囊抬到蒙版上方保持清晰，其余内容都在蒙版下
+   （在线天数/IPv4/IPv6/价格等胶囊离线时不渲染）。浅色灰蓝磨砂、深色深磨砂；
+   中央红色粗体「已离线」+ 离线开始时间。
+   颜色/透明度/模糊/圆角/内缩/大字均可在主题设置「离线卡片」改，
+   OfflineOverlay 把设置注入 --offline-* 变量，这里只留当前值作兜底。 */
+/* Doraemon 定制：在线淡鼠尾草绿边框、离线同等柔和的砖红边框（色值见
+   tokens.css 的 --card-status-*-border，浅/深两套），不改布局只换边框色
+   +内描边+外描边；内/外描边按边框色比例稀释，三层叠加也不扎眼。
+   选择器加 :root 压过 surface.css 的玻璃边框规则。 */
+:root .server-card:not(.is-offline),
+:root .compact-node-card:not(.is-offline),
+:root .mini-node-card:not(.is-offline) {
+  border-color: var(--card-status-online-border);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-status-online-border) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-status-online-border) 22%, transparent);
+}
+/* Doraemon 定制：在线卡 hover 边框略加深（仍是柔和绿），并保留 surface.css
+   的 hover 光晕；选择器权重高于 surface 的 hover 规则（含深色白框），
+   深色 hover 光晕单独换深色版。 */
+:root .server-card:not(.is-offline):hover,
+:root .compact-node-card:not(.is-offline):hover,
+:root .mini-node-card:not(.is-offline):hover {
+  border-color: var(--card-status-online-border-hover);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 22%, transparent),
+    0 14px 42px rgba(31, 38, 135, 0.2),
+    0 0 24px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+:root[data-appearance="dark"] .server-card:not(.is-offline):hover,
+:root[data-appearance="dark"] .compact-node-card:not(.is-offline):hover,
+:root[data-appearance="dark"] .mini-node-card:not(.is-offline):hover {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 22%, transparent),
+    0 14px 42px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+/* Doraemon 定制：离线卡边框必须红色、不带绿——surface.css 的 hover 规则
+   （:root .server-card:hover，权重更高）会把边框染成在线绿，鼠标停在离线卡上
+   就出现绿框；这里选择器加 :root 并覆盖 hover（含深色 hover 的白框），
+   权重压过 hover 规则，离线卡任何状态都是柔和红框+红内描边，
+   柔和程度与在线绿一致，hover 略加深但不比在线更扎眼。 */
+:root .server-card.is-offline,
+:root .compact-node-card.is-offline,
+:root .mini-node-card.is-offline {
+  border-color: var(--card-status-offline-border);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-status-offline-border) 22%, transparent);
+}
+:root .server-card.is-offline:hover,
+:root .compact-node-card.is-offline:hover,
+:root .mini-node-card.is-offline:hover,
+:root[data-appearance="dark"] .server-card.is-offline:hover,
+:root[data-appearance="dark"] .compact-node-card.is-offline:hover,
+:root[data-appearance="dark"] .mini-node-card.is-offline:hover {
+  border-color: var(--card-status-offline-border-hover);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 22%, transparent),
+    0 14px 42px rgba(31, 38, 135, 0.2),
+    0 0 24px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+:root[data-appearance="dark"] .server-card.is-offline:hover,
+:root[data-appearance="dark"] .compact-node-card.is-offline:hover,
+:root[data-appearance="dark"] .mini-node-card.is-offline:hover {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 22%, transparent),
+    0 14px 42px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.offline-overlay {
+  position: absolute;
+  left: var(--offline-mask-inset, 0px);
+  right: var(--offline-mask-inset, 0px);
+  bottom: var(--offline-mask-inset, 0px);
+  top: var(--offline-mask-top, 0px);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--offline-mask-radius, 14px);
+  background: var(--offline-mask-bg, rgba(203, 213, 225, 0.88));
+  /* 整块蒙版贴合外框，不再描内嵌边框；外框红边由卡片本身承担。 */
+  border: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 24px rgba(100, 116, 139, 0.28);
+  backdrop-filter: blur(var(--offline-mask-blur, 10px)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--offline-mask-blur, 10px)) saturate(140%);
+  pointer-events: none;
+}
+
+:root[data-appearance="dark"] .offline-overlay {
+  /* 深色整块蒙版只换背景/模糊，同样不描内嵌边框。 */
+  background: var(--offline-mask-bg-dark, rgba(15, 23, 42, 0.88));
+  backdrop-filter: blur(var(--offline-mask-blur-dark, 8px));
+  -webkit-backdrop-filter: blur(var(--offline-mask-blur-dark, 8px));
+}
+
+/* Doraemon 定制：离线卡蒙版（z-index 8）上方只清晰露出名称、分组胶囊和
+   标签胶囊，一眼能认出是哪台、哪个分组、什么标签；不再整行抬升——在线天数、
+   IPv4/IPv6、价格/免费等其余胶囊离线时直接不渲染、不占位，分组+标签
+   自动顶到行首。在线卡完全
+   不受影响，胶囊顺序与显示不动。大卡标签在底部标签行（测量行除外，它本就
+   隐藏），小视图/mini 标签在只装标签的轨道里，整轨道抬升不带其它胶囊。
+   这些元素祖先都不建堆叠上下文，position+z-index 9 即可压过蒙版。 */
+.server-card.is-offline .server-card-title-row,
+.server-card.is-offline .server-card-subtitle,
+.server-card.is-offline .dstatus-tags-row:not(.dstatus-tags-measure),
+.compact-node-card.is-offline .compact-node-header,
+.compact-node-card.is-offline .compact-node-subtitle,
+.compact-node-card.is-offline .compact-node-tag-lane,
+.mini-node-card.is-offline .mini-node-header,
+.mini-node-card.is-offline .server-card-subtitle,
+.mini-node-card.is-offline .mini-node-tag-lane {
+  position: relative;
+  z-index: 9;
+}
+
+.offline-overlay-text {
+  /* Doraemon 定制：大字加白色光晕，在加深的蒙版上更清晰。 */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 12px rgba(255, 255, 255, 0.55);
+  color: var(--offline-text-color, #dc2626);
+  font-size: var(--offline-text-size, 30px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  line-height: 1.1;
+}
+
+.offline-overlay-since {
+  color: var(--offline-text-color, #dc2626);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  opacity: 1;
+}
+
+:root[data-appearance="dark"] :is(.offline-overlay-text, .offline-overlay-since) {
+  /* 深色蒙版上不用白色光晕，避免大字发虚。 */
+  text-shadow: none;
+}
+
+/* Doraemon 定制：手机大卡适配（≤560px）——网速/流量/到期 3 块改 2 列+末块跨列，
+   三网胶囊整宽三等分，连接行可换行，指标副信息缩小不切。 */
+@media (max-width: 560px) {
+  .server-card-content { padding: 13px; gap: 9px; }
+  .server-metric-grid { gap: 11px 14px; }
+  .metric-detail { font-size: 10px; }
+  /* 手机 3 块整宽：前 2 块各占 50% 等分、到期块跨整行；网格本身整宽。 */
+  .server-speed-grid { width: 100%; }
+  .server-speed-grid[data-block-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .server-speed-grid[data-block-count="3"] .server-speed-col:last-child { grid-column: span 2; }
+  .server-speed-col { padding: 8px; font-size: 11px; overflow: visible; text-overflow: clip; }
+  .server-speed-col > span { overflow: visible; text-overflow: clip; }
+  .server-connections-line { flex-wrap: wrap; gap: 6px 14px; white-space: normal; }
+  .server-health-tabs .ping-task-tabs,
+  .server-card .ping-task-tabs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px;
+  }
+  .server-card .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
+  .server-card .ping-task-tab-label { max-width: none; }
+  .server-health-grid { gap: 8px; }
+  .server-health-block { padding: 8px; }
+  .server-health-value { font-size: 14px; }
+  .server-card-meta-grid { gap: 14px; }
+  .traffic-quota-head { flex-wrap: wrap; gap: 4px 10px; }
+}
