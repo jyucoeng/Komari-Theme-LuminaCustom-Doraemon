@@ -15,16 +15,27 @@ body::before {
      不会在滚动中途重算——那次重算正是缩放抖动的来源。 */
   width: 100vw;
   height: 100vh;
-  background-image: var(--bg-image-desktop, none);
-  background-size: var(--bg-size, cover);
-  background-position: var(--bg-position, center);
-  background-repeat: no-repeat;
+  /* Doraemon 定制 v1.0.19：纯色氛围层（点阵+顶光+纵向渐变）也画在这张固定
+     全屏层上、背景图之下。原先画在 <html> 上且渐变只给 100vh 高，长页滚过
+     一屏后渐变结束、露出浅底色，出现上深下浅的半截横线断层；固定层随视口
+     走，渐变/点阵全程连续无断层。有背景图时图片盖住氛围层，与原行为一致。
+     深色 --canvas-glow 只有一层，多给的 size/repeat/position 自动忽略。 */
+  background-image:
+    var(--bg-image-desktop, none),
+    var(--canvas-noise, none),
+    var(--canvas-glow, none);
+  background-size: var(--bg-size, cover), 24px 24px, 100% 100%, 100% 100%;
+  background-position: var(--bg-position, center), 0 0, center top, center top;
+  background-repeat: no-repeat, repeat, no-repeat, no-repeat;
   pointer-events: none;
 }
 
 @media (max-width: 720px) {
   body::before {
-    background-image: var(--bg-image-mobile, var(--bg-image-desktop, none));
+    background-image:
+      var(--bg-image-mobile, var(--bg-image-desktop, none)),
+      var(--canvas-noise, none),
+      var(--canvas-glow, none);
   }
 }
 
