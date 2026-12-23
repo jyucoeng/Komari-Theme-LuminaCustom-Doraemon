@@ -168,7 +168,8 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).not.toContain("height: clamp(240px, 24vw, 300px)");
     expect(homeCss).not.toContain(".world-map-svg { width: 150%;");
     // 地图自由缩放：触摸手势接管 + 缩放按钮。
-    expect(homeCss).toContain(".world-map-svg { touch-action: none; cursor: grab; }");
+    expect(homeCss).toContain(".world-map-svg { touch-action: pan-y; cursor: default; }"); // v1.0.30 未放大手机可滚过地图
+    expect(homeCss).toContain(".world-map-svg.is-zoomed { touch-action: none; cursor: grab; }");
     // v1.0.17：桌面缩放按钮竖排放在左下信息块上方（南太平洋空区），
     // 信息块保持左下不挪，两者错开不重叠。
     expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 86px; display: flex; flex-direction: column;");

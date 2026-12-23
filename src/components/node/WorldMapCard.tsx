@@ -1,6 +1,10 @@
 // Doraemon 定制：首页世界地图点亮卡（真实国家轮廓 + 有节点国家整块
 // 高亮 + 地区呼吸发光点；悬停国家/发光点时左下角显示国家与节点数）。
 // 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
+// Doraemon 定制 v1.0.30：国家路径/节点点不设 tabIndex——tabIndex=-1 仍可被
+// 点击聚焦，浏览器按国家包围盒画矩形 focus 蓝框（美国横跨整图）；保留
+// focusable="false"，CSS 再兜底 outline:none。原生 <title> 提示一并去掉，
+// 避免与左下角信息块重复弹两个提示。
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { HomeNodeSummary } from "@/services/wsStore";
 import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, starPoints, type WorldMapRegion } from "@/utils/worldMap";
@@ -32,7 +36,7 @@ export function WorldMapCard({
   const hoveredUnlit = !hovered && hoveredCode && WORLD_ALL_COUNTRY_PATHS[hoveredCode]
     ? { code: hoveredCode, name: countryDisplayName(hoveredCode), englishName: countryEnglishName(hoveredCode) }
     : undefined;
-  const label = (r: WorldMapRegion) => `${r.name} ${countryEnglishName(r.code)}, ${r.code}：${r.online}/${r.total} 在线`;
+  const regionByCode = useMemo(() => new Map(regions.map((r) => [r.code, r])), [regions]);
   // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
   // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
@@ -52,6 +56,11 @@ export function WorldMapCard({
   const stretchY = viewH / 395;
   const svgRef = useRef<SVGSVGElement>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  // Doraemon 定制 v1.0.30：记录每个指针的按下位置，拖动阈值按累计位移判定
+  // （此前按单次 move 位移判定，慢拖每步 <2px 永不触发，松手误选国家）。
+  const pointerStartsRef = useRef(new Map<number, { x: number; y: number }>());
+  const zoomRef = useRef(zoom);
+  useEffect(() => { zoomRef.current = zoom; }, [zoom]);
   const pinchRef = useRef<{ dist: number; k: number } | null>(null);
   const dragMovedRef = useRef(false);
   const clampZoom = (k: number, x: number, y: number) => {
@@ -78,25 +87,41 @@ export function WorldMapCard({
     return { x: pt.x, y: pt.y };
   };
   // 滚轮缩放要阻止页面滚动，React onWheel 是 passive，必须原生非 passive 监听。
+  // Doraemon 定制 v1.0.30：已到缩放上下限（或横向滚轮 deltaY=0）时不拦截，
+  // 页面可正常滚过地图（此前 k=1 向下滚被吞，鼠标停在地图上滚不动页面）；
+  // 依赖 viewH，跨手机/桌面断点后焦点与钳制不再用旧高度。
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     const onWheel = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+      const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15;
+      const targetK = Math.min(4, Math.max(1, zoomRef.current.k * factor));
+      if (targetK === zoomRef.current.k) return;
       event.preventDefault();
       const focal = toViewBox(event.clientX, event.clientY);
-      zoomAt(event.deltaY < 0 ? 1.15 : 1 / 1.15, focal.x, focal.y);
+      zoomAt(factor, focal.x, focal.y);
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onWheel);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [viewH]);
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
+    // 右键/中键不参与拖动与选中。
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (pointersRef.current.size === 0) dragMovedRef.current = false;
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    dragMovedRef.current = false;
+    pointerStartsRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointersRef.current.size === 2) {
       const [a, b] = [...pointersRef.current.values()];
-      pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: zoom.k };
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchRef.current = dist > 0 ? { dist, k: zoom.k } : null;
+      // 双指手势松手不触发国家选中。
+      dragMovedRef.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
+    } else if (pointersRef.current.size > 2) {
+      pinchRef.current = null;
+      dragMovedRef.current = true;
     }
     // 单指/鼠标不立即 capture：否则 click 被重定向到 svg，点国家联动不触发；
     // 拖动超阈值时在 move 里再 capture。
@@ -105,7 +130,7 @@ export function WorldMapCard({
     const prev = pointersRef.current.get(event.pointerId);
     if (!prev) return;
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointersRef.current.size === 2 && pinchRef.current) {
+    if (pointersRef.current.size === 2 && pinchRef.current && pinchRef.current.dist > 0) {
       // 双指捏合：距离比决定缩放倍数，中点为焦点。
       const [a, b] = [...pointersRef.current.values()];
       const dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -118,25 +143,41 @@ export function WorldMapCard({
       dragMovedRef.current = true;
       return;
     }
-    if (pointersRef.current.size === 1 && zoom.k > 1) {
-      // 单指/鼠标拖动平移（屏幕像素换算 viewBox 单位）。
-      // 用 CTM 实际比例换算（meet 留边时 rect 宽不等于地图宽），拖动 1:1 跟手。
-      const ctm = event.currentTarget.getScreenCTM();
-      const scale = ctm && ctm.a !== 0 ? 1 / ctm.a : 1000 / event.currentTarget.getBoundingClientRect().width;
-      const dx = (event.clientX - prev.x) * scale;
-      const dy = (event.clientY - prev.y) * scale;
-      if (Math.abs(event.clientX - prev.x) + Math.abs(event.clientY - prev.y) > 2) {
+    if (pointersRef.current.size === 1) {
+      // 累计位移超 6px 才算拖动：k=1 时拖过国家松手也不误选，
+      // 慢拖（每步小位移）同样能触发；未超阈值不平移，点击照常。
+      const start = pointerStartsRef.current.get(event.pointerId);
+      if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) {
         dragMovedRef.current = true;
         if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
           event.currentTarget.setPointerCapture(event.pointerId);
         }
       }
-      setZoom((z) => clampZoom(z.k, z.x + dx, z.y + dy));
+      if (dragMovedRef.current && zoom.k > 1) {
+        // 单指/鼠标拖动平移（屏幕像素换算 viewBox 单位）。
+        // 用 CTM 实际比例换算（meet 留边时 rect 宽不等于地图宽），拖动 1:1 跟手。
+        const ctm = event.currentTarget.getScreenCTM();
+        const scale = ctm && ctm.a !== 0 ? 1 / ctm.a : 1000 / event.currentTarget.getBoundingClientRect().width;
+        const dx = (event.clientX - prev.x) * scale;
+        const dy = (event.clientY - prev.y) * scale;
+        setZoom((z) => clampZoom(z.k, z.x + dx, z.y + dy));
+      }
     }
   };
   const endPointer = (event: React.PointerEvent<SVGSVGElement>) => {
     pointersRef.current.delete(event.pointerId);
-    if (pointersRef.current.size < 2) pinchRef.current = null;
+    pointerStartsRef.current.delete(event.pointerId);
+    if (pointersRef.current.size === 2) {
+      // 三指抬起一指后按剩余两指重建捏合基准，避免沿用旧基准跳变。
+      const [a, b] = [...pointersRef.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchRef.current = dist > 0 ? { dist, k: zoom.k } : null;
+    } else if (pointersRef.current.size < 2) {
+      pinchRef.current = null;
+      // 捏合后剩一指继续拖：起点重置到当前位置，不按旧起点误判。
+      const [remaining] = [...pointersRef.current.entries()];
+      if (remaining) pointerStartsRef.current.set(remaining[0], remaining[1]);
+    }
   };
   return (
     <article className="overview-card world-map-card" data-metric="world-map" aria-label="World Map">
@@ -158,7 +199,7 @@ export function WorldMapCard({
         {/* viewBox 与 worldLandPath / worldMap 投影一致：1000x395，纬度 84~-58 */}
         <svg
           ref={svgRef}
-          className="world-map-svg"
+          className={`world-map-svg${zoom.k > 1 ? " is-zoomed" : ""}`}
           viewBox={`0 0 1000 ${viewH}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
@@ -171,6 +212,13 @@ export function WorldMapCard({
             // 拖动/捏合后的 click 不触发国家选中。
             if (dragMovedRef.current) { event.stopPropagation(); dragMovedRef.current = false; }
           }}
+          onClick={(event) => {
+            // 点海洋/空白处清除悬停信息（触摸点按后信息块不残留）。
+            const target = event.target as Element;
+            if (target === event.currentTarget || target.classList.contains("world-map-land")) {
+              setHoveredCode(null);
+            }
+          }}
         >
           <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
           <g transform={`scale(1 ${stretchY})`}>
@@ -178,20 +226,25 @@ export function WorldMapCard({
           {/* Doraemon 定制 v1.0.11：全部国家悬停层（50m 轮廓，透明填充
               只接悬停）——没点亮悬停淡蓝灰+左下角显示国家名，点击不筛选；
               有节点国家由上层精细轮廓接管绿色高亮与点击筛选。 */}
-          {Object.entries(WORLD_ALL_COUNTRY_PATHS).map(([code, d]) => (
+          {Object.entries(WORLD_ALL_COUNTRY_PATHS).map(([code, d]) => {
+            const region = regionByCode.get(code);
+            // Doraemon 定制 v1.0.30：无精细轮廓的有节点国家（新补坐标的
+            // 卢森堡/冰岛等）由本层承担整块高亮/选中描边，不再只有发光点。
+            const regionClass = region && !WORLD_COUNTRY_PATHS[code]
+              ? ` is-region is-${region.state}${hoveredCode === code ? " is-hovered" : ""}${selectedRegion === code ? " is-selected" : ""}`
+              : "";
+            return (
             <path
               key={`all-${code}`}
               d={d}
-              className={`world-map-country-all${hoveredCode === code && !regions.some((r) => r.code === code) ? " is-hovered-unlit" : ""}`}
-              tabIndex={-1}
+              className={`world-map-country-all${hoveredCode === code && !region ? " is-hovered-unlit" : ""}${regionClass}`}
               focusable="false"
               onMouseEnter={() => setHoveredCode(code)}
               onMouseLeave={() => setHoveredCode(null)}
-              onClick={() => { if (regions.some((r) => r.code === code)) toggleRegion(code); }}
-            >
-              <title>{countryDisplayName(code)} {countryEnglishName(code)}, {code}</title>
-            </path>
-          ))}
+              onClick={() => { if (region) toggleRegion(code); }}
+            />
+            );
+          })}
           {/* Doraemon 定制：有节点国家整块高亮（在线绿/全离线红/未知灰），
               悬停整块或发光点都触发左下角信息块。 */}
           {regions.map((r) =>
@@ -200,14 +253,11 @@ export function WorldMapCard({
                 key={`country-${r.code}`}
                 d={WORLD_COUNTRY_PATHS[r.code]}
                 className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
-                tabIndex={-1}
                 focusable="false"
                 onMouseEnter={() => setHoveredCode(r.code)}
                 onMouseLeave={() => setHoveredCode(null)}
                 onClick={() => toggleRegion(r.code)}
-              >
-                <title>{label(r)}</title>
-              </path>
+              />
             ) : null,
           )}
           </g>
@@ -225,14 +275,12 @@ export function WorldMapCard({
             <g
               key={r.code}
               className={`world-map-point is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
-              tabIndex={-1}
               focusable="false"
               onMouseEnter={() => setHoveredCode(r.code)}
                 onMouseLeave={() => setHoveredCode(null)}
               onClick={() => toggleRegion(r.code)}
               transform={`translate(${r.x} ${r.y * stretchY}) scale(1 ${1 / stretchY})`}
             >
-              <title>{label(r)}</title>
               <circle cx={0} cy={0} r={16} className="world-map-halo" />
               {/* Doraemon 定制：点亮圆圈光晕外环 */}
               <circle cx={0} cy={0} r={11} className="world-map-ring" />
@@ -243,9 +291,9 @@ export function WorldMapCard({
         </svg>
         {/* Doraemon 定制：地图缩放按钮（放大/缩小/重置），桌面手机都可用。 */}
         <div className="world-map-zoom-controls">
-          <button type="button" aria-label="放大地图" onClick={() => zoomAt(1.4)}>+</button>
-          <button type="button" aria-label="缩小地图" onClick={() => zoomAt(1 / 1.4)}>−</button>
-          <button type="button" aria-label="重置地图" onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>
+          <button type="button" aria-label="放大地图" disabled={zoom.k >= 4} onClick={() => zoomAt(1.4)}>+</button>
+          <button type="button" aria-label="缩小地图" disabled={zoom.k <= 1} onClick={() => zoomAt(1 / 1.4)}>−</button>
+          <button type="button" aria-label="重置地图" disabled={zoom.k <= 1} onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>
         </div>
         {/* Doraemon 定制 v1.0.20：悬停弹层加长——首行「中文 英文全名, 代码」
             （如 俄罗斯 Russia, RU），次行节点数（暂无节点/在线统计）。 */}

@@ -400,15 +400,26 @@
   stroke: #3053d6;
   stroke-width: 1.6;
 }
+/* Doraemon 定制 v1.0.30：深色下选中描边此前被深色在线透明描边规则
+   （权重更高）盖掉，选中国家看不出；深色单独补一条更高权重。 */
+:root[data-appearance="dark"] .world-map-country.is-selected,
+:root[data-appearance="dark"] .world-map-country-all.is-region.is-selected {
+  stroke: #3053d6;
+  stroke-width: 1.6;
+}
 :root .world-map-point.is-selected .world-map-dot {
   stroke: #3053d6;
   stroke-width: 2.5;
 }
 :root .world-map-svg {
+  touch-action: pan-y;
+  cursor: default;
+}
+:root .world-map-svg.is-zoomed {
   touch-action: none;
   cursor: grab;
 }
-:root .world-map-svg:active {
+:root .world-map-svg.is-zoomed:active {
   cursor: grabbing;
 }
 /* 6 空状态清空按钮字号加大、触摸目标够大。 */

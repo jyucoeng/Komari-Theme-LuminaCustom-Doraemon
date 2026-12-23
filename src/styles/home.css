@@ -1764,14 +1764,34 @@
 .world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 30%); stroke: rgb(71 85 105 / 45%); }
 :root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }
 .world-map-country { cursor: pointer; }
+/* Doraemon 定制 v1.0.30：无精细轮廓的有节点国家由全部国家层高亮，
+   配色与精细轮廓层一致（在线悬停绿/全离线红/未知灰/选中深蓝描边）。 */
+.world-map-country-all.is-region { cursor: pointer; }
+.world-map-country-all.is-region.is-offline { fill: rgb(220 38 38 / 45%); stroke: rgb(220 38 38 / 85%); }
+.world-map-country-all.is-region.is-unknown { fill: rgb(148 163 184 / 45%); stroke: rgb(100 116 139 / 80%); }
+.world-map-country-all.is-region.is-hovered.is-online { fill: rgb(34 197 94 / 80%); stroke: rgb(22 163 74 / 95%); }
+.world-map-country-all.is-region.is-hovered.is-offline { fill: rgb(220 38 38 / 68%); }
+.world-map-country-all.is-region.is-hovered.is-unknown { fill: rgb(148 163 184 / 68%); }
+:root[data-appearance="dark"] .world-map-country-all.is-region.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
+.world-map-country-all.is-region.is-selected { stroke: #3053d6; stroke-width: 1.6; }
 /* Doraemon 定制：悬停发光点放大发光；左下角信息块显示国家与总节点数。 */
 .world-map-wrap { position: relative; }
 /* Doraemon 定制 v1.0.13：地图自由缩放——SVG 接管触摸手势（捏合/拖动）。
    v1.0.17：桌面缩放按钮改竖排小钮放左下南太平洋空区、国家信息块上方
    （信息块保持左下不挪；信息块高约 60px+底距 12px，按钮 bottom 82px
    错开不重叠，竖排宽 26px 贴左缘太平洋，不压南美洲/陆地）。 */
-.world-map-svg { touch-action: none; cursor: grab; }
-.world-map-svg:active { cursor: grabbing; }
+/* Doraemon 定制 v1.0.30：未放大时 touch-action: pan-y，手机手指在地图上
+   纵向滑动可正常滚动页面（此前 none 把整块地图变成滚动死区），双指捏合
+   仍走 pointer 事件；放大后才 none 接管拖动平移。抓手光标同理仅放大时。
+   地图内 SVG 元素点击聚焦不画矩形蓝框（全局 :focus-visible outline 对
+   SVG 按包围盒画框，美国横跨整图），缩放按钮在 SVG 外不受影响。 */
+.world-map-svg { touch-action: pan-y; cursor: default; }
+.world-map-svg.is-zoomed { touch-action: none; cursor: grab; }
+.world-map-svg.is-zoomed:active { cursor: grabbing; }
+.world-map-svg path:focus,
+.world-map-svg path:focus-visible,
+.world-map-svg g:focus,
+.world-map-svg g:focus-visible { outline: none; }
 /* Doraemon 定制 v1.0.20：弹层加长首行可能换行变高，缩放按钮微上移到 86px 仍在信息块上方不重叠。 */
 .world-map-zoom-controls { position: absolute; left: 12px; bottom: 86px; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
 /* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
@@ -1781,6 +1801,10 @@
 .world-map-zoom-controls button:hover { background: rgb(255 255 255 / 85%); border-color: rgb(100 116 139 / 55%); color: #0f172a; }
 .world-map-zoom-controls button:active { background: rgb(226 232 240 / 90%); }
 .world-map-zoom-controls button:focus-visible { outline: 2px solid #3053d6; outline-offset: 2px; }
+/* Doraemon 定制 v1.0.30：缩放按钮到上下限时禁用置灰，不再点了没反应。 */
+.world-map-zoom-controls button:disabled { opacity: 0.45; cursor: default; }
+.world-map-zoom-controls button:disabled:hover { background: rgb(255 255 255 / 55%); border-color: rgb(100 116 139 / 35%); color: #334155; }
+:root[data-appearance="dark"] .world-map-zoom-controls button:disabled:hover { background: rgb(255 255 255 / 12%); border-color: rgb(255 255 255 / 22%); color: #f1f5f9; }
 :root[data-appearance="dark"] .world-map-zoom-controls button { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 12%); color: #f1f5f9; box-shadow: 0 2px 8px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 18%); }
 :root[data-appearance="dark"] .world-map-zoom-controls button:hover { background: rgb(255 255 255 / 24%); border-color: rgb(255 255 255 / 40%); color: #ffffff; }
 :root[data-appearance="dark"] .world-map-zoom-controls button:active { background: rgb(255 255 255 / 32%); }

@@ -59,6 +59,21 @@ describe("worldMap", () => {
     expect(WORLD_COUNTRY_PATHS.US.length).toBeGreaterThan(10_000);
   });
 
+  it("v1.0.30 全部国家都有坐标：173 国节点都能点亮且点在 viewBox 内", () => {
+    for (const code of Object.keys(WORLD_ALL_COUNTRY_PATHS)) {
+      const [region] = aggregateWorldMapRegions([{ region: code, online: true }]);
+      expect(region?.code, code).toBe(code);
+      expect(region.x, code).toBeGreaterThanOrEqual(0);
+      expect(region.x, code).toBeLessThanOrEqual(1000);
+      expect(region.y, code).toBeGreaterThanOrEqual(0);
+      expect(region.y, code).toBeLessThanOrEqual(395);
+    }
+    // 此前漏掉的常见 VPS 地区：卢森堡/冰岛/爱沙尼亚/毛里求斯。
+    for (const code of ["LU", "IS", "EE", "MU"]) {
+      expect(aggregateWorldMapRegions([{ region: code, online: true }])).toHaveLength(1);
+    }
+  });
+
   it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {
     expect(countryEnglishName("RU")).toBe("Russia");
     expect(countryEnglishName("US")).toBe("United States");
