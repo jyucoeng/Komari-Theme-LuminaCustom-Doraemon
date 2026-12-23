@@ -1,5 +1,5 @@
 // Doraemon 定制：首页世界地图点亮卡（真实国家轮廓 + 有节点国家整块
-// 高亮 + 地区呼吸发光点；悬停国家/发光点时右下角显示国家与节点数）。
+// 高亮 + 地区呼吸发光点；悬停国家/发光点时左下角显示国家与节点数）。
 // 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { HomeNodeSummary } from "@/services/wsStore";
@@ -24,10 +24,10 @@ export function WorldMapCard({
   };
   const regions = useMemo(() => aggregateWorldMapRegions(nodes), [nodes]);
   const lit = regions.filter((r) => r.state === "online").length;
-  // Doraemon 定制：当前悬停的地区，右下角信息块与发光点放大共用。
+  // Doraemon 定制：当前悬停的地区，左下角信息块与发光点放大共用。
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const hovered: WorldMapRegion | undefined = regions.find((r) => r.code === hoveredCode);
-  // Doraemon 定制 v1.0.11：没点亮国家悬停也显示国家名（右下角信息块，
+  // Doraemon 定制 v1.0.11：没点亮国家悬停也显示国家名（左下角信息块，
   // 不跟随鼠标），淡蓝灰高亮与点亮绿色区分；点击不筛选。
   const hoveredUnlit = !hovered && hoveredCode && WORLD_ALL_COUNTRY_PATHS[hoveredCode]
     ? { code: hoveredCode, name: countryDisplayName(hoveredCode) }
@@ -128,7 +128,7 @@ export function WorldMapCard({
     <article className="overview-card world-map-card" data-metric="world-map" aria-label="World Map">
       <div className="overview-card-head">
         <span className="overview-card-label">World Map<span className="world-map-label-sub"> · Node Distribution</span></span>
-        {/* Doraemon 定制：手机点按国家后信息显示在标题行右侧小块，不弹窗遮地图；桌面隐藏，仍用右下角弹窗。 */}
+        {/* Doraemon 定制：手机点按国家后信息显示在标题行右侧小块，不弹窗遮地图；桌面隐藏，仍用左下角弹窗。 */}
         {hovered ? (
           <span className={`world-map-head-info is-${hovered.state}`} aria-live="polite">
             {hovered.name} {hovered.code} · {hovered.online}/{hovered.total} online
@@ -160,8 +160,8 @@ export function WorldMapCard({
         >
           <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
           <path d={WORLD_LAND_PATH} className="world-map-land" />
-          {/* Doraemon 定制 v1.0.11：全部国家悬停层（110m 轮廓，透明填充
-              只接悬停）——没点亮悬停淡蓝灰+右下角显示国家名，点击不筛选；
+          {/* Doraemon 定制 v1.0.11：全部国家悬停层（50m 轮廓，透明填充
+              只接悬停）——没点亮悬停淡蓝灰+左下角显示国家名，点击不筛选；
               有节点国家由上层精细轮廓接管绿色高亮与点击筛选。 */}
           {Object.entries(WORLD_ALL_COUNTRY_PATHS).map(([code, d]) => (
             <path
@@ -178,7 +178,7 @@ export function WorldMapCard({
             </path>
           ))}
           {/* Doraemon 定制：有节点国家整块高亮（在线绿/全离线红/未知灰），
-              悬停整块或发光点都触发右下角信息块。 */}
+              悬停整块或发光点都触发左下角信息块。 */}
           {regions.map((r) =>
             WORLD_COUNTRY_PATHS[r.code] ? (
               <path
@@ -228,7 +228,7 @@ export function WorldMapCard({
           <button type="button" aria-label="缩小地图" onClick={() => zoomAt(1 / 1.4)}>−</button>
           <button type="button" aria-label="重置地图" onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>
         </div>
-        {/* Doraemon 定制：悬停时右下角显示对应国家与总节点数（在线/总数）；
+        {/* Doraemon 定制：悬停时左下角显示对应国家与总节点数（在线/总数）；
             国家中文+代码（如 印度 IN），绿色统计串用英文（2/2 online · 2 nodes）。 */}
         {hoveredUnlit && (
           <div className="world-map-hover-info is-unlit" aria-live="polite">

@@ -160,18 +160,22 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".home-overview.has-world-map, .home-overview { display: block; overflow: visible; }");
     expect(homeCss).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
     expect(homeCss).toContain(".world-map-card { width: 100%;");
-    // 手机地图整宽完整显示、不裁左右，高度按 viewBox 1000/395 正确宽高比，
-    // 不压扁、不拉伸变形（桌面同比例）。
-    expect(homeCss).toContain(".world-map-svg { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; }");
+    // v1.0.13 手机地图加高：SVG 140% 宽居中裁两侧空海洋，陆地等比
+    // 放大不压扁（桌面仍 100% 完整显示同比例）。
+    expect(homeCss).toContain(".world-map-svg { width: 140%; max-width: none; margin-left: -25.2%; height: auto; aspect-ratio: 1000 / 395; display: block; }");
     expect(homeCss).toContain(".world-map-svg { width: 100%; height: auto; aspect-ratio: 1000 / 395; display: block; flex: none; min-height: 0; }");
     expect(homeCss).not.toContain("aspect-ratio: 1000 / 700");
     expect(homeCss).not.toContain("height: clamp(240px, 24vw, 300px)");
     expect(homeCss).not.toContain(".world-map-svg { width: 150%;");
     // 地图自由缩放：触摸手势接管 + 缩放按钮。
     expect(homeCss).toContain(".world-map-svg { touch-action: none; cursor: grab; }");
-    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; top: 10px; right: 10px;");
-    // 手机缩放按钮横排贴右下角，不挡主要陆地，毛玻璃样式同桌面。
-    expect(homeCss).toContain(".world-map-zoom-controls { top: auto; right: 8px; bottom: 8px; flex-direction: row; gap: 4px; }");
+    // v1.0.13：缩放按钮挪右下角竖排、国家信息块挪左下角左对齐。
+    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column;");
+    expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start;");
+    expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; top: 10px;");
+    expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
+    // 手机缩放按钮横排贴左下角空海洋，毛玻璃样式同桌面。
+    expect(homeCss).toContain(".world-map-zoom-controls { left: 8px; right: auto; bottom: 8px; flex-direction: row; gap: 4px; }");
     expect(homeCss).toContain(".world-map-zoom-controls button { width: 24px; height: 24px;");
     // v1.0.4：缩放三按钮毛玻璃半透明+细描边，浅深图标色分开，不再深灰实底。
     expect(homeCss).toContain("background: rgb(255 255 255 / 55%); color: #334155;");
@@ -179,7 +183,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-zoom-controls button { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 12%); color: #f1f5f9;');
     expect(homeCss).not.toContain(".world-map-zoom-controls button { width: 30px;");
     expect(homeCss).not.toContain("background: rgb(15 23 42 / 55%); color: #f8fafc; font-size: 16px;");
-    // 手机地图不弹窗：信息在标题行右侧小块，右下角弹窗隐藏。
+    // 手机地图不弹窗：信息在标题行右侧小块，左下角弹窗隐藏。
     expect(homeCss).toContain(".world-map-hover-info { display: none; }");
     expect(homeCss).toContain(".world-map-head-info { display: inline-flex; margin-left: auto;");
     expect(homeCss).not.toContain("width: 132px;");
@@ -240,12 +244,13 @@ describe("home responsive layout contracts", () => {
   });
 
   it("draws the detailed world map with fine border lines", () => {
-    // Doraemon 定制：countries-10m 精细轮廓配 0.38 国界细线（浅深一致）；
-    // 浅色折中调淡（填充24%+中蓝描边65%），深色亮蓝国界不变。
+    // Doraemon 定制：countries-10m 精细轮廓配国界细线；浅色折中调淡
+    // （填充24%+中蓝描边65%），深色 v1.0.13 海洋压深、陆地提亮、描边细亮。
     expect(homeCss).toContain(".world-map-land { fill: rgb(147 197 253 / 24%); stroke: rgb(59 100 200 / 65%); stroke-width: 0.38; stroke-linejoin: round; }");
-    expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(37 58 130 / 55%); stroke: rgb(125 170 255 / 88%); stroke-width: 0.38; }");
+    expect(homeCss).toContain(":root[data-appearance=\"dark\"] .world-map-land { fill: rgb(63 96 190 / 62%); stroke: rgb(170 208 255 / 95%); stroke-width: 0.3; }");
+    expect(homeCss).toContain("radial-gradient(ellipse at 50% 40%, #0a173d 0%, #040918 72%)");
     expect(homeCss).not.toContain(".world-map-land { fill: color-mix(in srgb, var(--accent-500) 16%, transparent); stroke: color-mix(in srgb, var(--accent-500) 65%, transparent); stroke-width: 0.55;");
-    // v1.0.12：全国家悬停层 110m 粗轮廓柔化（细描边+低透明填充），深色不显锯齿。
+    // v1.0.13：全国家悬停层换 50m 高精度轮廓+柔化描边，深色不显锯齿。
     expect(homeCss).toContain(".world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35;");
     expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(148 163 184 / 30%); stroke: rgb(203 213 225 / 40%); }');
     expect(homeCss).not.toContain("stroke: rgb(203 213 225 / 85%)");
