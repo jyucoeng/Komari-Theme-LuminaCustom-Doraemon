@@ -648,7 +648,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
             </CompactHealthItem>
             <CompactHealthItem
               icon={<Unplug size={12} />}
-              label="丢包率"
+              label="丢包"
               value={ping.loss != null ? ping.loss.toFixed(2) : hasHomepagePingBinding ? "-- 无样本" : emptyText}
               unit={ping.loss != null ? "%" : undefined}
               color={lossColor}

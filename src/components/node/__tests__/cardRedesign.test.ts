@@ -189,7 +189,7 @@ describe("参考站 卡片重做", () => {
     expect(compactCardSource).not.toContain('label="负载"');
     expect(compactCardSource).toContain("compact-node-gauge-detail");
     expect(compactCardCss).toContain(".compact-node-info-tile,\n.compact-node-health-item {");
-    // 小视图指标与大卡完全统一：出站/入站、到期/剩余、TCP/UDP 连接行、丢包率，
+    // 小视图指标与大卡完全统一：出站/入站、到期/剩余、TCP/UDP 连接行、丢包，
     // 在线徽章+价格胶囊在标签行；不再有重复流量条与「长期/免费」块。
     expect(compactCardSource).toContain('label="出站"');
     expect(compactCardSource).toContain('label="入站"');
@@ -198,7 +198,8 @@ describe("参考站 卡片重做", () => {
     expect(compactCardSource).toContain("traffic.remainingLabel");
     expect(connectionsLineSource).toContain("TCP 连接");
     expect(connectionsLineSource).toContain("UDP 连接");
-    expect(compactCardSource).toContain('label="丢包率"');
+    expect(compactCardSource).toContain('label="丢包"');
+    expect(compactCardSource).not.toContain('label="丢包率"');
     expect(compactCardSource).toContain("server-card-uptime-badge");
     expect(compactCardSource).toContain("dstatus-price-chip is-free");
     expect(compactCardSource).not.toContain("CompactTrafficBar");

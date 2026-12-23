@@ -538,7 +538,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
           <div className="server-health-head">
             <div className="server-health-label">
               <Unplug size={13} strokeWidth={2} />
-              <span>丢包率</span>
+              <span>丢包</span>
             </div>
             <span className="server-health-value tabular" style={{ color: lossColor }}>
               {ping.loss != null ? (

@@ -891,8 +891,8 @@ export const NODE_FIELD_DEFINITIONS: readonly NodeFieldDefinition[] = [
   },
   {
     id: "ping_loss",
-    label: "Ping 丢包率",
-    shortLabel: "丢包率",
+    label: "Ping 丢包",
+    shortLabel: "丢包",
     category: "network",
     minWidth: 80,
     fr: 0.82,
@@ -901,7 +901,7 @@ export const NODE_FIELD_DEFINITIONS: readonly NodeFieldDefinition[] = [
     unit: "%",
     naturalSortDirection: "desc",
     needsLiveMetrics: true,
-    description: "绑定的 Ping 任务最高丢包率 (%)",
+    description: "绑定的 Ping 任务最高丢包 (%)",
   },
 
   // ── 计费、周期与时间字段 ────────────────────────────────────────────────────
