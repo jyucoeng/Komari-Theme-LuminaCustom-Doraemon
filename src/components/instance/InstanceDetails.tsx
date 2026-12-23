@@ -60,7 +60,7 @@ export function InstanceDetails({
 
   // Doraemon 定制：厂商行按节点 IP 查归属地（国家 · 运营商），
   // 后端只在登录态下发 IP，查不到/没 IP 时整行隐藏。
-  const vendorIp = meta?.ipv4 || meta?.ipv6 || "";
+  const vendorIp = isAdmin ? meta?.ipv4 || meta?.ipv6 || "" : "";
   const [vendor, setVendor] = useState("");
   useEffect(() => {
     let cancelled = false;
@@ -230,8 +230,10 @@ export function InstanceDetails({
             <InfoRow label="架构" value={meta.arch || "—"} />
             <InfoRow label="虚拟化" value={meta.virtualization || "—"} />
             </>)}
+            {/* Doraemon 定制 v1.0.7：厂商行在价格前（行序 操作系统/内核/架构/虚拟化/厂商/价格），
+                仅登录可见、无真实 IP 或查不到时隐藏。 */}
+            {themeSettings.detailShowSystem !== false && isAdmin && vendor && <InfoRow label="厂商" value={vendor} />}
             {showPrice && <InfoRow label="价格" value={priceLabel} />}
-            {themeSettings.detailShowSystem !== false && vendor && <InfoRow label="厂商" value={vendor} />}
           </div>
         </section>
         )}

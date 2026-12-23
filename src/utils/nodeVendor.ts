@@ -94,26 +94,37 @@ export const NODE_VENDOR_PROVIDERS: VendorProvider[] = [
 ];
 
 // 同一 IP 只查一次，详情页来回切换节点不重复请求。
+// Doraemon 定制 v1.0.7：厂商行消失修复——原串行依次请求且无超时，
+// 第一家在国内连不上/挂起时后面两家永远等不到，整行一直不显示；
+// 失败结果还被缓存，刷新前再也不重试。改三家并行竞速、单家 4 秒超时，
+// 谁先成功用谁；全部失败返回 null 且不缓存，下次进详情可重试。
 const cache = new Map<string, Promise<NodeVendor | null>>();
+
+async function fetchProvider(provider: VendorProvider, ip: string): Promise<NodeVendor> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch(provider.url(ip), { signal: controller.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const vendor = provider.normalize(await response.json());
+    if (!vendor) throw new Error("empty vendor");
+    return vendor;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export function fetchNodeVendor(ip: string): Promise<NodeVendor | null> {
   const key = ip.trim();
   if (!isPublicIp(key)) return Promise.resolve(null);
   let pending = cache.get(key);
   if (!pending) {
-    pending = (async () => {
-      for (const provider of NODE_VENDOR_PROVIDERS) {
-        try {
-          const response = await fetch(provider.url(key));
-          if (!response.ok) continue;
-          const vendor = provider.normalize(await response.json());
-          if (vendor) return vendor;
-        } catch {
-          // 单家失败就试下一家，全部失败则隐藏整行
-        }
-      }
-      return null;
-    })();
+    pending = Promise.any(NODE_VENDOR_PROVIDERS.map((provider) => fetchProvider(provider, key)))
+      .catch(() => null)
+      .then((vendor) => {
+        if (!vendor) cache.delete(key);
+        return vendor;
+      });
     cache.set(key, pending);
   }
   return pending;

@@ -598,3 +598,14 @@
 :root .back-to-top-btn[data-direction="down"] .back-to-top-arrow { transform: translateY(1px); }
 :root .back-to-top-btn[data-direction="up"] .back-to-top-arrow { transform: translateY(-1px); }
 @media (prefers-reduced-motion: reduce) { :root .back-to-top-arrow { transition: none; } }
+
+/* Doraemon 定制 v1.0.7：系统块六行（操作系统/内核/架构/虚拟化/厂商/价格）全放下——
+   行高收紧（行距 6px、行内上下 6px），块高弹性随行数长，不固定高度不溢出；
+   桌面与手机同规则，手机竖堆整宽更宽裕。 */
+:root .instance-bento-system { height: auto; align-self: stretch; }
+:root .instance-bento-system .instance-bento-rows { gap: 6px; }
+:root .instance-bento-system .instance-info-item {
+  padding: 6px 10px;
+  line-height: 1.25;
+}
+:root .instance-bento-system .instance-info-value { line-height: 1.25; overflow-wrap: anywhere; }
