@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, hasWorldMapCoords, starPoints } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, hasWorldMapCoords, nearestWorldMapRegion, starPoints } from "@/utils/worldMap";
 import { WORLD_ALL_COUNTRY_PATHS } from "@/components/node/worldAllCountryPaths";
 import { WORLD_COUNTRY_PATHS } from "@/components/node/worldCountryPaths";
 import { WORLD_LAND_PATH } from "@/components/node/worldLandPath";
@@ -124,6 +124,28 @@ describe("worldMap", () => {
       const [rb] = aggregateWorldMapRegions([{ region: b, online: true }]);
       expect([ra.x, ra.y], `${a}/${b}`).not.toEqual([rb.x, rb.y]);
     }
+  });
+
+  it("v1.0.33 第九轮：近邻点命中按最近圆心，港/澳圆点不互相抢选", () => {
+    const regions = aggregateWorldMapRegions([
+      { region: "HK", online: true },
+      { region: "MO", online: true },
+      { region: "DE", online: true },
+      { region: "EU", online: true },
+    ]);
+    const hk = regions.find((r) => r.code === "HK")!;
+    const mo = regions.find((r) => r.code === "MO")!;
+    const de = regions.find((r) => r.code === "DE")!;
+    // 点在香港圆心上必须选香港（澳门命中圈整颗盖着它，顶层判定会抢）。
+    expect(nearestWorldMapRegion(regions, hk.x, hk.y, { k: 1, x: 0, y: 0 }, 1, 8.5)?.region.code).toBe("HK");
+    expect(nearestWorldMapRegion(regions, mo.x, mo.y, { k: 1, x: 0, y: 0 }, 1, 8.5)?.region.code).toBe("MO");
+    expect(nearestWorldMapRegion(regions, de.x, de.y, { k: 1, x: 0, y: 0 }, 1, 8.5)?.region.code).toBe("DE");
+    // 放大平移后按屏幕坐标判定；超出命中半径不选。
+    const zoom = { k: 2, x: -500, y: -100 };
+    expect(nearestWorldMapRegion(regions, zoom.x + zoom.k * hk.x, zoom.y + zoom.k * hk.y, zoom, 1, 8.5)?.region.code).toBe("HK");
+    expect(nearestWorldMapRegion(regions, 0, 0, { k: 1, x: 0, y: 0 }, 1, 8.5)).toBeNull();
+    // 手机纵向拉伸：圆心 y 按 stretchY 换算。
+    expect(nearestWorldMapRegion(regions, hk.x, hk.y * (510 / 395), { k: 1, x: 0, y: 0 }, 510 / 395, 20)?.region.code).toBe("HK");
   });
 
   it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {

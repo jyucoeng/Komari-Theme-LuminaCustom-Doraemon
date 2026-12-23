@@ -118,4 +118,24 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("node-jpn2")).toBe("JP");
     expect(getCountryCodeFromRegion("server1")).toBeNull();
   });
+
+  it("v1.0.33 第九轮：云厂商区域代码可认，城市名单独仍不猜", () => {
+    // AWS / GCP / Oracle / Azure 常见区域代码，此前全归 UN 地图不点亮。
+    expect(getCountryCodeFromRegion("ap-northeast-1")).toBe("JP");
+    expect(getCountryCodeFromRegion("ap-southeast-2")).toBe("AU");
+    expect(getCountryCodeFromRegion("eu-west-1")).toBe("IE"); // 不是 EU
+    expect(getCountryCodeFromRegion("eu-central-1")).toBe("DE");
+    expect(getCountryCodeFromRegion("asia-northeast1")).toBe("JP");
+    expect(getCountryCodeFromRegion("europe-west3")).toBe("DE");
+    expect(getCountryCodeFromRegion("europe-west1")).toBe("BE");
+    expect(getCountryCodeFromRegion("eu-frankfurt-1")).toBe("DE");
+    expect(getCountryCodeFromRegion("uk-london-1")).toBe("GB");
+    expect(getCountryCodeFromRegion("japaneast")).toBe("JP");
+    expect(getCountryCodeFromRegion("westeurope")).toBe("NL"); // 不是 EU
+    expect(getCountryCodeFromRegion("West Europe")).toBe("EU"); // 分写是通用短语不猜荷兰
+    expect(getCountryCodeFromRegion("AWS ap-northeast-1 Tokyo")).toBe("JP");
+    // 城市名单独出现仍不猜，与此前约定一致。
+    expect(getCountryCodeFromRegion("server in Frankfurt")).toBeNull();
+    expect(getCountryCodeFromRegion("jp_tokyo-2")).toBeNull();
+  });
 });

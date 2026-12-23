@@ -369,6 +369,106 @@ const ISO_ALPHA3: Record<string, string> = {
   ALB: "AL", MNE: "ME", MKD: "MK", BIH: "BA", MLT: "MT", CYP: "CY",
 };
 
+// v1.0.33 第九轮：常见云厂商区域代码——地区直接写 AWS「ap-northeast-1」/
+// GCP「asia-northeast1」/ Oracle「eu-frankfurt-1」/ Azure「japaneast」时
+// 此前全归 UN、地图不点亮（eu-west-1 还会被小写代码规则误判成 EU，
+// 实际在爱尔兰）。键为归一化串（连字符/下划线已转空格），按整词边界
+// 匹配，长键优先；城市名单独出现仍不猜（server in Frankfurt 保持 null）。
+// East Asia / West Europe 等分写短语有通用读法，只认连写代码 eastasia/
+// westeurope，分写仍走国家别名（West Europe 归 EU 不猜荷兰）。
+const CLOUD_REGION_ALIASES: Record<string, string> = {
+  // AWS
+  "ap northeast 1": "JP", "ap northeast 2": "KR", "ap northeast 3": "JP",
+  "ap southeast 1": "SG", "ap southeast 2": "AU", "ap southeast 3": "ID",
+  "ap southeast 4": "AU", "ap southeast 5": "MY", "ap southeast 6": "NZ",
+  "ap southeast 7": "TH", "ap south 1": "IN", "ap south 2": "IN",
+  "ap east 1": "HK", "ap east 2": "TW",
+  "eu west 1": "IE", "eu west 2": "GB", "eu west 3": "FR",
+  "eu central 1": "DE", "eu central 2": "CH", "eu north 1": "SE",
+  "eu south 1": "IT", "eu south 2": "ES",
+  "me south 1": "BH", "me central 1": "AE", "af south 1": "ZA",
+  "sa east 1": "BR", "ca central 1": "CA", "ca west 1": "CA",
+  "il central 1": "IL", "mx central 1": "MX",
+  // GCP
+  "asia northeast1": "JP", "asia northeast2": "JP", "asia northeast3": "KR",
+  "asia east1": "TW", "asia east2": "HK",
+  "asia southeast1": "SG", "asia southeast2": "ID",
+  "asia south1": "IN", "asia south2": "IN",
+  "australia southeast1": "AU", "australia southeast2": "AU",
+  "europe west1": "BE", "europe west2": "GB", "europe west3": "DE",
+  "europe west4": "NL", "europe west6": "CH", "europe west8": "IT",
+  "europe west9": "FR", "europe west10": "DE", "europe west12": "IT",
+  "europe north1": "FI", "europe north2": "SE", "europe central2": "PL",
+  "europe southwest1": "ES",
+  "northamerica northeast1": "CA", "northamerica northeast2": "CA",
+  "northamerica south1": "MX",
+  "southamerica east1": "BR", "southamerica west1": "CL",
+  "me west1": "IL", "me central1": "QA", "me central2": "SA",
+  "africa south1": "ZA",
+  // Oracle
+  "ap tokyo 1": "JP", "ap osaka 1": "JP", "ap seoul 1": "KR",
+  "ap chuncheon 1": "KR", "ap sydney 1": "AU", "ap melbourne 1": "AU",
+  "ap mumbai 1": "IN", "ap hyderabad 1": "IN",
+  "ap singapore 1": "SG", "ap singapore 2": "SG",
+  "ap batam 1": "ID", "ap kulai 1": "MY",
+  "eu frankfurt 1": "DE", "eu zurich 1": "CH", "eu amsterdam 1": "NL",
+  "eu paris 1": "FR", "eu marseille 1": "FR", "eu milan 1": "IT",
+  "eu madrid 1": "ES", "eu madrid 3": "ES", "eu stockholm 1": "SE",
+  "eu jovanovac 1": "RS", "uk london 1": "GB", "uk cardiff 1": "GB",
+  "us ashburn 1": "US", "us phoenix 1": "US", "us chicago 1": "US",
+  "us sanjose 1": "US", "us saltlake 2": "US",
+  "ca toronto 1": "CA", "ca montreal 1": "CA",
+  "sa saopaulo 1": "BR", "sa vinhedo 1": "BR", "sa santiago 1": "CL",
+  "sa bogota 1": "CO", "sa valparaiso 1": "CL",
+  "me dubai 1": "AE", "me abudhabi 1": "AE",
+  "me jeddah 1": "SA", "me riyadh 1": "SA",
+  "af johannesburg 1": "ZA", "il jerusalem 1": "IL",
+  "mx queretaro 1": "MX", "mx monterrey 1": "MX",
+  // Azure（连写与分写两种）
+  eastasia: "HK", southeastasia: "SG", japaneast: "JP", japanwest: "JP",
+  koreacentral: "KR", koreasouth: "KR",
+  australiaeast: "AU", australiasoutheast: "AU", australiacentral: "AU",
+  canadacentral: "CA", canadaeast: "CA",
+  brazilsouth: "BR", brazilsoutheast: "BR",
+  southafricanorth: "ZA", southafricawest: "ZA",
+  uaenorth: "AE", uaecentral: "AE", qatarcentral: "QA", israelcentral: "IL",
+  swedencentral: "SE", swedensouth: "SE", norwayeast: "NO", norwaywest: "NO",
+  switzerlandnorth: "CH", switzerlandwest: "CH",
+  germanywestcentral: "DE", germanynorth: "DE",
+  francecentral: "FR", francesouth: "FR", uksouth: "GB", ukwest: "GB",
+  westeurope: "NL", northeurope: "IE", polandcentral: "PL",
+  italynorth: "IT", spaincentral: "ES",
+  centralindia: "IN", southindia: "IN", westindia: "IN",
+  indonesiacentral: "ID", malaysiawest: "MY", newzealandnorth: "NZ",
+  chilecentral: "CL", mexicocentral: "MX",
+  eastus: "US", eastus2: "US", westus: "US", westus2: "US", westus3: "US",
+  centralus: "US", northcentralus: "US", southcentralus: "US", westcentralus: "US",
+  "japan east": "JP",
+  "korea central": "KR", "australia east": "AU", "canada central": "CA",
+  "brazil south": "BR", "south africa north": "ZA",
+  "germany west central": "DE", "france central": "FR",
+  "switzerland north": "CH", "sweden central": "SE", "norway east": "NO",
+  "poland central": "PL", "italy north": "IT", "spain central": "ES",
+  "central india": "IN", "south india": "IN", "qatar central": "QA",
+  "israel central": "IL", "new zealand north": "NZ",
+  "chile central": "CL", "mexico central": "MX",
+  "uk south": "GB",
+  "east us": "US", "west us": "US", "central us": "US",
+};
+
+const CLOUD_REGION_ENTRIES = Object.entries(CLOUD_REGION_ALIASES).sort(
+  ([a], [b]) => b.length - a.length,
+);
+
+function matchCloudRegion(normalized: string): string | null {
+  for (const [key, code] of CLOUD_REGION_ENTRIES) {
+    if (new RegExp(`(^|[^a-z0-9])${key.replace(/ /g, "\\s+")}([^a-z0-9]|$)`).test(normalized)) {
+      return code;
+    }
+  }
+  return null;
+}
+
 function countryCodeFromFlagEmoji(input: string): string | null {
   const chars = Array.from(input);
   if (chars.length !== 2) return null;
@@ -442,6 +542,11 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
     .trim();
   const aliased = REGION_ALIASES[normalized] ?? REGION_ALIASES[normalized.replace(/\s+/g, "")];
   if (aliased) return aliased;
+
+  // v1.0.33 第九轮：云区域代码比国家别名更具体，先于子串别名判定
+  // （west europe 实际在荷兰、eu-west-1 在爱尔兰，不能被 europe/EU 抢）。
+  const cloudRegion = matchCloudRegion(normalized);
+  if (cloudRegion) return cloudRegion;
 
   // v1.0.31 第六轮：地区常写成「国家+城市」（日本东京 / 美国洛杉矶 /
   // Japan Tokyo / Germany Frankfurt），此前只认整串别名，这类串全归 UN、

@@ -211,7 +211,7 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain("if (event.ctrlKey) { event.preventDefault(); cancelPendingToggle(); }"); // 第八轮捏合到限也取消待定筛选
     expect(worldMapSource).toContain('className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)}');
     expect(worldMapSource.match(/onMouseLeave/g)).toHaveLength(1); // 只剩 wrap 一处
-    expect(worldMapSource).toContain('r={8.5} className="world-map-hit"');
+    expect(worldMapSource).toContain('r={isMobileMap ? 20 : 8.5} className="world-map-hit"');
     // v1.0.30 第五轮：窄桌面按钮横排不压阿拉斯加、选中外环深蓝、
     // 减少动态停过渡、双击缩放、双指都 capture、滚动刷新悬停、轮廓层 memo。
     expect(homeCss).toContain("@media (min-width: 561px) and (max-width: 860px)"); // v1.0.31 第六轮横排档扩到 860，681–860 竖排栈顶压阿拉斯加
@@ -236,7 +236,7 @@ describe("home responsive layout contracts", () => {
     // v1.0.32 第七轮：未点亮点按显示信息、待定筛选外部取消/连点替换、
     // 旧鼠标坐标不复活悬停、节点点 DOM 顺序稳定+overlay 置顶描边、
     // 键盘即时筛选不重复触发、缩放按钮上滚轮转发缩放地图。
-    expect(worldMapSource).toContain("else { cancelPendingToggle(); updateHovered(code); }");
+    expect(worldMapSource).toContain("else if (!isModifiedClick(event)) { cancelPendingToggle(); updateHovered(code); }"); // 第九轮修饰键守卫
     expect(worldMapSource).toContain("baseSelected: selectedRegion, baseGroup: groupFilterActive");
     expect(worldMapSource).toContain("if (!el || !svgRef.current?.contains(el))");
     expect(worldMapSource).toContain("lastMouseRef.current = null; updateHovered(focusedCodeRef.current);"); // 第八轮：鼠标离开恢复键盘焦点信息
@@ -256,8 +256,22 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain("scheduleHoverRefresh(event.clientX, event.clientY);");
     expect(homeCss).toContain(".world-map-point.is-hovered.is-unknown .world-map-dot { filter: drop-shadow(0 0 6px rgb(148 163 184 / 95%)); }");
     expect(homeCss).toContain(".world-map-zoom-controls button::after { content: \"\"; position: absolute; inset: -6px;");
-    expect(homeCss).toContain(".world-map-point .world-map-hit { r: 20; }");
+    expect(worldMapSource).toContain("r={isMobileMap ? 20 : 8.5}"); // 第九轮：半径改 JSX r 属性，CSS r Safari 不支持
+    expect(homeCss).not.toContain(".world-map-hit { r: 20; }");
     expect(homeCss).not.toContain("width: 132px;");
+    // v1.0.33 第九轮：近邻点最近圆心命中、修饰键点击不筛选、触摸阈值
+    // 10px、切后台清理、外部改选清 stale 悬停、blur 按鼠标位置恢复、
+    // 缩放钮 touch-action、放大拖动光标统一、窄列按钮横排不压阿拉斯加。
+    expect(worldMapSource).toContain("nearestWorldMapRegion(regions, vb.x, vb.y, zoom, stretchY, isMobileMap ? 20 : 8.5)");
+    expect(worldMapSource).toContain("event.ctrlKey || event.metaKey || event.altKey || event.shiftKey");
+    expect(worldMapSource).toContain('const dragThreshold = event.pointerType === "mouse" ? 6 : 10;');
+    expect(worldMapSource).toContain('document.addEventListener("visibilitychange", onVisibilityChange);');
+    expect(worldMapSource).toContain("prevSelectedRegionRef");
+    expect(worldMapSource).toContain("if (pos) refreshHoveredAt(pos.x, pos.y);");
+    expect(homeCss).toContain("touch-action: manipulation; } /* v1.0.33 第九轮");
+    expect(homeCss).toContain(".world-map-svg.is-zoomed:active .world-map-point { cursor: grabbing; }");
+    expect(homeCss).toContain("@media (min-width: 1101px) and (max-width: 1320px)");
+    expect(homeCss).toContain(".world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; opacity: 0.35; }");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");
     expect(homeCss).toContain(".home-group-tabs::-webkit-scrollbar");

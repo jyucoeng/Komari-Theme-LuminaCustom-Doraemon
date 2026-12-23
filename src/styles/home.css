@@ -1800,7 +1800,16 @@
    v1.0.30 追加：长国名换两行时信息块高约 82px，86px 仍会压住最下按钮，再上移到 94px。
    v1.0.30 第五轮：94px 时信息块顶（12+82）与最下按钮底正好相贴，再上移 4px 到 98px 留缝。 */
 .world-map-zoom-controls { position: absolute; left: 12px; bottom: 98px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; } /* v1.0.30 追加：电脑版三钮间距 5→10px 散开一点（手机横排保持 4px 不变）；第三轮：容器不接指针，按钮间空隙的滚轮/点击穿透到地图。散开后栈高 26×3+10×2=98px、顶距底 196px，贴左缘南太平洋空区，不遮陆地（最窄桌面地图约 640px 宽时栈顶在阿留申群岛以南） */
-.world-map-zoom-controls button { pointer-events: auto; position: relative; }
+.world-map-zoom-controls button { pointer-events: auto; position: relative; touch-action: manipulation; } /* v1.0.33 第九轮：连点缩放按钮不触发双击缩放整页 */
+/* v1.0.33 第九轮：放大后拖动光标统一 grab/grabbing——此前国家/圆点
+   自带 pointer 光标盖过 SVG 的 grab，拖过点亮国家光标在 pointer 与
+   grabbing 间闪烁。 */
+.world-map-svg.is-zoomed .world-map-country,
+.world-map-svg.is-zoomed .world-map-country-all.is-region,
+.world-map-svg.is-zoomed .world-map-point { cursor: grab; }
+.world-map-svg.is-zoomed:active .world-map-country,
+.world-map-svg.is-zoomed:active .world-map-country-all.is-region,
+.world-map-svg.is-zoomed:active .world-map-point { cursor: grabbing; }
 /* v1.0.32 第八轮：缩放按钮视觉尺寸不变（桌面 26px/手机 22px，用户
    已定），伪元素把触摸热区外扩 6px——手机 22px 圆钮手指很难点准，
    热区约 34px 且不遮地图（透明，只接指针）。 */
@@ -1829,8 +1838,8 @@
 .world-map-beijing-star { fill: #dc2626; stroke: #fbbf24; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgb(220 38 38 / 55%)); }
 :root[data-appearance="dark"] .world-map-beijing-star { fill: #ef4444; }
 .world-map-point .world-map-dot, .world-map-point .world-map-ring { transition: r 160ms ease; }
-.world-map-point.is-hovered .world-map-dot { r: 8; filter: drop-shadow(0 0 6px rgb(245 158 11 / 95%)); }
-.world-map-point.is-hovered .world-map-ring { r: 14; stroke-width: 2.2; }
+.world-map-point.is-hovered .world-map-dot { filter: drop-shadow(0 0 6px rgb(245 158 11 / 95%)); } /* v1.0.33 第九轮：悬停半径改 JSX r 属性，CSS r 几何属性 Safari 不支持 */
+.world-map-point.is-hovered .world-map-ring { stroke-width: 2.2; }
 .world-map-point.is-hovered.is-offline .world-map-dot { filter: drop-shadow(0 0 6px rgb(220 38 38 / 95%)); }
 /* v1.0.32 第八轮：未知状态悬停光晕走灰——此前只有离线改了色，
    未知灰点悬停冒橙光，与在线橙点混淆。 */
@@ -1860,7 +1869,7 @@
 .world-map-point.is-offline .world-map-dot { fill: #dc2626; }
 .world-map-point.is-offline .world-map-halo { fill: rgba(220, 38, 38, 0.32); }
 .world-map-point.is-unknown .world-map-dot { fill: #94a3b8; }
-.world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; }
+.world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; opacity: 0.35; } /* v1.0.33 第九轮：未知光晕不呼吸是静态实心盘，同停动画时降透明，不糊住邻国 */
 /* v1.0.30 第五轮：选中点外环也走深蓝——无国家轮廓的地区（欧盟/科索沃/
    马耳他等）选中时只有圆点描边一圈，看不出选了谁；外环深蓝与胶囊选中态呼应。 */
 .world-map-point.is-selected .world-map-ring { stroke: #3053d6; stroke-width: 2.2; }
@@ -1898,6 +1907,13 @@
 /* v1.0.31 第六轮：横排档扩到 860px——681–860px 地图整行高 260–330px，
    竖排三钮栈顶仍压阿拉斯加/加拿大西北；860px 以上栈顶落南太平洋。 */
 @media (min-width: 561px) and (max-width: 860px) {
+  .world-map-zoom-controls { flex-direction: row; gap: 8px; }
+}
+/* v1.0.33 第九轮：1101px 起地图改右列 60% 宽，视口 1101–1320 时地图
+   实际只有约 580–720px 宽，竖排三钮栈顶又压到阿拉斯加/阿留申群岛
+   （此前只按整行宽算，漏了分列后变窄这一档）；同窄桌面改横排放在
+   信息块上方南太平洋空区，1320 以上竖排散开不变。 */
+@media (min-width: 1101px) and (max-width: 1320px) {
   .world-map-zoom-controls { flex-direction: row; gap: 8px; }
 }
 @media (max-width: 1100px) {
@@ -1969,8 +1985,6 @@
      毛玻璃样式同桌面，尺寸见 audit-fixes。 */
   .world-map-zoom-controls { left: 6px; right: auto; top: auto; bottom: 6px; flex-direction: row; gap: 4px; }
   .world-map-zoom-controls button { width: 22px; height: 22px; font-size: 12px; }
-  /* v1.0.32 第八轮：手机命中圈放大——360px 宽地图缩放比约 0.33，
-     r8.5 命中直径只有约 6px，港/新等小地区点根本点不中；r20
-     直径约 13px（桌面保持 8.5 不抢邻国悬停，手机无悬停只接点按）。 */
-  .world-map-point .world-map-hit { r: 20; }
+  /* v1.0.32 第八轮：手机命中圈 r20（桌面 8.5）；v1.0.33 第九轮改
+     JSX r 属性——CSS r 几何属性 Safari 不支持，iOS 上一直没生效。 */
 }

@@ -127,6 +127,28 @@ export function starPoints(cx: number, cy: number, outerR: number, innerR: numbe
   return pts.join(" ");
 }
 
+// v1.0.33 第九轮：近邻地区点命中按最近圆心判定——港/澳圆心只差约
+// 2 个 viewBox 单位、欧盟/德国约 6 单位，命中圈（桌面 r8.5/手机 r20）
+// 互相整颗覆盖，SVG 顶层元素（节点少的在上）会把大地区圆点的点击/
+// 悬停整颗抢走，点香港圆心选中的却是澳门。调用方把光标换算到缩放后
+// 的 viewBox 屏幕坐标（sx/sy），这里按圆心屏幕距离取最近且在命中
+// 半径内的地区。
+export function nearestWorldMapRegion(
+  regions: WorldMapRegion[],
+  sx: number,
+  sy: number,
+  zoom: { k: number; x: number; y: number },
+  stretchY: number,
+  maxDistance: number,
+): { region: WorldMapRegion; distance: number } | null {
+  let best: { region: WorldMapRegion; distance: number } | null = null;
+  for (const region of regions) {
+    const distance = Math.hypot(sx - (zoom.x + zoom.k * region.x), sy - (zoom.y + zoom.k * region.y * stretchY));
+    if (distance <= maxDistance && (!best || distance < best.distance)) best = { region, distance };
+  }
+  return best;
+}
+
 export function aggregateWorldMapRegions(
   nodes: Array<{ region: string; online: boolean | null }>,
 ): WorldMapRegion[] {
