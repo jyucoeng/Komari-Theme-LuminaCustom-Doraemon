@@ -235,6 +235,9 @@ export interface ResolvedThemeSettings {
   backgroundImage: string;
   backgroundImageMobile: string;
   backgroundAlignment: string;
+  /** Doraemon 定制 v1.0.5：无背景图/图加载中或失败时的背景色（浅/深）。 */
+  backgroundColorLight: string;
+  backgroundColorDark: string;
   surfaceOpacity: number;
   /** Doraemon 定制：总览卡玻璃不透明度（默认 42）。 */
   overviewOpacity: number;
@@ -336,6 +339,8 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   backgroundImage: "/images/bg-light.webp|/images/bg-dark.webp",
   backgroundImageMobile: "",
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
+  backgroundColorLight: "#e8edf4",
+  backgroundColorDark: "#15161a",
   surfaceOpacity: DEFAULT_SURFACE_OPACITY,
   overviewOpacity: DEFAULT_OVERVIEW_OPACITY,
   glassBlur: DEFAULT_GLASS_BLUR,
@@ -836,6 +841,8 @@ export function normalizeThemeSettings(
     backgroundImage: normalizeBackgroundSetting(settings?.backgroundImage, false),
     backgroundImageMobile: normalizeBackgroundSetting(settings?.backgroundImageMobile, true),
     backgroundAlignment: normalizeBackgroundAlignment(settings?.backgroundAlignment),
+    backgroundColorLight: normalizeHexColor(settings?.backgroundColorLight, DEFAULT_THEME_SETTINGS.backgroundColorLight),
+    backgroundColorDark: normalizeHexColor(settings?.backgroundColorDark, DEFAULT_THEME_SETTINGS.backgroundColorDark),
     // Doraemon 定制：旧默认 100（近实色）自动迁移到玻璃默认 62；用户改过其它值保留。
     surfaceOpacity:
       normalizeSurfaceOpacity(settings?.surfaceOpacity) === 100

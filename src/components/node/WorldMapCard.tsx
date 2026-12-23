@@ -158,6 +158,8 @@ export function WorldMapCard({
                 key={`country-${r.code}`}
                 d={WORLD_COUNTRY_PATHS[r.code]}
                 className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
+                tabIndex={-1}
+                focusable="false"
                 onMouseEnter={() => setHoveredCode(r.code)}
                 onMouseLeave={() => setHoveredCode(null)}
                 onClick={() => toggleRegion(r.code)}
@@ -178,6 +180,8 @@ export function WorldMapCard({
             <g
               key={r.code}
               className={`world-map-point is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
+              tabIndex={-1}
+              focusable="false"
               onMouseEnter={() => setHoveredCode(r.code)}
                 onMouseLeave={() => setHoveredCode(null)}
               onClick={() => toggleRegion(r.code)}

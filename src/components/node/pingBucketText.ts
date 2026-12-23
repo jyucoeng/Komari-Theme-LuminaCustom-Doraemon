@@ -72,7 +72,7 @@ export function formatPingBucketClock(bucket: PingOverviewBucket | null) {
 }
 
 /** Doraemon 定制（参考站 tooltip）：第二行只放数值——延迟整数「117 ms」，
- *  丢包一位小数「5.6%」；无标签、无样本数。无数据保留「失败/无样本」。 */
+ *  丢包一位小数「5.6 %」（数字与单位留小间距）；无标签、无样本数。无数据保留「失败/无样本」。 */
 export function formatPingBucketValue(
   bucket: PingOverviewBucket,
   kind: "latency" | "loss",
@@ -84,7 +84,7 @@ export function formatPingBucketValue(
     return bucket.total > 0 ? "失败" : "无样本";
   }
   if (bucket.total > 0 && bucket.loss != null && Number.isFinite(bucket.loss)) {
-    return `${bucket.loss.toFixed(1)}%`;
+    return `${bucket.loss.toFixed(1)} %`;
   }
   return "无样本";
 }

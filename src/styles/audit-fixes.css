@@ -83,9 +83,9 @@
 }
 
 /* 7 三网胶囊：字号 10.5→11.5px（small 档 9.5→10.5px），标签字色加深到
-   次文字色，丢包色条加粗。v1.0.2 选中态改毛玻璃盖层（不用深蓝实底，
-   其他筛选选中深蓝不变）；v1.0.4 毛玻璃太淡分不清，再加蓝色细描边+
-   选中小圆点+运营商名加粗，深浅一眼可辨，仍不用深蓝实底。 */
+   次文字色，丢包色条加粗。选中态纯毛玻璃（v1.0.5 去掉蓝描边与蓝点）：
+   底更实的毛玻璃 + 毛玻璃圆点 + 运营商名加粗，深浅一眼可辨；
+   其他筛选选中深蓝不变。 */
 :root .ping-task-tab {
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -98,26 +98,36 @@
   font-weight: 700;
 }
 :root .ping-task-tab.is-active {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: #3053d6;
+  /* 更实的毛玻璃：上亮下透的渐变 + 中性灰细边 + 内高光/内阴影塑形，
+     不用任何蓝色描边。 */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(255, 255, 255, 0.68)
+  );
+  border-color: rgba(24, 24, 27, 0.42);
   box-shadow:
-    inset 0 0 0 1px #3053d6,
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 1px 4px rgba(48, 83, 214, 0.25);
-  -webkit-backdrop-filter: blur(8px) saturate(1.5);
-  backdrop-filter: blur(8px) saturate(1.5);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(24, 24, 27, 0.12),
+    0 2px 7px rgba(24, 24, 27, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
   color: var(--text-primary);
 }
 :root[data-appearance="dark"] .ping-task-tab.is-active {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #7aa2ff;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.16)
+  );
+  border-color: rgba(255, 255, 255, 0.5);
   box-shadow:
-    inset 0 0 0 1px #7aa2ff,
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 4px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 5px rgba(0, 0, 0, 0.4);
   color: #ffffff;
 }
-/* v1.0.4：选中运营商名加粗 + 前置蓝色小圆点，未选中无点。 */
+/* v1.0.5：选中运营商名加粗 + 前置毛玻璃圆点，未选中无点。 */
 :root .ping-task-tab-label {
   display: inline-flex;
   align-items: center;
@@ -127,15 +137,32 @@
   font-weight: 800;
 }
 :root .ping-task-tab.is-active .ping-task-tab-label::before {
+  /* 毛玻璃圆点：左上高光 + 半透明白底 + 中性灰细边 + 内阴影，像一颗小玻璃珠。 */
   content: "";
   flex: none;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background: #3053d6;
+  border: 1px solid rgba(24, 24, 27, 0.35);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0 26%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(24, 24, 27, 0.28));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(24, 24, 27, 0.35),
+    0 1px 2px rgba(24, 24, 27, 0.2);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 :root[data-appearance="dark"] .ping-task-tab.is-active .ping-task-tab-label::before {
-  background: #7aa2ff;
+  border-color: rgba(255, 255, 255, 0.65);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 1) 0 26%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.18));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.45);
 }
 /* 选中时数值/丢包保持各自热力色（内联色），不再强制白字。 */
 :root .ping-task-tab::after {
@@ -481,4 +508,56 @@
     min-width: 0;
     flex: 1 1 130px;
   }
+}
+
+/* v1.0.5 详情首屏骨架：侧栏行/标题/内容块占位，呼吸式淡入淡出；
+   减少动态效果时静止。 */
+:root .instance-skeleton-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 4px;
+}
+:root .instance-skeleton-row,
+:root .instance-skeleton-title,
+:root .instance-skeleton-block {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-tertiary) 22%, transparent);
+  animation: instance-skeleton-pulse 1.4s ease-in-out infinite;
+}
+:root .instance-skeleton-row { height: 14px; }
+:root .instance-skeleton-title { width: 180px; max-width: 50vw; height: 16px; }
+:root .instance-skeleton-blocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+:root .instance-skeleton-block { height: 150px; border-radius: 16px; }
+:root .instance-skeleton-block.is-wide { grid-column: 1 / -1; height: 220px; }
+@media (max-width: 720px) {
+  :root .instance-skeleton-blocks { grid-template-columns: 1fr; }
+}
+@keyframes instance-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .instance-skeleton-row,
+  :root .instance-skeleton-title,
+  :root .instance-skeleton-block { animation: none; }
+}
+
+/* v1.0.5 延迟/丢包数字与 ms/% 单位统一留 3px 间距（大/小/mini/列表/三网胶囊）。 */
+:root .server-health-unit,
+:root .ping-task-tab-value small,
+:root .ping-task-tab-loss small,
+:root .compact-node-health-value small,
+:root .mini-node-health-value small,
+:root .node-list-ping-value small {
+  margin-left: 3px;
+}
+
+/* v1.0.5 总览在线数斜杠两侧间距一致：「32 / 33」。 */
+:root .overview-card[data-metric="online"] .overview-card-unit {
+  margin-left: 0.22em;
 }

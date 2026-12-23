@@ -15,6 +15,8 @@ export function BackgroundLayer() {
     backgroundImage,
     backgroundImageMobile,
     backgroundAlignment,
+    backgroundColorLight,
+    backgroundColorDark,
     surfaceOpacity,
     overviewOpacity,
     glassBlur,
@@ -39,12 +41,17 @@ export function BackgroundLayer() {
     root.style.setProperty("--surface-alpha", String(surfaceOpacity));
     root.style.setProperty("--glass-overview-alpha", String(overviewOpacity));
     root.style.setProperty("--glass-blur", `${glassBlur}px`);
+    // Doraemon 定制 v1.0.5：背景色兜底变量（无图/加载中/失败时 html 底色+渐变层）。
+    root.style.setProperty("--bg-color-light", backgroundColorLight);
+    root.style.setProperty("--bg-color-dark", backgroundColorDark);
   }, [
     isReady,
     enableBackgroundImage,
     backgroundImage,
     backgroundImageMobile,
     backgroundAlignment,
+    backgroundColorLight,
+    backgroundColorDark,
     surfaceOpacity,
     overviewOpacity,
     glassBlur,

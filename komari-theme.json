@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -301,6 +301,32 @@
         "help": {
           "zh-CN": "格式 size,position，如 cover,center。size: cover/contain/auto；position: top/center/bottom。默认：「cover,center」。",
           "en": "Format size,position. size=cover|contain|auto; position=top|center|bottom. Default: \"cover,center\"."
+        }
+      },
+      {
+        "key": "backgroundColorLight",
+        "name": {
+          "zh-CN": "浅色背景色",
+          "en": "Light background color"
+        },
+        "type": "string",
+        "default": "#e8edf4",
+        "help": {
+          "zh-CN": "无背景图（背景图清空/关闭）或图加载中/失败时浅色底色，顶部叠淡光晕与蓝灰渐变回退层。填 6 位十六进制，留空/非法回落默认。默认：「#e8edf4」。",
+          "en": "Light fallback color when no background image (cleared/off) or while it loads/fails, with a soft top glow and blue-grey gradient. 6-digit hex; empty/invalid falls back. Default: \"#e8edf4\"."
+        }
+      },
+      {
+        "key": "backgroundColorDark",
+        "name": {
+          "zh-CN": "深色背景色",
+          "en": "Dark background color"
+        },
+        "type": "string",
+        "default": "#15161a",
+        "help": {
+          "zh-CN": "无背景图（背景图清空/关闭）或图加载中/失败时深色底色，向下渐变到 #0f172a。填 6 位十六进制，留空/非法回落默认。默认：「#15161a」。",
+          "en": "Dark fallback color when no background image (cleared/off) or while it loads/fails, grading down to #0f172a. 6-digit hex; empty/invalid falls back. Default: \"#15161a\"."
         }
       },
       {

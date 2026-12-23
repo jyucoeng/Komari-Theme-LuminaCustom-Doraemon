@@ -167,22 +167,49 @@ export function Instance() {
       : storeStatus.nodeInfoError
         ? "节点列表加载失败，系统正在自动重试。"
         : null;
+    if (message) {
+      return (
+        <div className="flex flex-col gap-5 py-2">
+          <Link to="/" className="instance-page-back" aria-label="返回">
+            <ChevronLeft size={14} aria-hidden />
+          </Link>
+          <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
+            <div className="text-[15px] font-semibold text-[var(--text-primary)]">
+              {storeStatus.hydrated ? "实例不存在" : "暂时无法加载实例"}
+            </div>
+            <p className="text-[13px] text-[var(--text-secondary)]">{message}</p>
+          </div>
+        </div>
+      );
+    }
+    // Doraemon 定制 v1.0.5：详情首屏骨架——侧栏+吸顶标题栏+内容块占位先画，
+    // 不等节点数据回来才整页出现，避免白屏转圈。
+    const skeletonSplit = splitLayout || !themeSettings.isReady;
     return (
-      <div className="flex flex-col gap-5 py-2">
-        <Link to="/" className="instance-page-back" aria-label="返回">
-          <ChevronLeft size={14} aria-hidden />
-        </Link>
-        <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
-          {message ? (
-            <>
-              <div className="text-[15px] font-semibold text-[var(--text-primary)]">
-                {storeStatus.hydrated ? "实例不存在" : "暂时无法加载实例"}
-              </div>
-              <p className="text-[13px] text-[var(--text-secondary)]">{message}</p>
-            </>
-          ) : (
-            <Spinner size={24} label="正在加载实例" />
-          )}
+      <div className={clsx("instance-page", skeletonSplit && "is-split")} aria-busy="true">
+        {skeletonSplit && (
+          <aside className="instance-sidebar instance-skeleton-sidebar" aria-hidden="true">
+            <div className="instance-sidebar-title">服务器</div>
+            <div className="instance-skeleton-rows">
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className="instance-skeleton-row" style={{ width: `${88 - (i % 3) * 14}%` }} />
+              ))}
+            </div>
+          </aside>
+        )}
+        <div className="instance-page-main">
+          <div className="instance-page-sticky-bar">
+            <Link to="/" className="instance-page-back" aria-label="返回">
+              <ChevronLeft size={14} aria-hidden />
+            </Link>
+            <div className="instance-skeleton-title" aria-hidden="true" />
+            <Spinner size={16} label="正在加载实例" />
+          </div>
+          <div className="instance-skeleton-blocks" aria-hidden="true">
+            <div className="instance-skeleton-block" />
+            <div className="instance-skeleton-block" />
+            <div className="instance-skeleton-block is-wide" />
+          </div>
         </div>
       </div>
     );

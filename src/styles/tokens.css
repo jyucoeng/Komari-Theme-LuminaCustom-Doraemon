@@ -15,7 +15,9 @@
    重新声明 token、把写在 <html> 上的自定义配色覆盖给“盖住”（大卡文字/图标曾因此不生效）。 */
 :root,
 :root[data-appearance="light"] {
-  --bg-0: #f4f4f5;
+  /* Doraemon 定制 v1.0.5：浅色背景色兜底（无图/加载中/失败），设置可改。 */
+  --bg-0: #e8edf4;
+  --bg-color: var(--bg-color-light, #e8edf4);
 
   --surface: #ffffff;
   --surface-elev: #ffffff;
@@ -102,11 +104,14 @@
 
   /* 画布氛围层(只在纯色模式可见——透明模式的 body::before 图片会盖住 <html> 背景)。
      顶部一道极淡的品牌冷光,给平铺画布一点「顶光」的纵深;亮色下几乎不可察,仅去掉死板。 */
-  --canvas-glow: radial-gradient(
-    1100px 560px at 50% -8%,
-    color-mix(in srgb, var(--accent-500) 5%, transparent) 0%,
-    transparent 60%
-  );
+  /* 顶部淡翠绿光晕 + 蓝灰纵向渐变回退层，叠在背景色之上、背景图之下。 */
+  --canvas-glow:
+    radial-gradient(circle at 50% 0%, rgb(16 185 129 / 0.08), transparent 36%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg-color) 62%, #cbd5e1),
+      color-mix(in srgb, var(--bg-color) 45%, #94a3b8)
+    );
 }
 
 :root[data-appearance="dark"] {
@@ -115,7 +120,9 @@
   --dark-depth: 100;
 
   /* 画布固定纯黑(AMOLED-friendly)；--dark-depth 继续控制卡片与边框的层级深度。 */
-  --bg-0: #0a0d12; /* Doraemon 定制：深色画布用近黑蓝灰而非纯黑，切页/404 不再纯黑闪烁 */
+  /* Doraemon 定制 v1.0.5：深色背景色兜底（无图/加载中/失败），设置可改。 */
+  --bg-0: #15161a;
+  --bg-color: var(--bg-color-dark, #15161a);
 
   --surface: color-mix(in srgb, #262c36, #080a0d calc(var(--dark-depth, 0) * 1%));
   --surface-elev: color-mix(in srgb, #2a313c, #101318 calc(var(--dark-depth, 0) * 1%));
@@ -194,7 +201,12 @@
 
   --ring: rgba(83, 155, 245, 0.5);
 
-  --canvas-glow: none;
+  /* 深色回退层：背景色向下渐变到 #0f172a。 */
+  --canvas-glow: linear-gradient(
+    180deg,
+    var(--bg-color),
+    color-mix(in srgb, var(--bg-color) 35%, #0f172a)
+  );
   --canvas-noise: none;
 }
 

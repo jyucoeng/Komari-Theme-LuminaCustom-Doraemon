@@ -326,6 +326,8 @@ export interface ThemeSettings {
   backgroundImage?: string;
   backgroundImageMobile?: string;
   backgroundAlignment?: string;
+  backgroundColorLight?: string;
+  backgroundColorDark?: string;
   surfaceOpacity?: number;
   overviewOpacity?: number;
   glassBlur?: number;

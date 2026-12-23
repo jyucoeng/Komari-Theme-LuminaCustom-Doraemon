@@ -33,13 +33,15 @@ describe("v1.0.1 审计修", () => {
     // v1.0.2：三网选中改毛玻璃盖层，不再深蓝实底；其他筛选深蓝仍在。
     const activeAt = auditCss.indexOf(":root .ping-task-tab.is-active {");
     const activeBlock = auditCss.slice(activeAt, auditCss.indexOf("}", activeAt));
-    expect(activeBlock).toContain("backdrop-filter: blur(8px)");
-    expect(activeBlock).not.toContain("background: #3053d6"); // 蓝只描边不实底
+    expect(activeBlock).toContain("backdrop-filter: blur(10px)");
+    expect(activeBlock).not.toContain("#3053d6"); // 选中不用任何蓝色
+    expect(activeBlock).not.toContain("#7aa2ff");
     expect(auditCss).toContain('data-appearance="dark"] .ping-task-tab.is-active');
-    // v1.0.4：选中蓝描边+小圆点+加粗，不用深蓝实底。
-    expect(activeBlock).toContain("border-color: #3053d6");
+    // v1.0.5：整颗毛玻璃块 + 毛玻璃圆点 + 加粗，无蓝描边无蓝点。
+    expect(activeBlock).toContain("linear-gradient");
+    expect(activeBlock).toContain("border-color: rgba(24, 24, 27, 0.42)");
     expect(auditCss).toContain(".ping-task-tab.is-active .ping-task-tab-label::before");
-    expect(auditCss).toContain("background: #3053d6");
+    expect(auditCss).toContain("radial-gradient(circle at 32% 28%");
     expect(auditCss).toContain("filter: saturate(0.72)");
   });
 
@@ -104,7 +106,7 @@ describe("v1.0.1 第二轮审计修", () => {
     expect(auditCss).toContain(".overview-card-tooltip-name");
     expect(auditCss).toContain("overflow-wrap: anywhere");
     expect(auditCss).toContain(".not-found-page");
-    expect(tokensCss).toContain("--bg-0: #0a0d12");
+    expect(tokensCss).toContain("--bg-0: #15161a");
     expect(tokensCss).not.toContain("--bg-0: #000000");
   });
 

@@ -39,8 +39,8 @@ describe("参考站 柱子 tooltip", () => {
     expect(formatPingBucketValue(bucket({ value: 117.6 }), "latency")).toBe("118 ms");
     expect(
       formatPingBucketValue(bucket({ loss: 5.6, total: 36, lost: 2 }), "loss"),
-    ).toBe("5.6%");
-    expect(formatPingBucketValue(bucket({ loss: 0, total: 10 }), "loss")).toBe("0.0%");
+    ).toBe("5.6 %");
+    expect(formatPingBucketValue(bucket({ loss: 0, total: 10 }), "loss")).toBe("0.0 %");
     expect(formatPingBucketValue(bucket({ total: 3 }), "latency")).toBe("失败");
     expect(formatPingBucketValue(bucket({}), "loss")).toBe("无样本");
   });

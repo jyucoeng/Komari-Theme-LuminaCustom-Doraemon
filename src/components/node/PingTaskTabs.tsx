@@ -102,6 +102,7 @@ export const PingTaskTabs = memo(function PingTaskTabs({
             key={entry.taskId ?? index}
             type="button"
             role="tab"
+            tabIndex={-1}
             aria-selected={active}
             aria-label={summary}
             className={clsx("ping-task-tab", active && "is-active")}

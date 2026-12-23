@@ -177,6 +177,8 @@ describe("komari-theme.json managed configuration", () => {
       },
     );
     expectDefault("backgroundAlignment", DEFAULT_THEME_SETTINGS.backgroundAlignment);
+    expectDefault("backgroundColorLight", DEFAULT_THEME_SETTINGS.backgroundColorLight);
+    expectDefault("backgroundColorDark", DEFAULT_THEME_SETTINGS.backgroundColorDark);
     expectDefault("surfaceOpacity", DEFAULT_THEME_SETTINGS.surfaceOpacity);
     expectDefault("overviewOpacity", DEFAULT_THEME_SETTINGS.overviewOpacity);
     expectDefault("glassBlur", DEFAULT_THEME_SETTINGS.glassBlur);

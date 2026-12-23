@@ -189,7 +189,7 @@ body {
    纯色模式出现——透明模式的 body::before 图片盖在其上,所以两者互不干扰。变量未定义时
    回退为 none,该层不绘制。 */
 html {
-  background-color: var(--bg-0);
+  background-color: var(--bg-color, var(--bg-0));
   background-image: var(--canvas-noise, none), var(--canvas-glow, none);
   background-repeat: repeat, no-repeat;
   background-size: 140px 140px, 100% 100vh;

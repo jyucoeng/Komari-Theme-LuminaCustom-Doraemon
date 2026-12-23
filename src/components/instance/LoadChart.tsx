@@ -306,7 +306,7 @@ function formatTooltipValue(
   if (key === "netIn" || key === "netOut") return formatNetworkRate(value, networkUnit);
   if (BYTES_TOOLTIP_KEYS.has(key)) return formatBytes(value);
   if (key === "gpuTemp") return `${value.toFixed(1)}°C`;
-  if (unit === "%") return `${value.toFixed(2)}%`;
+  if (unit === "%") return `${value.toFixed(2)} %`;
   if (key === "process" || key === "connections" || key === "udp") return `${Math.round(value)}`;
   return value.toFixed(2);
 }
@@ -395,7 +395,7 @@ function buildBaseOptions({
   const useBinarySplits = axisKind === "bytes" || (axisKind === "network" && networkUnit !== "mbps");
 
   return {
-    padding: [8, 12, 10, 2],
+    padding: [8, 24, 10, 2],
     cursor: {
       drag: { x: true, y: false, dist: 8 },
       // Doraemon 定制：悬停只显示当前图 tooltip，不跨图联动（不设 cursor.sync）。

@@ -386,7 +386,7 @@ export function PingChart({
     if (!chart) return null;
     const { grid, text } = getAxisColors(isDark);
     return {
-      padding: [10, 14, 12, 2],
+      padding: [10, 26, 12, 2],
       cursor: {
         drag: { x: true, y: false, dist: 8 },
         // 与下方丢包率图共享光标：悬停任一图时两图同时显示该时间点的详情。
@@ -492,7 +492,7 @@ export function PingChart({
             })
             .map(({ label, raw, color }) => ({
               label,
-              value: raw == null ? "—" : `${raw.toFixed(1)}%`,
+              value: raw == null ? "—" : `${raw.toFixed(1)} %`,
               color,
             })),
       }),
@@ -503,7 +503,7 @@ export function PingChart({
     if (!chart) return null;
     const { grid, text } = getAxisColors(isDark);
     return {
-      padding: [6, 14, 8, 2],
+      padding: [6, 26, 8, 2],
       cursor: {
         drag: { x: true, y: false, dist: 8 },
       },
@@ -740,7 +740,7 @@ export function PingChart({
               style={{ borderColor: visible ? task.color : "var(--border-subtle)" }}
               title={[
                 taskLabels.get(task.id) ?? `任务 #${task.id}`,
-                `当前 ${task.latest != null ? `${task.latest.toFixed(1)} ms` : "—"} | 均值 ${task.avg != null ? `${task.avg.toFixed(1)} ms` : "—"} | 丢包 ${task.loss.toFixed(1)}%`,
+                `当前 ${task.latest != null ? `${task.latest.toFixed(1)} ms` : "—"} | 均值 ${task.avg != null ? `${task.avg.toFixed(1)} ms` : "—"} | 丢包 ${task.loss.toFixed(1)} %`,
                 `p99 ${task.p99 != null ? `${task.p99.toFixed(0)} ms` : "—"} | 抖动 ${task.volatility != null ? task.volatility.toFixed(2) : "—"}`,
                 `min ${task.min != null ? `${task.min.toFixed(0)} ms` : "—"} | max ${task.max != null ? `${task.max.toFixed(0)} ms` : "—"} | 样本 ${task.total ?? 0} | 间隔 ${task.interval}s`,
               ].join("\n")}
