@@ -10,7 +10,7 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px; /* Doraemon 定制 v1.0.9：与大卡一致收紧胶囊行到指标区间距。 */
   padding: 14px;
   color: var(--text-primary);
   transition:
@@ -171,7 +171,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 16px;
   border-top: 1px solid color-mix(in srgb, var(--hairline) 88%, transparent);
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 .compact-node-gauge {
@@ -577,7 +577,7 @@
 /* Doraemon 定制：手机小卡适配（≤560px）——3 小块挤一行会切字，改 2 列网格整宽、
    末块跨两列；三网胶囊整宽三等分。 */
 @media (max-width: 560px) {
-  .compact-node-card { padding: 12px; gap: 9px; }
+  .compact-node-card { padding: 12px; gap: 8px; }
   .compact-node-chip-row { flex-wrap: wrap; max-height: none; overflow: visible; }
   .compact-node-tag-lane { max-height: none; overflow: visible; }
   .compact-node-vitals { gap: 10px 12px; }

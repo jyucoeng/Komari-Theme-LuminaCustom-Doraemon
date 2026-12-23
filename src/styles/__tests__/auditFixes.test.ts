@@ -27,9 +27,10 @@ describe("v1.0.1 审计修", () => {
     expect(auditCss).toContain("rgb(71 105 190 / 62%)");
   });
 
-  it("mini 不截断、胶囊行预留两行、三网选中毛玻璃、柱子降饱和", () => {
+  it("mini 不截断、胶囊行只保一行不预留空白、三网选中毛玻璃、柱子降饱和", () => {
     expect(auditCss).toContain(".mini-metric-detail");
-    expect(auditCss).toContain("min-height: 50px");
+    expect(auditCss).toContain("min-height: 22px");
+    expect(auditCss).not.toContain("min-height: 50px");
     // v1.0.2：三网选中改毛玻璃盖层，不再深蓝实底；其他筛选深蓝仍在。
     const activeAt = auditCss.indexOf(":root .ping-task-tab.is-active {");
     const activeBlock = auditCss.slice(activeAt, auditCss.indexOf("}", activeAt));
@@ -197,7 +198,7 @@ describe("国旗前移与手机模式", () => {
   });
 
   it("手机回到顶部避浮条、缩放按钮触摸目标、工具栏按钮高", () => {
-    expect(auditCss).toContain("bottom: 132px");
+    expect(auditCss).toContain("bottom: calc(188px");
     expect(auditCss).toContain("width: 32px"); // v1.0.4 缩放按钮略收
     expect(auditCss).toContain("min-height: 36px");
   });

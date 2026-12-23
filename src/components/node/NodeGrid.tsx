@@ -658,9 +658,14 @@ function BackToTopButton() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    // 内容高度异步长高（卡片/地图渲染、切视图）时也要重判可滚动，
+    // 否则首帧不满一屏就一直不显示，要等用户先滚一下才出现。
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onScroll);
+    ro?.observe(document.documentElement);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      ro?.disconnect();
     };
   }, []);
   if (!scrollable) return null;

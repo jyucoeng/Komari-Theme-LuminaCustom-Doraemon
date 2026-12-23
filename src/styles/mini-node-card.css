@@ -4,7 +4,7 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px; /* Doraemon 定制 v1.0.9：与大/小卡一致收紧胶囊行到指标区间距。 */
   padding: 13px;
   color: var(--text-primary);
   transition:
@@ -174,7 +174,7 @@ html[data-appearance="dark"] .mini-node-price-tag.is-free svg {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 12px;
-  padding-top: 8px;
+  padding-top: 7px;
   border-top: 1px solid var(--hairline);
 }
 
@@ -443,7 +443,7 @@ html[data-appearance="dark"] .mini-node-price-tag.is-free svg {
 /* Doraemon 定制：手机 mini 适配（≤560px）——网速/流量/到期 3 块改 2 列+末块跨列，
    三网胶囊整宽三等分，指标副信息缩小，数值完整不切。 */
 @media (max-width: 560px) {
-  .mini-node-card { padding: 12px; gap: 8px; }
+  .mini-node-card { padding: 12px; gap: 7px; }
   .mini-node-vitals { gap: 9px 12px; }
   .mini-metric-detail { font-size: 9.5px; }
   /* 手机 mini 3 块整宽：前 2 块各 50%、到期跨整行，数值完整不切。 */

@@ -26,9 +26,9 @@
   background: var(--glass-bg);
 }
 
-/* 3 mini 副文本截断 + 胶囊行对齐：副文本/到期剩余数值允许缩小字号完整显示、
-   不再 ellipsis 切单位；三视图胶囊行预留两行高（22px 胶囊×2+6px 间距），
-   价格胶囊换行与不换行的同排卡片头部等高，标签仍全显示可继续换行撑高。 */
+/* 3 mini 副文本截断 + 胶囊行收紧：副文本/到期剩余数值允许缩小字号完整显示、
+   不再 ellipsis 切单位；v1.0.9 三视图胶囊行只保一行高（22px），不再预留
+   第二行空白（单行卡胶囊与指标间空一大截）；真换行时自然撑高，标签全显示。 */
 :root .mini-metric-detail {
   overflow: visible;
   text-overflow: clip;
@@ -43,7 +43,7 @@
 :root .server-card-subtitle-row,
 :root .compact-node-chip-row,
 :root .mini-node-chip-row {
-  min-height: 50px;
+  min-height: 22px;
   align-content: flex-start;
 }
 
@@ -416,12 +416,13 @@
   padding: 9px 18px;
   min-height: 40px;
 }
-/* 7 回到顶部：右下角、IP 浮条上方不重叠，浅深都可辨。 */
+/* 7 双向滚动按钮：右下角与底部流量/IP 浮钮上下错开一档（浮钮在下、
+   本钮在其上方 56px），层级压过浮钮不被遮挡，浅深都可辨。 */
 :root .back-to-top-btn {
   position: fixed;
   right: 16px;
-  bottom: 76px;
-  z-index: 47;
+  bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
   width: 42px;
   height: 42px;
   border-radius: 999px;
@@ -466,7 +467,7 @@
 @media (max-width: 640px) {
   /* 回到顶部避开底部 IP 浮条（浮条居中近满宽），上移到浮条上方。 */
   :root .back-to-top-btn {
-    bottom: 132px;
+    bottom: calc(188px + env(safe-area-inset-bottom, 0px));
     right: 12px;
   }
   /* 地图缩放按钮触摸目标 24→32px（v1.0.4 略收，毛玻璃样式同桌面）。 */
@@ -511,7 +512,7 @@
     min-height: 36px;
   }
   :root .back-to-top-btn {
-    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(188px + env(safe-area-inset-bottom, 0px));
   }
   /* 筛选/字段面板手机近全宽、限高滚动，规则行控件可换行不溢出。 */
   :root .node-toolbar-drawer {
@@ -609,3 +610,14 @@
   line-height: 1.25;
 }
 :root .instance-bento-system .instance-info-value { line-height: 1.25; overflow-wrap: anywhere; }
+
+/* Doraemon 定制 v1.0.9：极通透浅色下流量页/列表行加轻底衬——整表玻璃
+   之外行本身再垫一层淡白，数值不被背景图花纹吃掉；深色不加。 */
+:root[data-appearance="light"] .node-list-row:not(.node-list-head),
+:root[data-appearance="light"] .traffic-table tbody tr {
+  background: rgb(255 255 255 / 28%);
+}
+:root[data-appearance="light"] .node-list-row:not(.node-list-head):hover,
+:root[data-appearance="light"] .traffic-table tbody tr:hover {
+  background: rgb(255 255 255 / 45%);
+}
