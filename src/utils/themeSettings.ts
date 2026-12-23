@@ -165,6 +165,8 @@ export interface ResolvedThemeSettings {
   enableAttentionSort: boolean;
   showNodeHistory: boolean;
   showVisitorInfo: boolean;
+  /** Doraemon 定制：左侧「访客」按钮及访客卡显隐，默认开。 */
+  showVisitorButton: boolean;
   attentionThresholds: AttentionThresholds;
   compactShowTrafficTotal: boolean;
   compactShowBilling: boolean;
@@ -283,6 +285,8 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   // 默认开启：它展示的是访客自己的 IP，不涉及站点数据；站长若不希望页面向第三方
   // 接口发请求，可在设置里关掉。
   showVisitorInfo: true,
+  // Doraemon 定制：访客按钮默认开启，站长可在设置里单独关掉按钮与访客卡。
+  showVisitorButton: true,
   attentionThresholds: DEFAULT_ATTENTION_THRESHOLDS,
   compactShowTrafficTotal: true,
   compactShowBilling: true,
@@ -880,6 +884,7 @@ export function normalizeThemeSettings(
     enableAttentionSort: settings?.enableAttentionSort === true,
     showNodeHistory: settings?.showNodeHistory === true,
     showVisitorInfo: enabledUnlessFalse(settings?.showVisitorInfo),
+    showVisitorButton: enabledUnlessFalse(settings?.showVisitorButton),
     attentionThresholds: resolveAttentionThresholds(settings),
     compactShowTrafficTotal: enabledUnlessFalse(settings?.compactShowTrafficTotal),
     compactShowBilling: enabledUnlessFalse(settings?.compactShowBilling),

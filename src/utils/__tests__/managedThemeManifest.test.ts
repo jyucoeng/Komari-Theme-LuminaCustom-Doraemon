@@ -128,6 +128,7 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("enableAttentionSort", DEFAULT_THEME_SETTINGS.enableAttentionSort);
     expectDefault("showNodeHistory", DEFAULT_THEME_SETTINGS.showNodeHistory);
     expectDefault("showVisitorInfo", DEFAULT_THEME_SETTINGS.showVisitorInfo);
+    expectDefault("showVisitorButton", DEFAULT_THEME_SETTINGS.showVisitorButton);
     expectDefault("compactShowTrafficTotal", DEFAULT_THEME_SETTINGS.compactShowTrafficTotal);
     expectDefault("compactShowBilling", DEFAULT_THEME_SETTINGS.compactShowBilling);
     expectDefault("compactShowUptime", DEFAULT_THEME_SETTINGS.compactShowUptime);

@@ -208,6 +208,8 @@ export interface ThemeSettings {
   enableAttentionSort?: boolean;
   showNodeHistory?: boolean;
   showVisitorInfo?: boolean;
+  /** Doraemon 定制：左侧「访客」按钮及访客卡显隐，默认开。 */
+  showVisitorButton?: boolean;
   /** 旧嵌套对象；官方 managed 改存扁平 attention* 数字键。 */
   attentionThresholds?: {
     cpuPct?: number;

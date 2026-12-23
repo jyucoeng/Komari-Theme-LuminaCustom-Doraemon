@@ -36,11 +36,12 @@ async function fetchVisitorInfo(signal?: AbortSignal): Promise<VisitorInfo | nul
  * 也不随路由切换重取（react-query 按 key 缓存）。
  */
 export function useVisitorInfo(activated = true) {
-  const { isReady, showVisitorInfo } = useThemeSettings();
+  const { isReady, showVisitorInfo, showVisitorButton } = useThemeSettings();
   return useQuery({
     queryKey: ["visitor-info"],
     queryFn: ({ signal }) => fetchVisitorInfo(signal),
-    enabled: activated && isReady && showVisitorInfo,
+    // 底部信息条与左侧访客按钮共用同一份访客信息，任一开启都要取数。
+    enabled: activated && isReady && (showVisitorInfo || showVisitorButton),
     staleTime: Infinity,
     gcTime: Infinity,
     // 三家接口内部已经逐个回退过了，整体再重试只是把同样的请求重发一遍。

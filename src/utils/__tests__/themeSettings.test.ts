@@ -281,6 +281,9 @@ describe("normalizeThemeSettings", () => {
     // v1.0.18–1.0.20 旧默认（浅色无图）迁移回新默认，自定义保留。
     expect(base.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
     expect(normalizeThemeSettings({ backgroundImage: "|/images/bg-dark.webp" }).backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    // 访客按钮默认开，显式 false 才隐藏。
+    expect(base.showVisitorButton).toBe(true);
+    expect(normalizeThemeSettings({ showVisitorButton: false }).showVisitorButton).toBe(false);
     // 柱子桶数默认 20，设置可改、夹到 8–40，留空回落默认。
     expect(base.pingBarBucketCount).toBe(20);
     expect(normalizeThemeSettings({ pingBarBucketCount: 24 }).pingBarBucketCount).toBe(24);
