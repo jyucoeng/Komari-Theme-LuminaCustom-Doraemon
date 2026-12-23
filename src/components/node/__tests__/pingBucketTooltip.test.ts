@@ -67,6 +67,8 @@ describe("参考站 柱子 tooltip", () => {
     expect(block).toContain("font-size: 12px");
     expect(block).toContain("text-align: center");
     expect(block).toContain("bottom: calc(100% + 5px)");
+    expect(block).toContain("animation: ping-bucket-tooltip-in");
+    expect(nodeCardCss).toContain("@keyframes ping-bucket-tooltip-in");
     expect(nodeCardCss).toContain(
       ':root[data-appearance="dark"] .ping-bucket-tooltip',
     );

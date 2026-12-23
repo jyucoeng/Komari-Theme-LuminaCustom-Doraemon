@@ -133,6 +133,7 @@
   .overview-card-tooltip,
   .overview-card-tooltip-track::before,
   .compact-node-health-tooltip,
+  .ping-bucket-tooltip,
   .skeleton-block,
   .renewal-reminder-dot,
   .renewal-reminder-dot::after,
@@ -180,7 +181,8 @@
   .status-flash-attention::before,
   .overview-card-tooltip,
   .overview-card-tooltip-track::before,
-  .compact-node-health-tooltip {
+  .compact-node-health-tooltip,
+  .ping-bucket-tooltip {
     animation: none !important;
   }
 

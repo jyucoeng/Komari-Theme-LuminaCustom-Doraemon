@@ -101,9 +101,12 @@ describe("v1.0.1 第二轮审计修", () => {
     expect(auditCss).toContain(".node-toolbar-search-clear");
   });
 
-  it("tooltip 下弹不遮标签行、TOP3 名称换行、404 底板、深色画布非纯黑", () => {
+  it("tooltip 上飘不压下一张卡、TOP3 名称换行、404 底板、深色画布非纯黑", () => {
     expect(auditCss).toContain(".server-health-chart-wrap .ping-bucket-tooltip");
-    expect(auditCss).toContain("top: calc(100% + 6px)");
+    expect(auditCss).toContain(".compact-node-health-bars .ping-bucket-tooltip");
+    expect(auditCss).toContain(".mini-health-bars-wrap .ping-bucket-tooltip");
+    expect(auditCss).toContain("bottom: calc(100% + 6px)");
+    expect(auditCss).not.toContain("top: calc(100% + 6px)");
     expect(auditCss).toContain(".overview-card-tooltip-name");
     expect(auditCss).toContain("overflow-wrap: anywhere");
     expect(auditCss).toContain(".not-found-page");

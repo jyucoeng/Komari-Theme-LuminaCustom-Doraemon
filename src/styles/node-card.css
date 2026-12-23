@@ -1073,6 +1073,19 @@ html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
   text-align: center;
   pointer-events: none;
   white-space: nowrap;
+  /* Doraemon 定制：出现时从柱顶方向轻轻往上飘一小段再停住。 */
+  animation: ping-bucket-tooltip-in var(--motion-duration-fast) var(--motion-ease-enter);
+}
+
+@keyframes ping-bucket-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(var(--motion-distance-tooltip));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
 :root[data-appearance="dark"] .ping-bucket-tooltip {

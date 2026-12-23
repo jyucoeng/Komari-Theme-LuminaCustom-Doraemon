@@ -350,13 +350,14 @@
   color: var(--text-secondary);
 }
 
-/* 6 延迟/丢包 tooltip 改到柱带下方弹出，不再遮挡上方「延迟/丢包率」标签
-   与数值行（大/小/mini 三视图；列表 portal 锚点保持原上下翻转逻辑）。 */
+/* 6 延迟/丢包 tooltip 在柱带上方弹出（大/小/mini 三视图统一往上飘，
+   不再压到柱带下方遮住下一张卡；列表 portal 锚点保持原上下翻转逻辑，
+   仅视口顶部放不下时才翻到下方）。 */
 :root .server-health-chart-wrap .ping-bucket-tooltip,
 :root .compact-node-health-bars .ping-bucket-tooltip,
 :root .mini-health-bars-wrap .ping-bucket-tooltip {
-  bottom: auto;
-  top: calc(100% + 6px);
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 /* 8 404 页：玻璃面板底 + 圆角，浅深色都正常显示不黑闪（深色画布已改近黑蓝灰）。 */
