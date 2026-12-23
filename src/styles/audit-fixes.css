@@ -421,8 +421,12 @@
 :root .back-to-top-btn {
   position: fixed;
   right: 16px;
-  bottom: calc(132px + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
+  /* v1.0.10：Portal 直挂 body 后 bottom 相对视口，固定在右下流量/IP 浮钮
+     上方一档（浮钮 bottom 16 高约 36），层级压过浮钮与卡片。 */
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  opacity: 1;
+  pointer-events: auto;
   width: 42px;
   height: 42px;
   border-radius: 999px;
@@ -467,7 +471,7 @@
 @media (max-width: 640px) {
   /* 回到顶部避开底部 IP 浮条（浮条居中近满宽），上移到浮条上方。 */
   :root .back-to-top-btn {
-    bottom: calc(188px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
     right: 12px;
   }
   /* 地图缩放按钮触摸目标 24→32px（v1.0.4 略收，毛玻璃样式同桌面）。 */
@@ -512,7 +516,7 @@
     min-height: 36px;
   }
   :root .back-to-top-btn {
-    bottom: calc(188px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
   }
   /* 筛选/字段面板手机近全宽、限高滚动，规则行控件可换行不溢出。 */
   :root .node-toolbar-drawer {
@@ -620,4 +624,32 @@
 :root[data-appearance="light"] .node-list-row:not(.node-list-head):hover,
 :root[data-appearance="light"] .traffic-table tbody tr:hover {
   background: rgb(255 255 255 / 45%);
+}
+
+/* Doraemon 定制 v1.0.10：详情左侧服务器列表选中态去蓝色——与三网胶囊
+   一致的毛玻璃块（上亮下透渐变+中性灰细边+内高光/内阴影），无蓝描边
+   无蓝底无左缘蓝条；深色白玻璃。未选中预留透明边框防选中时跳动。 */
+:root .instance-sidebar-item {
+  border: 1px solid transparent;
+}
+:root .instance-sidebar-item.is-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.68));
+  border-color: rgba(24, 24, 27, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(24, 24, 27, 0.12),
+    0 2px 7px rgba(24, 24, 27, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+:root[data-appearance="dark"] .instance-sidebar-item.is-active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3),
+    0 1px 5px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
 }

@@ -198,7 +198,7 @@ describe("国旗前移与手机模式", () => {
   });
 
   it("手机回到顶部避浮条、缩放按钮触摸目标、工具栏按钮高", () => {
-    expect(auditCss).toContain("bottom: calc(188px");
+    expect(auditCss).toContain("bottom: calc(132px");
     expect(auditCss).toContain("width: 32px"); // v1.0.4 缩放按钮略收
     expect(auditCss).toContain("min-height: 36px");
   });

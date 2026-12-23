@@ -8,6 +8,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatedValue } from "@/components/ui/AnimatedValue";
@@ -645,46 +646,56 @@ function HomeOverviewCards({
 // Doraemon 定制 v1.0.6：双向滚动按钮——在顶部时箭头朝下点到最底，
 /// 滚下去后箭头朝上点回顶部；图标随滚动位置切换，右下角避开底部 IP 浮条。
 /// 页面不可滚动（内容不满一屏）时不显示。
+/// v1.0.10 根源修复：按钮原在路由容器内，路由进入动画 fill both 保留
+/// transform: translateY(0)，祖先成为 fixed 的包含块，按钮被锚到整页
+/// 容器底部（bottom 相对页高而非视口）所以线上看不见。改 Portal 直挂
+/// body 绕开一切祖先 transform/filter；滚动目标用 document.scrollingElement
+/// （真正的滚动容器）并同步 window 兜底，点击必达顶/底。
 function BackToTopButton() {
   const [atTop, setAtTop] = useState(true);
   const [scrollable, setScrollable] = useState(false);
   useEffect(() => {
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const scroller = document.scrollingElement ?? document.documentElement;
+      const max = scroller.scrollHeight - window.innerHeight;
       setScrollable(max > window.innerHeight * 0.5);
       // 顶部附近（含平滑滚动途中未过半屏）朝下，过半屏朝上。
-      setAtTop(window.scrollY < window.innerHeight * 0.5);
+      setAtTop(scroller.scrollTop < window.innerHeight * 0.5);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("resize", onScroll);
     // 内容高度异步长高（卡片/地图渲染、切视图）时也要重判可滚动，
     // 否则首帧不满一屏就一直不显示，要等用户先滚一下才出现。
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onScroll);
     ro?.observe(document.documentElement);
+    ro?.observe(document.body);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", onScroll);
       ro?.disconnect();
     };
   }, []);
   if (!scrollable) return null;
-  return (
+  return createPortal(
     <button
       type="button"
       className="back-to-top-btn"
       data-direction={atTop ? "down" : "up"}
       aria-label={atTop ? "滚到底部" : "回到顶部"}
       title={atTop ? "滚到底部" : "回到顶部"}
-      onClick={() =>
-        window.scrollTo({
-          top: atTop ? document.documentElement.scrollHeight : 0,
-          behavior: "smooth",
-        })
-      }
+      onClick={() => {
+        const scroller = document.scrollingElement ?? document.documentElement;
+        const top = atTop ? scroller.scrollHeight : 0;
+        scroller.scrollTo({ top, behavior: "smooth" });
+        window.scrollTo({ top, behavior: "smooth" });
+      }}
     >
       <span className="back-to-top-arrow" aria-hidden>{atTop ? "↓" : "↑"}</span>
-    </button>
+    </button>,
+    document.body,
   );
 }
 

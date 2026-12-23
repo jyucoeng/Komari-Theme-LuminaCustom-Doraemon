@@ -26,6 +26,10 @@ export function Flag({ region, size = 14 }: FlagProps) {
         width: size + 8,
         height: size,
         lineHeight: 0,
+        // Doraemon 定制 v1.0.10：国旗放大铺满边框框——框圆角裁切、
+        // 图 cover 填满无内边距（大/小/mini/列表/详情共用本组件一致）。
+        overflow: "hidden",
+        borderRadius: 3,
       }}
     >
       <img
@@ -35,7 +39,7 @@ export function Flag({ region, size = 14 }: FlagProps) {
         style={{
           width: "100%",
           height: "100%",
-          objectFit: "contain",
+          objectFit: "cover",
           display: "block",
         }}
         onError={() => setFailedSrc(src)}
