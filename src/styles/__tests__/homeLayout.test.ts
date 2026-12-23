@@ -270,6 +270,12 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain("if (pos) refreshHoveredAt(pos.x, pos.y);");
     expect(homeCss).toContain("touch-action: manipulation; } /* v1.0.33 第九轮");
     expect(homeCss).toContain(".world-map-svg.is-zoomed:active .world-map-point { cursor: grabbing; }");
+    // v1.0.37：未点亮地区鼠标也小手（全部国家层统一 pointer），
+    // 放大拖动时仍 grab/grabbing 不闪烁。
+    expect(homeCss).toContain(".world-map-country, .world-map-country-all { cursor: pointer; }");
+    expect(homeCss).toContain(".world-map-svg.is-zoomed .world-map-country-all,");
+    expect(homeCss).toContain(".world-map-svg.is-zoomed:active .world-map-country-all,");
+    expect(homeCss).not.toContain(".world-map-country-all.is-region { cursor: pointer; }");
     expect(homeCss).toContain("@media (min-width: 1101px) and (max-width: 1320px)");
     expect(homeCss).toContain(".world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; opacity: 0.35; }");
     // v1.0.36 第十轮：选中国家无深蓝描边、触摸点按即时筛选、

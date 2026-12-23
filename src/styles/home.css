@@ -1766,17 +1766,17 @@
 :root[data-appearance="dark"] .world-map-country.is-online { fill: transparent; stroke: transparent; }
 :root[data-appearance="dark"] .world-map-country.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
 /* Doraemon 定制 v1.0.11：全部国家悬停层透明接悬停；没点亮悬停淡蓝灰
-   高亮，与点亮绿色区分；点亮国家可点击筛选给 pointer，未点亮不给。
+   高亮，与点亮绿色区分。v1.0.37：未点亮地区鼠标也给小手（pointer），
+   与点亮国家一致——悬停/点按都能看该国信息，不再是箭头。
    v1.0.12：悬停轮廓柔化——描边收细到与陆地国界同档 0.35、
    v1.0.13 轮廓数据换 50m 级，深色边缘更精细；
    填充/描边透明度下调，深色不再亮描边显锯齿，体积不增。 */
 .world-map-country-all { fill: transparent; stroke: transparent; stroke-width: 0.35; stroke-linejoin: round; transition: fill 160ms ease, stroke 160ms ease; }
 .world-map-country-all.is-hovered-unlit { fill: rgb(100 116 139 / 30%); stroke: rgb(71 85 105 / 45%); }
 :root[data-appearance="dark"] .world-map-country-all.is-hovered-unlit { fill: rgb(125 160 220 / 28%); stroke: rgb(150 185 240 / 55%); } /* v1.0.36：未点亮悬停同走中蓝半透，与浅色灰蓝悬停同路子，不再近白描边 */
-.world-map-country { cursor: pointer; }
+.world-map-country, .world-map-country-all { cursor: pointer; } /* v1.0.37：点亮/未点亮地区统一小手 */
 /* Doraemon 定制 v1.0.30：无精细轮廓的有节点国家由全部国家层高亮，
    配色与精细轮廓层一致（在线悬停绿/全离线红/未知灰）。 */
-.world-map-country-all.is-region { cursor: pointer; }
 .world-map-country-all.is-region.is-offline { fill: rgb(220 38 38 / 45%); stroke: rgb(220 38 38 / 85%); }
 .world-map-country-all.is-region.is-unknown { fill: rgb(148 163 184 / 45%); stroke: rgb(100 116 139 / 80%); }
 .world-map-country-all.is-region.is-hovered.is-online { fill: rgb(34 197 94 / 80%); stroke: rgb(22 163 74 / 95%); }
@@ -1816,10 +1816,10 @@
    自带 pointer 光标盖过 SVG 的 grab，拖过点亮国家光标在 pointer 与
    grabbing 间闪烁。 */
 .world-map-svg.is-zoomed .world-map-country,
-.world-map-svg.is-zoomed .world-map-country-all.is-region,
+.world-map-svg.is-zoomed .world-map-country-all,
 .world-map-svg.is-zoomed .world-map-point { cursor: grab; }
 .world-map-svg.is-zoomed:active .world-map-country,
-.world-map-svg.is-zoomed:active .world-map-country-all.is-region,
+.world-map-svg.is-zoomed:active .world-map-country-all,
 .world-map-svg.is-zoomed:active .world-map-point { cursor: grabbing; }
 /* v1.0.32 第八轮：缩放按钮视觉尺寸不变（桌面 26px/手机 22px，用户
    已定），伪元素把触摸热区外扩 6px——手机 22px 圆钮手指很难点准，
