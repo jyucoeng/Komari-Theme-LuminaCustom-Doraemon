@@ -63,7 +63,9 @@ export const WorldMapCard = memo(function WorldMapCard({
   const hovered: WorldMapRegion | undefined = regions.find((r) => r.code === hoveredCode);
   // Doraemon 定制 v1.0.11：没点亮国家悬停也显示国家名（左下角信息块，
   // 不跟随鼠标），淡蓝灰高亮与点亮绿色区分；点击不筛选。
-  const hoveredUnlit = !hovered && hoveredCode && WORLD_ALL_COUNTRY_PATHS[hoveredCode]
+  // v1.0.30 第四轮：港/澳/新只有精细轮廓、不在全部国家层里，未点亮
+  // 悬停此前查不到轮廓直接无信息；判定与下方补渲染层一并覆盖。
+  const hoveredUnlit = !hovered && hoveredCode && (WORLD_ALL_COUNTRY_PATHS[hoveredCode] || WORLD_COUNTRY_PATHS[hoveredCode])
     ? { code: hoveredCode, name: countryDisplayName(hoveredCode), englishName: countryEnglishName(hoveredCode) }
     : undefined;
   const regionByCode = useMemo(() => new Map(regions.map((r) => [r.code, r])), [regions]);
@@ -131,7 +133,12 @@ export const WorldMapCard = memo(function WorldMapCard({
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
       const factor = Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.0016));
       const targetK = Math.min(4, Math.max(1, zoomRef.current.k * factor));
-      if (targetK === zoomRef.current.k) return;
+      if (targetK === zoomRef.current.k) {
+        // v1.0.30 第四轮：触控板捏合(ctrl+wheel)到缩放上下限也要拦截，
+        // 否则浏览器接管成整页缩放；普通滚轮到限仍放行滚页面。
+        if (event.ctrlKey) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       const focal = toViewBox(event.clientX, event.clientY);
       zoomAt(factor, focal.x, focal.y);
@@ -184,6 +191,7 @@ export const WorldMapCard = memo(function WorldMapCard({
       // 累计位移超 6px 才算拖动：k=1 时拖过国家松手也不误选，
       // 慢拖（每步小位移）同样能触发；未超阈值不平移，点击照常。
       const start = pointerStartsRef.current.get(event.pointerId);
+      const wasMoved = dragMovedRef.current;
       if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) {
         dragMovedRef.current = true;
         if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -195,8 +203,11 @@ export const WorldMapCard = memo(function WorldMapCard({
         // 用 CTM 实际比例换算（meet 留边时 rect 宽不等于地图宽），拖动 1:1 跟手。
         const ctm = event.currentTarget.getScreenCTM();
         const scale = ctm && ctm.a !== 0 ? 1 / ctm.a : 1000 / event.currentTarget.getBoundingClientRect().width;
-        const dx = (event.clientX - prev.x) * scale;
-        const dy = (event.clientY - prev.y) * scale;
+        // v1.0.30 第四轮：跨过 6px 阈值的第一步按累计位移平移，
+        // 此前只算单步、地图全程滞后手指/鼠标约 6px 不跟手。
+        const base = !wasMoved && start ? start : prev;
+        const dx = (event.clientX - base.x) * scale;
+        const dy = (event.clientY - base.y) * scale;
         setZoom((z) => clampZoom(z.k, z.x + dx, z.y + dy));
       }
     }
@@ -216,6 +227,15 @@ export const WorldMapCard = memo(function WorldMapCard({
       if (remaining) pointerStartsRef.current.set(remaining[0], remaining[1]);
     }
   };
+  // v1.0.30 第四轮：跨手机/桌面断点（旋转/改窗口宽）缩放已重置，
+  // 悬停与指针状态同步清掉，不残留旧国家信息或半截拖动。
+  useEffect(() => {
+    pointersRef.current.clear();
+    pointerStartsRef.current.clear();
+    pinchRef.current = null;
+    dragMovedRef.current = false;
+    updateHovered(null);
+  }, [isMobileMap]);
   const endPointer = (event: React.PointerEvent<SVGSVGElement>) => {
     endPointerById(event.pointerId);
     // 鼠标拖动平移松手后光标静止，悬停国家按当前位置刷新（触摸不刷，
@@ -231,11 +251,22 @@ export const WorldMapCard = memo(function WorldMapCard({
     const onWindowEnd = (event: PointerEvent) => {
       if (pointersRef.current.has(event.pointerId)) endPointerById(event.pointerId);
     };
+    // v1.0.30 第四轮：窗口失焦（切应用/拖出浏览器松手）时指针与悬停
+    // 一并清掉，否则旧指针残留、下次按下误判捏合，信息块也一直挂着。
+    const onBlur = () => {
+      pointersRef.current.clear();
+      pointerStartsRef.current.clear();
+      pinchRef.current = null;
+      dragMovedRef.current = false;
+      updateHovered(null);
+    };
     window.addEventListener("pointerup", onWindowEnd);
     window.addEventListener("pointercancel", onWindowEnd);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("pointerup", onWindowEnd);
       window.removeEventListener("pointercancel", onWindowEnd);
+      window.removeEventListener("blur", onBlur);
     };
   }, []);
   return (
@@ -310,11 +341,25 @@ export const WorldMapCard = memo(function WorldMapCard({
               className={`world-map-country-all${hoveredCode === code && !region ? " is-hovered-unlit" : ""}${regionClass}`}
               focusable="false"
               onMouseEnter={() => updateHovered(code)}
-              onMouseLeave={() => updateHovered(null)}
               onClick={() => { if (region) toggleRegion(code); }}
             />
             );
           })}
+          {/* v1.0.30 第四轮：港/澳/新只有精细轮廓、不在全部国家层，
+              无节点时补一层未点亮悬停（淡蓝灰+国家名），此前悬停
+              这三地毫无反应、还会被当成点海洋清掉信息。 */}
+          {Object.entries(WORLD_COUNTRY_PATHS)
+            .filter(([code]) => !WORLD_ALL_COUNTRY_PATHS[code] && !regionByCode.has(code))
+            .map(([code, d]) => (
+              <path
+                key={`fine-unlit-${code}`}
+                data-map-code={code}
+                d={d}
+                className={`world-map-country-all${hoveredCode === code ? " is-hovered-unlit" : ""}`}
+                focusable="false"
+                onMouseEnter={() => updateHovered(code)}
+              />
+            ))}
           {/* Doraemon 定制：有节点国家整块高亮（在线绿/全离线红/未知灰），
               悬停整块或发光点都触发左下角信息块。 */}
           {regions.map((r) =>
@@ -326,7 +371,6 @@ export const WorldMapCard = memo(function WorldMapCard({
                 className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
                 focusable="false"
                 onMouseEnter={() => updateHovered(r.code)}
-                onMouseLeave={() => updateHovered(null)}
                 onClick={() => toggleRegion(r.code)}
               />
             ) : null,
@@ -352,7 +396,6 @@ export const WorldMapCard = memo(function WorldMapCard({
               className={`world-map-point is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
               focusable="false"
               onMouseEnter={() => updateHovered(r.code)}
-                onMouseLeave={() => updateHovered(null)}
               onClick={() => toggleRegion(r.code)}
               transform={`translate(${r.x} ${r.y * stretchY}) scale(${1 / zoom.k} ${1 / (stretchY * zoom.k)})`}
             >
@@ -363,8 +406,10 @@ export const WorldMapCard = memo(function WorldMapCard({
               <circle cx={0} cy={0} r={11} className="world-map-ring" />
               <circle cx={0} cy={0} r={6} className="world-map-dot" />
               {/* 透明命中圈：手机上圆点只有约 4px，港/新/欧盟等小地区
-                  靠圆点点选时扩大触摸目标（光晕/外环仍不接指针）。 */}
-              <circle cx={0} cy={0} r={10} className="world-map-hit" />
+                  靠圆点点选时扩大触摸目标（光晕/外环仍不接指针）；
+                  v1.0.30 第四轮 r10→8.5，桌面大图上少抢邻国领土的
+                  悬停/点击（光标明明在邻国却显示本国信息）。 */}
+              <circle cx={0} cy={0} r={8.5} className="world-map-hit" />
             </g>
           ))}
           </g>
@@ -373,7 +418,10 @@ export const WorldMapCard = memo(function WorldMapCard({
             v1.0.30 第三轮：到限用 aria-disabled 而非 disabled——disabled
             会让键盘焦点掉回 body，键盘用户连按缩放时丢位置；点击本身
             已被 zoomAt 钳制，到限点了也无副作用。 */}
-        <div className="world-map-zoom-controls">
+        {/* v1.0.30 第四轮：鼠标/键盘焦点移到缩放按钮时清悬停信息——
+            按钮在 wrap 内不触发 wrap 的 mouseLeave，此前信息块一直
+            挂着旧国家，缩放后也与光标位置对不上。 */}
+        <div className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)} onFocus={() => updateHovered(null)}>
           <button type="button" aria-label="放大地图" aria-disabled={zoom.k >= 4} onClick={() => zoomAt(1.4)}>+</button>
           <button type="button" aria-label="缩小地图" aria-disabled={zoom.k <= 1} onClick={() => zoomAt(1 / 1.4)}>−</button>
           <button type="button" aria-label="重置地图" aria-disabled={zoom.k <= 1} onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>

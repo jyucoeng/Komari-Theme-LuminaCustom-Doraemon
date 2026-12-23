@@ -21,6 +21,10 @@ const nodeGridSource = readFileSync(
   new URL("../../components/node/NodeGrid.tsx", import.meta.url),
   "utf8",
 );
+const worldMapSource = readFileSync(
+  new URL("../../components/node/WorldMapCard.tsx", import.meta.url),
+  "utf8",
+);
 const appShellSource = readFileSync(
   new URL("../../components/shell/AppShell.tsx", import.meta.url),
   "utf8",
@@ -196,7 +200,18 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-card .overview-card-head { flex-wrap: wrap; gap: 2px 10px; min-height: 38px; }");
     expect(homeCss).toContain('.world-map-zoom-controls button[aria-disabled="true"] { opacity: 0.45;');
     expect(homeCss).toContain(".world-map-card.has-head-info .world-map-count { display: none; }");
-    expect(homeCss).toContain(".world-map-head-info { display: inline-flex; max-width: 68%; margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent;"); // v1.0.17 手机在线数去毛玻璃框只留文字
+    expect(homeCss).toContain(".world-map-head-info { display: inline-flex; max-width: calc(100% - 88px);"); // v1.0.17 去毛玻璃框；v1.0.30 第四轮按标题宽让位，长国名不挤三行跳动
+    expect(homeCss).toContain("margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent;");
+    // v1.0.30 第四轮：动效开关停光晕、未知状态灰色、港澳新未点亮补层、
+    // 捏合到限不缩放整页、按钮上清悬停、逐元素 mouseLeave 已去（防闪）。
+    expect(homeCss).toContain(':root[data-icon-animations="false"] .world-map-halo { animation: none; }');
+    expect(homeCss).toContain(".world-map-hover-info.is-unknown .world-map-hover-count { color: #64748b; }");
+    expect(homeCss).not.toContain("will-change: transform, opacity; animation: world-map-pulse");
+    expect(worldMapSource).toContain("fine-unlit-");
+    expect(worldMapSource).toContain("if (event.ctrlKey) event.preventDefault();");
+    expect(worldMapSource).toContain('className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)}');
+    expect(worldMapSource.match(/onMouseLeave/g)).toHaveLength(1); // 只剩 wrap 一处
+    expect(worldMapSource).toContain('r={8.5} className="world-map-hit"');
     expect(homeCss).not.toContain("width: 132px;");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");

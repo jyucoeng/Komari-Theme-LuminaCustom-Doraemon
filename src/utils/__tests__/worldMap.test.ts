@@ -94,6 +94,14 @@ describe("worldMap", () => {
     }
   });
 
+  it("v1.0.30 第四轮：港/澳/新只有精细轮廓，未点亮悬停靠补层", () => {
+    for (const code of ["HK", "MO", "SG"]) {
+      expect(WORLD_ALL_COUNTRY_PATHS[code], code).toBeUndefined();
+      expect(WORLD_COUNTRY_PATHS[code]?.startsWith("M"), code).toBe(true);
+      expect(countryEnglishName(code).length).toBeGreaterThan(2);
+    }
+  });
+
   it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {
     expect(countryEnglishName("RU")).toBe("Russia");
     expect(countryEnglishName("US")).toBe("United States");

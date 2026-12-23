@@ -1841,11 +1841,11 @@
 :root[data-appearance="dark"] .world-map-hover-info.is-online .world-map-hover-count { color: #4ade80; }
 .world-map-hover-info.is-offline .world-map-hover-count { color: #dc2626; }
 :root[data-appearance="dark"] .world-map-hover-info.is-offline .world-map-hover-count { color: #f87171; }
-.world-map-hover-info.is-unlit .world-map-hover-count { color: #64748b; }
-:root[data-appearance="dark"] .world-map-hover-info.is-unlit .world-map-hover-count { color: #cbd5e1; }
+.world-map-hover-info.is-unlit .world-map-hover-count, .world-map-hover-info.is-unknown .world-map-hover-count { color: #64748b; } /* v1.0.30 第四轮：未知状态计数同未点亮走灰色 */
+:root[data-appearance="dark"] .world-map-hover-info.is-unlit .world-map-hover-count, :root[data-appearance="dark"] .world-map-hover-info.is-unknown .world-map-hover-count { color: #cbd5e1; }
 .world-map-point .world-map-dot { fill: #f59e0b; stroke: #fff7ed; stroke-width: 1.5; }
 /* Doraemon 定制：光晕只动 transform/opacity 并提示合成层，周期放慢减少整图重绘。 */
-.world-map-point .world-map-halo { fill: rgba(245, 158, 11, 0.35); transform-origin: center; transform-box: fill-box; will-change: transform, opacity; animation: world-map-pulse 2.8s ease-out infinite; }
+.world-map-point .world-map-halo { fill: rgba(245, 158, 11, 0.35); transform-origin: center; transform-box: fill-box; animation: world-map-pulse 2.8s ease-out infinite; }
 .world-map-point .world-map-ring { fill: none; stroke: rgba(245, 158, 11, 0.75); stroke-width: 1.6; }
 .world-map-point.is-offline .world-map-ring { stroke: rgba(220, 38, 38, 0.75); }
 .world-map-point.is-unknown .world-map-ring { stroke: rgba(148, 163, 184, 0.6); }
@@ -1855,6 +1855,14 @@
 .world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; }
 @keyframes world-map-pulse { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .world-map-halo { animation: none; } }
+/* v1.0.30 第四轮：「界面动效」开关关时光晕呼吸与国家/圆点过渡一并停
+   （此前只认系统 reduced-motion，关了动效地图还在脉冲）；光晕去掉
+   will-change，十几个点各占一个常驻合成层白耗显存。 */
+:root[data-icon-animations="false"] .world-map-halo { animation: none; }
+:root[data-icon-animations="false"] .world-map-country,
+:root[data-icon-animations="false"] .world-map-country-all,
+:root[data-icon-animations="false"] .world-map-point .world-map-dot,
+:root[data-icon-animations="false"] .world-map-point .world-map-ring { transition: none; }
 @media (max-width: 1100px) {
   /* 中小屏左右各半太挤：小卡整行在上（仍 3 列 3 行），地图整行在下；
      无地图时大卡改 2 列换行。 */
@@ -1892,7 +1900,7 @@
   .world-map-card { width: 100%; margin-top: 10px; min-height: 0; padding: 12px; }
   .world-map-card .overview-card-head { flex-wrap: wrap; gap: 2px 10px; min-height: 38px; } /* v1.0.30 第三轮：预留两行高——无信息时标题+统计两行、出国家信息时一行，高度不一会让地图上下跳 */
   /* Doraemon 定制：手机地图标题不跟九卡标签一起放大，保 12.5px 给右侧国家小块让位。 */
-  .world-map-card .overview-card-label { font-size: 12.5px; white-space: normal; }
+  .world-map-card .overview-card-label { font-size: 12.5px; white-space: nowrap; flex: none; } /* v1.0.30 第四轮：标题不换行不被挤，给右侧国家信息让宽 */
   .world-map-count { white-space: nowrap; }
   /* Doraemon 定制 v1.0.15：手机地图再加高不扁——不再横向放大裁切
      （阿拉斯加/日本会被裁），改整宽完整显示 + viewBox 纵向拉高到
@@ -1908,12 +1916,14 @@
      否则统计被挤到第二行、整张地图上下跳一截。 */
   .world-map-card.has-head-info .world-map-count { display: none; }
   /* Doraemon 定制 v1.0.17：手机标题行在线数去掉毛玻璃外框，只留文字。 */
-  .world-map-head-info { display: inline-flex; max-width: 68%; margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent; color: #0f172a; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: normal; overflow-wrap: break-word; }
+  .world-map-head-info { display: inline-flex; max-width: calc(100% - 88px); /* v1.0.30 第四轮：68% 时长国名挤成三行、标题行变高地图下跳；按标题实际宽让位 */ margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent; color: #0f172a; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: normal; overflow-wrap: break-word; }
   :root[data-appearance="dark"] .world-map-head-info { color: #ffffff; }
   .world-map-head-info.is-online { color: #16a34a; }
   :root[data-appearance="dark"] .world-map-head-info.is-online { color: #4ade80; }
   .world-map-head-info.is-offline { color: #dc2626; }
   :root[data-appearance="dark"] .world-map-head-info.is-offline { color: #f87171; }
+  .world-map-head-info.is-unknown, .world-map-head-info.is-unlit { color: #64748b; }
+  :root[data-appearance="dark"] .world-map-head-info.is-unknown, :root[data-appearance="dark"] .world-map-head-info.is-unlit { color: #cbd5e1; }
   .world-map-card .world-map-count { flex-basis: 100%; }
   /* Doraemon 定制 v1.0.16：手机缩放按钮横排小圆钮贴左下角南太平洋空区
      （右上竖排压俄罗斯远东、右下压澳大利亚；左下 22px×3 横排宽约 74px，
