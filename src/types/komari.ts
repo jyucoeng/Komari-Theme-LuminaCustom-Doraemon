@@ -337,7 +337,6 @@ export interface ThemeSettings {
   cardGapPx?: number;
   cardMinWidthPx?: number;
   metricBarHeightPx?: number;
-  motionDurationMs?: number;
   dataRefreshSec?: number;
   surfaceOpacity?: number;
   overviewOpacity?: number;

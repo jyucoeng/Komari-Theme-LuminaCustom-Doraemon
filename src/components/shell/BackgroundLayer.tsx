@@ -24,7 +24,6 @@ export function BackgroundLayer() {
     fontScalePct,
     cardRadiusPx,
     metricBarHeightPx,
-    motionDurationMs,
     surfaceOpacity,
     overviewOpacity,
     glassBlur,
@@ -58,13 +57,9 @@ export function BackgroundLayer() {
     root.style.setProperty("--metric-value-light", metricValueColorLight);
     root.style.setProperty("--metric-value-dark", metricValueColorDark);
     root.style.setProperty("zoom", String(fontScalePct / 100));
-    // Doraemon 定制：卡片圆角/指标条高/动画时长（快慢档按比例派生）。
+    // Doraemon 定制：卡片圆角/指标条高。
     root.style.setProperty("--card-radius", `${cardRadiusPx}px`);
     root.style.setProperty("--metric-bar-height", `${metricBarHeightPx}px`);
-    root.style.setProperty("--motion-duration-normal", `${motionDurationMs}ms`);
-    root.style.setProperty("--motion-duration-fast", `${Math.round(motionDurationMs * 0.64)}ms`);
-    root.style.setProperty("--motion-duration-slow", `${Math.round(motionDurationMs * 1.45)}ms`);
-    root.style.setProperty("--motion-duration-instant", `${Math.round(motionDurationMs * 0.36)}ms`);
   }, [
     isReady,
     enableBackgroundImage,
@@ -80,7 +75,6 @@ export function BackgroundLayer() {
     fontScalePct,
     cardRadiusPx,
     metricBarHeightPx,
-    motionDurationMs,
     surfaceOpacity,
     overviewOpacity,
     glassBlur,

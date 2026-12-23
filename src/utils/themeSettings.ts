@@ -245,12 +245,11 @@ export interface ResolvedThemeSettings {
   metricValueColorDark: string;
   /** Doraemon 定制：全局字号缩放 %（80–130，默认 100）。 */
   fontScalePct: number;
-  /** Doraemon 定制：写死项可配——卡片圆角/间距/最小宽/指标条高/动画时长/数据刷新。 */
+  /** Doraemon 定制：写死项可配——卡片圆角/间距/最小宽/指标条高/数据刷新。 */
   cardRadiusPx: number;
   cardGapPx: number;
   cardMinWidthPx: number;
   metricBarHeightPx: number;
-  motionDurationMs: number;
   dataRefreshSec: number;
   surfaceOpacity: number;
   /** Doraemon 定制：总览卡玻璃不透明度（默认 30）。 */
@@ -364,7 +363,6 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   cardGapPx: 16,
   cardMinWidthPx: 360,
   metricBarHeightPx: 8,
-  motionDurationMs: 220,
   dataRefreshSec: 300,
   surfaceOpacity: DEFAULT_SURFACE_OPACITY,
   overviewOpacity: DEFAULT_OVERVIEW_OPACITY,
@@ -896,7 +894,6 @@ export function normalizeThemeSettings(
     cardGapPx: normalizeBrandPx(settings?.cardGapPx, DEFAULT_THEME_SETTINGS.cardGapPx, 0, 40),
     cardMinWidthPx: normalizeBrandPx(settings?.cardMinWidthPx, DEFAULT_THEME_SETTINGS.cardMinWidthPx, 280, 520),
     metricBarHeightPx: normalizeBrandPx(settings?.metricBarHeightPx, DEFAULT_THEME_SETTINGS.metricBarHeightPx, 4, 16),
-    motionDurationMs: normalizeBrandPx(settings?.motionDurationMs, DEFAULT_THEME_SETTINGS.motionDurationMs, 0, 600),
     dataRefreshSec: normalizeBrandPx(settings?.dataRefreshSec, DEFAULT_THEME_SETTINGS.dataRefreshSec, 30, 3600),
     // Doraemon 定制：旧默认/面板手动值 100（近实色）自动迁移到极通透默认 35；用户改过其它值保留。
     surfaceOpacity:

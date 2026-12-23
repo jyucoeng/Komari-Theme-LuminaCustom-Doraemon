@@ -55,19 +55,6 @@
         }
       },
       {
-        "key": "motionDurationMs",
-        "name": {
-          "zh-CN": "动画时长（ms）",
-          "en": "Motion duration (ms)"
-        },
-        "type": "number",
-        "default": 220,
-        "help": {
-          "zh-CN": "界面动画基准时长毫秒，范围 0–600，快/慢档按比例派生，留空/非法回落默认。 默认：220。",
-          "en": "Base motion duration ms, range 0-600; fast/slow derive proportionally; empty/invalid falls back. Default: 220."
-        }
-      },
-      {
         "key": "enableDataAnimations",
         "name": {
           "zh-CN": "数据动效",
