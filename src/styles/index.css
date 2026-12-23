@@ -191,9 +191,11 @@ body {
 html {
   background-color: var(--bg-color, var(--bg-0));
   background-image: var(--canvas-noise, none), var(--canvas-glow, none);
-  background-repeat: repeat, no-repeat;
-  background-size: 140px 140px, 100% 100vh;
-  background-position: 0 0, center top;
+  /* 三层：极淡点阵纹理 + 顶光 + 纵向渐变（--canvas-glow 本身含两层渐变，
+     size/repeat/position 必须给足三组，否则第三层会按第一组尺寸平铺出横条纹）。 */
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: 24px 24px, 100% 100vh, 100% 100vh;
+  background-position: 0 0, center top, center top;
 }
 
 * {

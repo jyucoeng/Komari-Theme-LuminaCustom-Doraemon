@@ -116,6 +116,9 @@
       color-mix(in srgb, var(--bg-color) 62%, #cbd5e1),
       color-mix(in srgb, var(--bg-color) 45%, #94a3b8)
     );
+  /* Doraemon 定制 v1.0.18：浅色纯色背景加极淡点阵纹理（24px 间距、1px 圆点、
+     蓝灰 10% 透明），不花、不抢玻璃卡；画在 <html> 上，自定义背景图会盖住它。 */
+  --canvas-noise: radial-gradient(circle, rgb(100 116 139 / 0.10) 1px, transparent 1.5px);
 }
 
 :root[data-appearance="dark"] {

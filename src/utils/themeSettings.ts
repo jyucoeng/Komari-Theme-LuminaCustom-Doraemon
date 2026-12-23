@@ -343,9 +343,10 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   },
   overviewValueColor: "",
   enableBackgroundImage: true,
-  // Doraemon 定制 v1.0.4：默认背景改主题自带同源小图（浅 54KB/深 140KB webp），
-  // 不再外链大图拖 load 事件；设置项保留可改/可关，自定义仍优先。
-  backgroundImage: "/images/bg-light.webp|/images/bg-dark.webp",
+  // Doraemon 定制 v1.0.18：浅色默认无图，走柔和蓝灰渐变纯色+极淡点阵纹理
+  // （tokens.css 的 --canvas-glow/--canvas-noise）；深色保留自带同源小图。
+  // 浅色段留空即无图，设置项保留可改/可关，自定义仍优先。
+  backgroundImage: "|/images/bg-dark.webp",
   backgroundImageMobile: "",
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
   backgroundColorLight: "#e8edf4",
@@ -486,6 +487,8 @@ function normalizeBrandAvatarUrl(value: unknown): string {
 // 主题自带同源小图；用户填的其他自定义背景原样保留、优先。
 const LEGACY_BACKGROUND_VALUES = new Set([
   "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg",
+  // v1.0.18：旧默认（浅色自带图|深色自带图）迁移为浅色无图纯色+纹理、深色保留。
+  "/images/bg-light.webp|/images/bg-dark.webp",
 ]);
 
 // Doraemon 定制 v1.0.10：第三方 php 随机图旧值按路径特征识别迁移，

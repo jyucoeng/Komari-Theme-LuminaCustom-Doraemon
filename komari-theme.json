@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -258,10 +258,10 @@
           "en": "Desktop background URL"
         },
         "type": "string",
-        "default": "/images/bg-light.webp|/images/bg-dark.webp",
+        "default": "|/images/bg-dark.webp",
         "help": {
-          "zh-CN": "留空不显示，可用 浅色图|深色图 分别设置，建议 ≤200KB；旧外链默认会自动换主题自带小图，自定义地址保留。默认：「/images/bg-light.webp|/images/bg-dark.webp」。",
-          "en": "Empty = none. Use light|dark for per-appearance URLs, ≤200KB recommended; legacy external defaults migrate to the bundled images, custom URLs are kept. Default: \"/images/bg-light.webp|/images/bg-dark.webp\"."
+          "zh-CN": "留空不显示，可用 浅色图|深色图 分别设置（浅色段留空=纯色渐变+极淡点阵纹理），建议 ≤200KB；旧默认会自动迁移，自定义地址保留。默认：「|/images/bg-dark.webp」（浅色无图、深色自带图）。",
+          "en": "Empty = none. Use light|dark for per-appearance URLs (empty light segment = solid gradient with a faint dot texture), ≤200KB recommended; legacy defaults migrate automatically, custom URLs are kept. Default: \"|/images/bg-dark.webp\" (no light image, bundled dark image)."
         }
       },
       {
