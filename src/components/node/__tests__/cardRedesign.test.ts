@@ -235,10 +235,10 @@ describe("参考站 卡片重做", () => {
     // tokens），hover 略加深；旧高饱和绿/红边框不得残留。
     expect(tokensCss).toContain("--card-status-online-border: rgba(107, 143, 113, 0.55)");
     expect(tokensCss).toContain("--card-status-online-border-hover: rgba(88, 128, 98, 0.75)");
-    expect(tokensCss).toContain("--card-status-offline-border: rgba(185, 92, 84, 0.55)");
-    expect(tokensCss).toContain("--card-status-offline-border-hover: rgba(172, 76, 68, 0.75)");
+    expect(tokensCss).toContain("--card-status-offline-border: rgba(197, 64, 54, 0.78)");
+    expect(tokensCss).toContain("--card-status-offline-border-hover: rgba(178, 48, 40, 0.92)");
     expect(tokensCss).toContain("--card-status-online-border: rgba(146, 190, 160, 0.6)");
-    expect(tokensCss).toContain("--card-status-offline-border: rgba(218, 138, 130, 0.6)");
+    expect(tokensCss).toContain("--card-status-offline-border: rgba(248, 113, 113, 0.85)");
     expect(cardCss).toContain("border-color: var(--card-status-online-border)");
     expect(cardCss).toContain("border-color: var(--card-status-online-border-hover)");
     expect(cardCss).toContain("border-color: var(--card-status-offline-border)");

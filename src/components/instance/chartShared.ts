@@ -51,10 +51,11 @@ export function colorForSeries(index: number, total?: number): string {
 }
 
 // uPlot 图表的坐标轴网格/文字颜色。单一来源，避免 LoadChart 和 PingChart 在 dark/light 字面量上漂移。
+// Doraemon 定制 v1.0.1 审计修：网格/轴字加深一档，原 0.12 网格+灰字太淡。
 export function getAxisColors(isDark: boolean): { grid: string; text: string } {
   return {
-    grid: isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)",
-    text: isDark ? "#cbd5e1" : "#3f3f46",
+    grid: isDark ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.2)",
+    text: isDark ? "#e2e8f0" : "#27272a",
   };
 }
 

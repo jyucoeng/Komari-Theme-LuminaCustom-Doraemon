@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -312,8 +312,8 @@
         "type": "number",
         "default": 62,
         "help": {
-          "zh-CN": "所有块状元素（节点卡/标题栏/筛选栏/详情卡/弹窗/访客卡等）玻璃不透明度 0–100。旧默认 100 会自动迁移到 62。 默认：62。",
-          "en": "Glass opacity 0-100 for all blocks (node cards, header, filters, detail cards, popups, visitor card). Old default 100 migrates to 62. Default: 62."
+          "zh-CN": "所有块状元素（节点卡/标题栏/筛选栏/详情卡/弹窗/访客卡等）玻璃不透明度 0–100。浅色下限 82、深色下限 85，调更低按下限显示防背景透字。旧默认 100 会自动迁移到 62。 默认：62。",
+          "en": "Glass opacity 0-100 for all blocks. Light floor 82, dark floor 85 to keep text readable over background images. Old default 100 migrates to 62. Default: 62."
         }
       },
       {
@@ -325,8 +325,8 @@
         "type": "number",
         "default": 42,
         "help": {
-          "zh-CN": "顶部总览卡玻璃不透明度 0–100，比节点卡更透。留空回落默认。 默认：42。",
-          "en": "Overview card glass opacity 0-100, more transparent than node cards. Empty falls back to default. Default: 42."
+          "zh-CN": "顶部总览卡玻璃不透明度 0–100，比节点卡更透。浅色下限 72、深色下限 55。留空回落默认。 默认：42。",
+          "en": "Overview card glass opacity 0-100, more transparent than node cards. Light floor 72, dark floor 55. Empty falls back to default. Default: 42."
         }
       },
       {

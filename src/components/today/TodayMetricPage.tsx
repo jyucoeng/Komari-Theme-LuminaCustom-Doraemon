@@ -43,6 +43,10 @@ export interface TodayMetricDetail {
   hasSamples: boolean;
   /** 主列合计（今日流量 = 总字节；带宽/连接 = 当前合计）。 */
   primary: number;
+  /** Doraemon 定制 v1.0.1：主列双向分量（今日上/下行总量、TCP/UDP 当前数），
+   *  汇总卡副行用它与主值同口径，不再拿峰值速率冒充总量。 */
+  primaryUp: number;
+  primaryDown: number;
   /** 主列下方的次说明（如 ↑ x · ↓ y）。没有则为 null。 */
   primarySub: string | null;
   up: DirectionStat;
@@ -264,9 +268,11 @@ export function TodayMetricPage({ config }: { config: TodayMetricConfig }) {
   const empty = details.filter((d) => !d.hasSamples);
   const updatedAt = query.data?.rangeEndMs ?? now;
 
-  // 汇总：主值总量 + 双向峰值节点 + 当前实时带宽。
+  // 汇总：主值总量 + 双向分量总量（与主值同口径）+ 双向峰值节点 + 当前实时带宽。
   const totals = useMemo(() => {
     const primary = sampled.reduce((sum, d) => sum + d.primary, 0);
+    const primaryUp = sampled.reduce((sum, d) => sum + d.primaryUp, 0);
+    const primaryDown = sampled.reduce((sum, d) => sum + d.primaryDown, 0);
     const currentUp = sampled.reduce((sum, d) => sum + d.up.current, 0);
     const currentDown = sampled.reduce((sum, d) => sum + d.down.current, 0);
     const peakUp = sampled.reduce<TodayMetricDetail | null>(
@@ -277,18 +283,20 @@ export function TodayMetricPage({ config }: { config: TodayMetricConfig }) {
       (best, d) => (!best || d.down.peak > best.down.peak ? d : best),
       null,
     );
-    return { primary, currentUp, currentDown, peakUp, peakDown };
+    return { primary, primaryUp, primaryDown, currentUp, currentDown, peakUp, peakDown };
   }, [sampled]);
 
+  // Doraemon 定制 v1.0.1 审计修：今日流量副行改上/下行总量，与主值及本月
+  // 口径一致（原副行是峰值速率，易误读成总量；峰值在第三张卡单独显示）。
   const summarySub = (
     <>
       <span>
         <ArrowUp size={13} aria-hidden />
-        <AnimatedValue text={config.formatRate(totals.peakUp?.up.peak ?? 0)} />
+        <AnimatedValue text={config.formatPrimary(totals.primaryUp)} />
       </span>
       <span>
         <ArrowDown size={13} aria-hidden />
-        <AnimatedValue text={config.formatRate(totals.peakDown?.down.peak ?? 0)} />
+        <AnimatedValue text={config.formatPrimary(totals.primaryDown)} />
       </span>
     </>
   );

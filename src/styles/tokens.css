@@ -86,8 +86,10 @@
      状态圆点/文字仍用上方高饱和 --status-*，只边框走这套。 */
   --card-status-online-border: rgba(107, 143, 113, 0.55);
   --card-status-online-border-hover: rgba(88, 128, 98, 0.75);
-  --card-status-offline-border: rgba(185, 92, 84, 0.55);
-  --card-status-offline-border-hover: rgba(172, 76, 68, 0.75);
+  /* Doraemon 定制 v1.0.1 审计修：离线红边加强到可辨（原 0.55 在浅底+蒙版下
+     只剩淡粉），仍低饱和不扎眼；在线绿边保持柔和不变。 */
+  --card-status-offline-border: rgba(197, 64, 54, 0.78);
+  --card-status-offline-border-hover: rgba(178, 48, 40, 0.92);
 
   --tag-red-bg: #fee2e2;
   --tag-red-fg: #b91c1c;
@@ -178,8 +180,10 @@
      在深玻璃底上仍看得出绿/红，但不发荧光；hover 略加深。 */
   --card-status-online-border: rgba(146, 190, 160, 0.6);
   --card-status-online-border-hover: rgba(158, 202, 172, 0.8);
-  --card-status-offline-border: rgba(218, 138, 130, 0.6);
-  --card-status-offline-border-hover: rgba(230, 152, 144, 0.8);
+  /* Doraemon 定制 v1.0.1 审计修：深色离线红边原砖红 0.6 在深玻璃+深蒙版下
+     被压成蓝灰、同在线色，改亮红 0.85 恢复可辨，hover 再亮一档。 */
+  --card-status-offline-border: rgba(248, 113, 113, 0.85);
+  --card-status-offline-border-hover: rgba(252, 129, 129, 0.95);
 
   --tag-red-bg: rgba(244, 112, 103, 0.16);
   --tag-red-fg: #ffb8b0;

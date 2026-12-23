@@ -1,0 +1,190 @@
+/* Doraemon 定制 v1.0.1：浅/深色审计逐项修（最后导入，权重压过各文件原规则）。
+   每段对应审计一项，中文注释说明为什么改；不改布局结构，只修可读性/对齐/遮挡。 */
+
+/* 1 离线红边：边框加粗到 1.5px 并给蒙版内缘一圈同色描边——蒙版贴满整卡时
+   原 1px 边框被蒙版边缘阴影压住，深色下看起来像蓝灰边；双保险后浅/深都可辨，
+   hover 保持红（规则在 node-card.css，这里只加粗+内描边）。 */
+:root .server-card.is-offline,
+:root .compact-node-card.is-offline,
+:root .mini-node-card.is-offline {
+  border-width: 1.5px;
+}
+:root .offline-overlay {
+  box-shadow:
+    inset 0 0 0 1.5px var(--card-status-offline-border),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+:root[data-appearance="dark"] .offline-overlay {
+  box-shadow: inset 0 0 0 1.5px var(--card-status-offline-border);
+}
+
+/* 2 浅色背景透字：底板下限在 index.css（卡 82%/总览 72%）；这里再给浅色
+   列表/流量表格/地图容器同等实底，行内灰字不再随背景图位置忽明忽暗。 */
+:root[data-appearance="light"] .node-list,
+:root[data-appearance="light"] .traffic-table-wrap,
+:root[data-appearance="light"] .world-map-card {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+/* 3 mini 副文本截断 + 胶囊行对齐：副文本/到期剩余数值允许缩小字号完整显示、
+   不再 ellipsis 切单位；三视图胶囊行预留两行高（22px 胶囊×2+6px 间距），
+   价格胶囊换行与不换行的同排卡片头部等高，标签仍全显示可继续换行撑高。 */
+:root .mini-metric-detail {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root .mini-node-flow-row strong {
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 11px;
+}
+:root .server-card-subtitle-row,
+:root .compact-node-chip-row,
+:root .mini-node-chip-row {
+  min-height: 50px;
+  align-content: flex-start;
+}
+
+/* 4 国旗细描边：所有国旗 img 统一 1px 轮廓（日本白底旗浅色不再融进底色），
+   深色用半透明白边不突兀；box-sizing 让描边不撑大尺寸。 */
+:root img[src*="/assets/flags/"] {
+  box-sizing: border-box;
+  border: 1px solid rgba(24, 24, 27, 0.28);
+  border-radius: 2px;
+}
+:root[data-appearance="dark"] img[src*="/assets/flags/"] {
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* 5 深色地图：陆地填充提亮、国界线加粗提亮，海洋底同步略提，陆海可分；
+   统计文字两模式都加深加粗（原灰小字偏淡）。 */
+:root[data-appearance="dark"] .world-map-land {
+  fill: rgb(71 105 190 / 62%);
+  stroke: rgb(165 200 255 / 95%);
+  stroke-width: 0.55;
+}
+:root .world-map-count {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+:root[data-appearance="dark"] .world-map-count {
+  color: #e2e8f0;
+}
+
+/* 6 延迟/丢包柱柔和：canvas 柱色色标不变，整排柱子容器降饱和+微降不透明，
+   红柱不再整排扎眼；100% 丢包深红柱降饱和后仍明显深于其它柱，可辨。
+   hover tooltip 不在容器内，不受影响。 */
+:root .health-bar-row,
+:root .mini-health-bars {
+  filter: saturate(0.72);
+  opacity: 0.92;
+}
+
+/* 7 三网胶囊：字号 10.5→11.5px（small 档 9.5→10.5px），标签字色加深到
+   次文字色，选中态深蓝底白字（与全站选中深蓝 #3053d6 统一）+ 丢包色条加粗，
+   一眼看出选的是哪网；未选中保持淡底。 */
+:root .ping-task-tab {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+:root .ping-task-tabs[data-size="small"] .ping-task-tab {
+  font-size: 10.5px;
+}
+:root .ping-task-tab-label {
+  color: inherit;
+  font-weight: 700;
+}
+:root .ping-task-tab.is-active {
+  background: #3053d6;
+  border-color: #3053d6;
+  color: #ffffff;
+}
+:root .ping-task-tab.is-active .ping-task-tab-value,
+:root .ping-task-tab.is-active .ping-task-tab-loss {
+  color: #ffffff;
+}
+:root .ping-task-tab::after {
+  height: 3px;
+}
+
+/* 8 浅色总览九卡：标题加深到主文字色、图标去透明加深，压在背景图上也清楚；
+   深色原本正常，只同步图标不透明。 */
+:root[data-appearance="light"] .overview-card-label {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+:root .overview-card-icon {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+/* 9 列表：表头字加深加粗、漏斗图标常显不淡、排序指示更明显；
+   系统列允许换行两行不再截断；延迟数值右内边距不贴边。 */
+:root .node-list-head-label {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+:root .node-list-head-filter-btn {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+:root .node-list-head-sort-indicator {
+  opacity: 0.75;
+}
+:root .node-list-ellipsis {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+:root .node-list-row {
+  padding-right: 18px;
+}
+:root .node-list-ping-row {
+  padding-right: 4px;
+}
+
+/* 10 详情：侧栏放宽到 232px、名称允许两行换行（另有 title tooltip，见
+   InstanceSidebar），长名不再截断；粘性栏浅/深都近实底，滚动时价格等
+   下方文字不再透出残影重叠。 */
+:root .instance-page.is-split .instance-sidebar {
+  flex-basis: 232px;
+  width: 232px;
+}
+:root .instance-sidebar-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+:root .instance-page-sticky-bar {
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+}
+
+/* 12 胶囊字对比：浅色 IPv4/IPv6 字加深为深青绿、免费字深绿；
+   深色 IPv 字提亮、免费字保持亮绿，两模式都可读。 */
+:root[data-appearance="light"] .ip-stack-badge {
+  color: #0b6e4f;
+  border-color: rgba(11, 110, 79, 0.45);
+  background: rgba(16, 163, 127, 0.14);
+  font-weight: 700;
+}
+:root[data-appearance="dark"] .ip-stack-badge {
+  color: #5eead4;
+  border-color: rgba(94, 234, 212, 0.5);
+}
+:root[data-appearance="light"] .dstatus-price-chip.is-free,
+:root[data-appearance="light"] .mini-node-price-tag.is-free {
+  color: #14532d;
+  font-weight: 700;
+}
+
+/* 13 底部本机 IP 浮条遮挡：主内容底部留白加大，滚到底最后一排卡片
+   不被浮条压住；浮条关闭后留白仍在但只是空白，不遮内容。 */
+:root .app-main {
+  padding-bottom: 96px;
+}

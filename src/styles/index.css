@@ -103,6 +103,7 @@
 @import "./node-list.css";
 @import "./os-logo.css";
 @import "./numeric.css";
+@import "./audit-fixes.css";
 
 @theme {
   --font-sans:
@@ -127,9 +128,11 @@
   --surface-a: color-mix(in srgb, var(--surface) calc(var(--surface-alpha) * 1%), transparent);
   --surface-elev-a: color-mix(in srgb, var(--surface-elev) calc(var(--surface-alpha) * 1%), transparent);
   --hover-bg-a: color-mix(in srgb, var(--hover-bg) calc(var(--surface-alpha) * 1%), transparent);
-  --glass-bg: var(--surface-a);
-  /* Doraemon 定制：浅色总览卡不透明度下限 55，调太低小字在背景图上看不清（深色下限见下）。 */
-  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 55) * 1%), transparent);
+  /* Doraemon 定制 v1.0.1 审计修：浅色底板下限——卡片/列表/详情/流量底板
+     至少 82%、总览/地图至少 72%（设置调更高仍以设置为准），背景图人物
+     不再透过卡片吃掉小字对比；深色下限见下段不变。 */
+  --glass-bg: color-mix(in srgb, var(--surface) calc(max(var(--surface-alpha), 82) * 1%), transparent);
+  --glass-overview-bg: color-mix(in srgb, var(--surface) calc(max(var(--glass-overview-alpha), 72) * 1%), transparent);
   --glass-border: rgba(255, 255, 255, 0.65);
   /* Doraemon 定制：块中块（速度/延迟子块）专用玻璃——不能与卡片同色，
      否则深色下子块与卡底融为一体看不见。浅色提亮为白雾渐变+亮描边，

@@ -65,7 +65,7 @@ export function InstanceSidebar({ currentUuid }: { currentUuid: string }) {
               }}
             >
               <span className="instance-switcher-dot" data-status={status} aria-hidden />
-              <span className="instance-sidebar-name">{node.name}</span>
+              <span className="instance-sidebar-name" title={node.name}>{node.name}</span>
             </button>
           );
         })}
