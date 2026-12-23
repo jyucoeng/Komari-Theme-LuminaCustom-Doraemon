@@ -24,7 +24,10 @@ describe("v1.0.1 审计修", () => {
     expect(auditCss).toContain("border-width: 1.5px");
     expect(auditCss).toContain("inset 0 0 0 1.5px var(--card-status-offline-border)");
     expect(auditCss).toContain('img[src*="/assets/flags/"]');
-    expect(auditCss).toContain("rgb(71 105 190 / 62%)");
+    // v1.0.34：深色陆地再提亮、描边加粗，与 home.css 同值。
+    expect(auditCss).toContain("fill: rgb(82 118 202 / 76%)");
+    expect(auditCss).toContain("stroke: rgb(198 226 255)");
+    expect(auditCss).toContain("stroke-width: 0.8");
   });
 
   it("mini 不截断、胶囊行只保一行不预留空白、三网选中毛玻璃、柱子降饱和", () => {

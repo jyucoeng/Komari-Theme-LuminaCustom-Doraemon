@@ -58,12 +58,14 @@
   border-color: rgba(255, 255, 255, 0.32);
 }
 
-/* 5 深色地图：陆地填充提亮、国界线加粗提亮，海洋底同步略提，陆海可分；
-   统计文字两模式都加深加粗（原灰小字偏淡）。 */
+/* 5 深色地图：陆地填充提亮、国界线加粗提亮，陆海可分；统计文字
+   两模式都加深加粗（原灰小字偏淡）。v1.0.34 手机上仍看不清，再拉
+   一档：填充 62%→76% 不透明、描边近白冰蓝 0.55→0.8px，海洋底
+   在 home.css 同步压暗；与 home.css 深色陆地规则保持同值。 */
 :root[data-appearance="dark"] .world-map-land {
-  fill: rgb(71 105 190 / 62%);
-  stroke: rgb(165 200 255 / 95%);
-  stroke-width: 0.55;
+  fill: rgb(82 118 202 / 76%);
+  stroke: rgb(198 226 255);
+  stroke-width: 0.8;
 }
 :root .world-map-count {
   color: var(--text-primary);
