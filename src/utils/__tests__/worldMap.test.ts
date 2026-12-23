@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateWorldMapRegions, countryDisplayName } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, starPoints } from "@/utils/worldMap";
 import { WORLD_COUNTRY_PATHS } from "@/components/node/worldCountryPaths";
 import { WORLD_LAND_PATH } from "@/components/node/worldLandPath";
 
@@ -26,6 +26,18 @@ describe("worldMap", () => {
     const [nz] = aggregateWorldMapRegions([{ region: "NZ", online: true }]);
     expect(nz.y).toBeGreaterThan(0);
     expect(nz.y).toBeLessThan(395);
+  });
+
+  it("v1.0.3 北京五角星投影位置（116.4°E, 39.9°N）+ 星形点串", () => {
+    expect(BEIJING_STAR.x).toBeCloseTo(((116.4 + 180) / 360) * 1000);
+    expect(BEIJING_STAR.y).toBeCloseTo(((84 - 39.9) / 142) * 395);
+    // 在中国境内、JP 点（863,131）以西、CN 中心（792,136）东北。
+    expect(BEIJING_STAR.x).toBeGreaterThan(792);
+    expect(BEIJING_STAR.x).toBeLessThan(863);
+    const pts = starPoints(BEIJING_STAR.x, BEIJING_STAR.y, 9, 3.6).split(" ");
+    expect(pts).toHaveLength(10);
+    // 一角朝上：首点在中心正上方 9 单位。
+    expect(pts[0]).toBe(`${BEIJING_STAR.x.toFixed(2)},${(BEIJING_STAR.y - 9).toFixed(2)}`);
   });
 
   it("中文国家名 + 有节点国家整块轮廓存在（含港/新小地区）", () => {

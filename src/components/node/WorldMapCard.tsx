@@ -3,7 +3,7 @@
 // 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { HomeNodeSummary } from "@/services/wsStore";
-import { aggregateWorldMapRegions, type WorldMapRegion } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, starPoints, type WorldMapRegion } from "@/utils/worldMap";
 import { WORLD_COUNTRY_PATHS } from "./worldCountryPaths";
 import { WORLD_LAND_PATH } from "./worldLandPath";
 
@@ -166,6 +166,14 @@ export function WorldMapCard({
               </path>
             ) : null,
           )}
+          {/* Doraemon 定制 v1.0.3：中国北京五角星（红星金边），在缩放组内
+              随拖动/缩放变换；pointer-events none 不拦截国家点击筛选，
+              画在节点点之下不抢节点。 */}
+          <polygon
+            className="world-map-beijing-star"
+            points={starPoints(BEIJING_STAR.x, BEIJING_STAR.y, 9, 3.6)}
+            aria-hidden="true"
+          />
           {regions.map((r) => (
             <g
               key={r.code}

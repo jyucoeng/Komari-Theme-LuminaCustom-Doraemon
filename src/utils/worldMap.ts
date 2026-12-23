@@ -46,6 +46,24 @@ export function countryDisplayName(code: string): string {
   }
 }
 
+// Doraemon 定制 v1.0.3：中国北京五角星标记（116.4°E, 39.9°N），
+// 与节点点同一等距圆柱投影换算 viewBox 坐标。
+export const BEIJING_STAR = {
+  x: ((116.4 + 180) / 360) * 1000,
+  y: ((84 - 39.9) / 142) * 395,
+};
+
+// 五角星 polygon 点串（外半径 R、内半径 r，一角朝上）。
+export function starPoints(cx: number, cy: number, outerR: number, innerR: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (Math.PI / 5) * i - Math.PI / 2;
+    pts.push(`${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`);
+  }
+  return pts.join(" ");
+}
+
 export function aggregateWorldMapRegions(
   nodes: Array<{ region: string; online: boolean | null }>,
 ): WorldMapRegion[] {
