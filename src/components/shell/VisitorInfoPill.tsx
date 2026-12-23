@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { Calendar, Globe, MapPin, Monitor, Network, RadioTower, X } from "@/components/ui/icons";
 import { Flag } from "@/components/ui/Flag";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -14,34 +14,27 @@ import { parseUserAgent, shortenIp } from "@/utils/visitorInfo";
  *   移动端（<640px）隐藏把手与卡片。
  * - 底部居中 IP 胶囊条常驻（国家+城市+地区），× 关闭整条（刷新恢复），
  *   可上下拖动；移动端内容横向滚动。
+ * - 进页面就取数，不等首次点击；按钮/信息条先渲染占位，数据回来再填，
+ *   取数失败也保留并提示「获取失败」，免得刷新后看起来像功能没了。
  */
 export function VisitorInfoPill() {
-  const { showVisitorInfoDesktop, showVisitorInfoMobile, showVisitorButton } =
+  const { isReady, showVisitorInfoDesktop, showVisitorInfoMobile, showVisitorButton } =
     useThemeSettings();
   // 与访客按钮/卡片的移动端隐藏断点一致：<640px 算手机版，其余算电脑版。
   const isMobile = useMediaQuery("(max-width: 639px)");
   const showVisitorInfo = isMobile ? showVisitorInfoMobile : showVisitorInfoDesktop;
-  const [activated, setActivated] = useState(false);
-  const { data } = useVisitorInfo(activated);
+  const { data, isPending } = useVisitorInfo();
   const [dismissed, setDismissed] = useState(false);
   const [cardOpen, setCardOpen] = useState(false);
   const [dragY, setDragY] = useState(0);
   const dragRef = useRef<{ startY: number; startDragY: number; moved: boolean } | null>(null);
 
-  // 首次输入会结束 LCP 采样；之后再查第三方 IP，避免晚到的信息条成为 LCP。
-  useEffect(() => {
-    const activate = () => setActivated(true);
-    window.addEventListener("pointerdown", activate, { once: true, passive: true });
-    window.addEventListener("keydown", activate, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", activate);
-      window.removeEventListener("keydown", activate);
-    };
-  }, []);
+  // 设置未到达前先不渲染，避免用户关掉的开关用默认值闪一下；到达后按钮立刻在，
+  // 不等访客信息取回（数据后填，失败保留）。
+  if (!isReady) return null;
+  const ipText = data?.ip ?? (isPending ? "获取中…" : "获取失败");
 
-  if (!data) return null;
-
-  const place = [data.country, data.city, data.region]
+  const place = [data?.country, data?.city, data?.region]
     .filter((part, index, all) => part && all.indexOf(part) === index)
     .join(" · ");
   const { os, browser } = parseUserAgent(navigator.userAgent);
@@ -93,9 +86,15 @@ export function VisitorInfoPill() {
           >
             <X size={14} strokeWidth={2.4} />
           </button>
-          <div className="visitor-card-city">{data.city || data.country || "未知地区"}</div>
+          <div className="visitor-card-city">
+            {data ? data.city || data.country || "未知地区" : isPending ? "获取中…" : "未知地区"}
+          </div>
           <div className="visitor-card-welcome">
-            Welcome from {place || data.country || "未知地区"}
+            {data
+              ? `Welcome from ${place || data.country || "未知地区"}`
+              : isPending
+                ? "正在获取访客信息…"
+                : "访客信息获取失败"}
           </div>
           <dl className="visitor-card-rows">
             <div>
@@ -108,9 +107,9 @@ export function VisitorInfoPill() {
             </div>
             <div>
               <dt title="IP" aria-label="IP"><Network size={14} /></dt>
-              <dd className="tabular visitor-card-ip" title={data.ip}>
+              <dd className="tabular visitor-card-ip" title={data?.ip}>
                 {/* 长 IPv6 在冒号后断行，避免任意位置挤断。 */}
-                {data.ip.split(":").map((part, index, all) => (
+                {ipText.split(":").map((part, index, all) => (
                   <span key={index}>
                     {part}
                     {index < all.length - 1 && (
@@ -122,13 +121,13 @@ export function VisitorInfoPill() {
                 ))}
               </dd>
             </div>
-            {data.org && (
+            {data?.org && (
               <div>
                 <dt title="ISP" aria-label="ISP"><RadioTower size={14} /></dt>
                 <dd>{data.org}</dd>
               </div>
             )}
-            {data.country && (
+            {data?.country && (
               <div>
                 <dt title="国家" aria-label="国家"><MapPin size={14} /></dt>
                 <dd>
@@ -158,17 +157,17 @@ export function VisitorInfoPill() {
           onPointerUp={onPillPointerUp}
         >
           <span className="visitor-pill-scroll">
-            {data.countryCode ? (
+            {data?.countryCode ? (
               <Flag region={data.countryCode} size={13} />
             ) : (
               <Globe size={13} strokeWidth={2} className="visitor-pill-icon" />
             )}
             <span className="visitor-pill-label">本机 IP</span>
-            <span className="visitor-pill-ip tabular is-full" title={data.ip}>
-              {data.ip}
+            <span className="visitor-pill-ip tabular is-full" title={data?.ip}>
+              {ipText}
             </span>
-            <span className="visitor-pill-ip tabular is-short" title={data.ip} aria-hidden>
-              {shortenIp(data.ip)}
+            <span className="visitor-pill-ip tabular is-short" title={data?.ip} aria-hidden>
+              {data ? shortenIp(data.ip) : ipText}
             </span>
             {place && (
               <>

@@ -25,7 +25,7 @@ async function fetchVisitorInfo(signal?: AbortSignal): Promise<VisitorInfo | nul
       if (info) return info;
     } catch {
       if (signal?.aborted) throw new Error("aborted");
-      // 单家失败就换下一家；三家都失败时返回 null，调用方据此不渲染。
+      // 单家失败就换下一家；三家都失败时返回 null，调用方保留按钮并提示获取失败。
     }
   }
   return null;
@@ -35,15 +35,15 @@ async function fetchVisitorInfo(signal?: AbortSignal): Promise<VisitorInfo | nul
  * 访客自身的 IP 信息。同一次会话内不会变，所以查一次就长期复用，
  * 也不随路由切换重取（react-query 按 key 缓存）。
  */
-export function useVisitorInfo(activated = true) {
+export function useVisitorInfo() {
   const { isReady, showVisitorInfoDesktop, showVisitorInfoMobile, showVisitorButton } =
     useThemeSettings();
   return useQuery({
     queryKey: ["visitor-info"],
     queryFn: ({ signal }) => fetchVisitorInfo(signal),
     // 底部信息条与左侧访客按钮共用同一份访客信息，任一开启都要取数。
+    // 进页面就取，不等首次点击/按键——否则刷新后按钮迟迟不出现，用户会以为没了。
     enabled:
-      activated &&
       isReady &&
       (showVisitorInfoDesktop || showVisitorInfoMobile || showVisitorButton),
     staleTime: Infinity,
