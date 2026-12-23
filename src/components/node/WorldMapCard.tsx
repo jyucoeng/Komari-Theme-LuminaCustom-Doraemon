@@ -36,6 +36,20 @@ export function WorldMapCard({
   // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
   // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
+  // Doraemon 定制 v1.0.15：手机地图再加高不扁——viewBox 纵向拉到 510，
+  // 陆地/国家轮廓 scaleY 拉高（节点国家完整不裁），发光点与北京星
+  // 反向缩放保持正圆；桌面仍 395 原比例不变。
+  const [isMobileMap, setIsMobileMap] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 560px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 560px)");
+    const onChange = () => { setIsMobileMap(mq.matches); setZoom({ k: 1, x: 0, y: 0 }); };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  const viewH = isMobileMap ? 510 : 395;
+  const stretchY = viewH / 395;
   const svgRef = useRef<SVGSVGElement>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{ dist: number; k: number } | null>(null);
@@ -45,11 +59,11 @@ export function WorldMapCard({
     return {
       k: kk,
       x: Math.min(0, Math.max(1000 - 1000 * kk, x)),
-      y: Math.min(0, Math.max(395 - 395 * kk, y)),
+      y: Math.min(0, Math.max(viewH - viewH * kk, y)),
     };
   };
   // 以 viewBox 坐标 fx/fy 为焦点缩放，焦点下的地图点保持不动。
-  const zoomAt = (factor: number, fx = 500, fy = 197.5) =>
+  const zoomAt = (factor: number, fx = 500, fy = viewH / 2) =>
     setZoom((z) => {
       const k = Math.min(4, Math.max(1, z.k * factor));
       const ratio = k / z.k;
@@ -59,7 +73,7 @@ export function WorldMapCard({
   const toViewBox = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     const ctm = svg?.getScreenCTM();
-    if (!svg || !ctm) return { x: 500, y: 197.5 };
+    if (!svg || !ctm) return { x: 500, y: viewH / 2 };
     const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
     return { x: pt.x, y: pt.y };
   };
@@ -145,7 +159,7 @@ export function WorldMapCard({
         <svg
           ref={svgRef}
           className="world-map-svg"
-          viewBox="0 0 1000 395"
+          viewBox={`0 0 1000 ${viewH}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label={`已点亮 ${lit} 个地区`}
@@ -159,6 +173,7 @@ export function WorldMapCard({
           }}
         >
           <g transform={`translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`}>
+          <g transform={`scale(1 ${stretchY})`}>
           <path d={WORLD_LAND_PATH} className="world-map-land" />
           {/* Doraemon 定制 v1.0.11：全部国家悬停层（50m 轮廓，透明填充
               只接悬停）——没点亮悬停淡蓝灰+左下角显示国家名，点击不筛选；
@@ -195,14 +210,17 @@ export function WorldMapCard({
               </path>
             ) : null,
           )}
+          </g>
           {/* Doraemon 定制 v1.0.3：中国北京五角星（红星金边），在缩放组内
               随拖动/缩放变换；pointer-events none 不拦截国家点击筛选，
               画在节点点之下不抢节点。 */}
-          <polygon
-            className="world-map-beijing-star"
-            points={starPoints(BEIJING_STAR.x, BEIJING_STAR.y, 9, 3.6)}
-            aria-hidden="true"
-          />
+          <g transform={`translate(${BEIJING_STAR.x} ${BEIJING_STAR.y * stretchY}) scale(1 ${1 / stretchY})`}>
+            <polygon
+              className="world-map-beijing-star"
+              points={starPoints(0, 0, 9, 3.6)}
+              aria-hidden="true"
+            />
+          </g>
           {regions.map((r) => (
             <g
               key={r.code}
@@ -212,12 +230,13 @@ export function WorldMapCard({
               onMouseEnter={() => setHoveredCode(r.code)}
                 onMouseLeave={() => setHoveredCode(null)}
               onClick={() => toggleRegion(r.code)}
+              transform={`translate(${r.x} ${r.y * stretchY}) scale(1 ${1 / stretchY})`}
             >
               <title>{label(r)}</title>
-              <circle cx={r.x} cy={r.y} r={16} className="world-map-halo" />
+              <circle cx={0} cy={0} r={16} className="world-map-halo" />
               {/* Doraemon 定制：点亮圆圈光晕外环 */}
-              <circle cx={r.x} cy={r.y} r={11} className="world-map-ring" />
-              <circle cx={r.x} cy={r.y} r={6} className="world-map-dot" />
+              <circle cx={0} cy={0} r={11} className="world-map-ring" />
+              <circle cx={0} cy={0} r={6} className="world-map-dot" />
             </g>
           ))}
           </g>

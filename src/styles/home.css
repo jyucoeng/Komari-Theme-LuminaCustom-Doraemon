@@ -1857,13 +1857,12 @@
   /* Doraemon 定制：手机地图标题不跟九卡标签一起放大，保 12.5px 给右侧国家小块让位。 */
   .world-map-card .overview-card-label { font-size: 12.5px; white-space: normal; }
   .world-map-count { white-space: nowrap; }
-  /* Doraemon 定制 v1.0.13：手机地图太扁——SVG 放大裁切两侧空海洋，
-     陆地等比放大不压扁；桌面仍完整显示。
-     v1.0.14：140%/128% 裁切太狠，阿拉斯加与日本都被裁。改 112%
-     轻裁（可见约 x30~923），阿拉斯加到日本等节点国家完整，
-     只裁两侧纯海洋，高度仍比整宽高一成多。 */
+  /* Doraemon 定制 v1.0.15：手机地图再加高不扁——不再横向放大裁切
+     （阿拉斯加/日本会被裁），改整宽完整显示 + viewBox 纵向拉高到
+     1000/510（组件内陆地 scaleY、发光点反缩放保正圆），
+     节点国家完整不裁，高度比 v1.0.14 再高约一成半。 */
   .world-map-wrap { overflow: hidden; border-radius: 12px; }
-  .world-map-svg { width: 112%; max-width: none; margin-left: -3.4%; height: auto; aspect-ratio: 1000 / 395; display: block; }
+  .world-map-svg { width: 100%; max-width: none; margin-left: 0; height: auto; aspect-ratio: 1000 / 510; display: block; }
   /* Doraemon 定制：手机不弹窗遮地图——标题缩短为 World Map，
      点按国家后信息显示在标题行右侧小块，统计串换到下一行，完整不切字。 */
   .world-map-label-sub { display: none; }
@@ -1875,9 +1874,10 @@
   .world-map-head-info.is-offline { color: #dc2626; }
   :root[data-appearance="dark"] .world-map-head-info.is-offline { color: #f87171; }
   .world-map-card .world-map-count { flex-basis: 100%; }
-  /* Doraemon 定制 v1.0.14：手机缩放按钮小圆钮横排贴右下角太平洋空区
-     （左下压南美洲，右下不挡陆地；桌面竖排右下、信息左下不变），
-     信息块手机隐藏走标题行小块。毛玻璃样式同桌面，尺寸见 audit-fixes。 */
-  .world-map-zoom-controls { left: auto; right: 6px; bottom: 6px; flex-direction: row; gap: 3px; }
+  /* Doraemon 定制 v1.0.15：手机缩放按钮小圆钮竖排贴右上角北太平洋
+     空区（右下横排压澳大利亚、左下压南美洲；右上是空海洋不挡陆地，
+     桌面竖排右下、信息左下不变），信息块手机隐藏走标题行小块。
+     毛玻璃样式同桌面，尺寸见 audit-fixes。 */
+  .world-map-zoom-controls { left: auto; right: 6px; top: 6px; bottom: auto; flex-direction: column; gap: 3px; }
   .world-map-zoom-controls button { width: 22px; height: 22px; font-size: 12px; }
 }

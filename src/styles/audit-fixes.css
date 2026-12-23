@@ -475,12 +475,12 @@
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     right: 12px;
   }
-  /* 地图缩放按钮手机缩小到 26px（v1.0.14：32px 横排压住南美洲，
-     26px 仍可点且只占左下空海洋，毛玻璃样式同桌面）。 */
+  /* 地图缩放按钮手机缩小到 22px（v1.0.15：竖排右上北太平洋空区，
+     不压澳大利亚/南美洲，毛玻璃样式同桌面）。 */
   :root .world-map-zoom-controls button {
-    width: 26px;
-    height: 26px;
-    font-size: 13px;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
   }
   /* 标题口号完整显示不裁 emoji，允许缩小字号。 */
   :root .home-brand-slogan {
