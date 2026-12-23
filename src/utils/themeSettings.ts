@@ -352,9 +352,10 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   },
   overviewValueColor: "",
   enableBackgroundImage: true,
-  // Doraemon 定制 v1.0.21：浅色默认恢复粉云蓝天自带图、深色自带图；
+  // Doraemon 定制 v1.0.23：浅色粉云图改名 bg-light-pink.webp 防浏览器缓存旧同名图
+  // （v1.0.17 等高线曾占 bg-light.webp，强刷不清），深色自带图不变；
   // 纯色蓝灰渐变+极淡点阵纹理作无图（清空/关闭/加载失败）回退，自定义仍优先。
-  backgroundImage: "/images/bg-light.webp|/images/bg-dark.webp",
+  backgroundImage: "/images/bg-light-pink.webp|/images/bg-dark.webp",
   backgroundImageMobile: "",
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
   backgroundColorLight: "#e8edf4",
@@ -498,7 +499,19 @@ const LEGACY_BACKGROUND_VALUES = new Set([
   "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg",
   // v1.0.21：v1.0.18–1.0.20 旧默认（浅色无图|深色自带图）迁移回粉云浅色+深色自带图。
   "|/images/bg-dark.webp",
+  // v1.0.23：旧默认整组（桌面/移动都可能已保存此值）迁移到改名后的粉云图，
+  // 避开浏览器对旧同名路径的缓存；移动端按下方规则迁移为留空沿用桌面端。
+  "/images/bg-light.webp|/images/bg-dark.webp",
 ]);
+
+// Doraemon 定制 v1.0.23：浅色段单独是旧同名路径时只换该段（如旧浅色|自定义深色、
+// 只填旧浅色一张），另一段自定义原样保留。
+function migrateLegacyLightSegment(url: string): string {
+  return url
+    .split("|")
+    .map((part) => (part.trim() === "/images/bg-light.webp" ? "/images/bg-light-pink.webp" : part))
+    .join("|");
+}
 
 // Doraemon 定制 v1.0.10：第三方 php 随机图旧值按路径特征识别迁移，
 // 代码不保留其完整地址；浅|深两段任一段命中即整组换本地图。
@@ -512,7 +525,7 @@ function normalizeBackgroundSetting(value: unknown, isMobile: boolean): string {
   if (value == null) return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
   const url = normalizeBackgroundUrl(value);
   if (isLegacyRandomBackground(url)) return DEFAULT_THEME_SETTINGS.backgroundImage;
-  if (!LEGACY_BACKGROUND_VALUES.has(url)) return url;
+  if (!LEGACY_BACKGROUND_VALUES.has(url)) return migrateLegacyLightSegment(url);
   // 移动端旧值迁移为留空，沿用桌面端本地图，不重复下载。
   return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
 }
