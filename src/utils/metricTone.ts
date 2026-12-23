@@ -254,7 +254,7 @@ export function normalizeLatencyBarStops(
 
 // 丢包柱渐变默认色标（参考延迟柱子的颜色等级，同一套颜色顺序改顺）：
 // 0% 深青绿 → 1% 鲜绿 → 3% 黄绿 → 5% 黄 → 8% 橙 → 10% 玫红 →
-// ≥30% 大红封顶（100% 同色），颜色与延迟色标一一对应，中间多一档橙色
+// ≥30% 大红封顶（100% 全丢另切深红，见 lossBarColor），颜色与延迟色标一一对应，中间多一档橙色
 // 过渡，不再从黄直接跳玫红。主题设置「丢包柱子配色」可改每个色标的
 // 阈值与颜色，默认值已填在 manifest 里；删除配置/留空/非法时回落这里
 // 的内置兜底（见 normalizeLossBarStops）。
@@ -343,12 +343,19 @@ export function latencyBarColor(
   );
 }
 
-/** 丢包柱子颜色（无数据由调用方给浅灰轨道色）；stops 来自主题设置，缺省用内置默认色标。 */
+/**
+ * 丢包柱子颜色（无数据由调用方给浅灰轨道色）；stops 来自主题设置，缺省用内置默认色标。
+ * Doraemon 定制：丢包 100%（全丢）切最后一档深红，与延迟纯超时同色
+ * （fullLossColor 跟随主题设置 timeoutBarColor，缺省默认深红 #991b1b），
+ * 和 ≥30% 的大红 #e60012 区分，一眼看出是全丢而不是丢得多。
+ */
 export function lossBarColor(
   pct: number | null | undefined,
   stops: readonly LossBarStop[] = DEFAULT_LOSS_BAR_STOPS,
+  fullLossColor: string = DEFAULT_TIMEOUT_BAR_COLOR,
 ): string {
   if (pct == null || !Number.isFinite(pct) || pct < 0) return "var(--progress-bg)";
+  if (pct >= 100) return fullLossColor;
   return gradientColor(
     pct,
     stops.map((stop) => [stop.percent, stop.color] as const),

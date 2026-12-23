@@ -468,7 +468,7 @@ function MiniHealthBars({
                   ? latencyBarColor(latency, latencyBarStops)
                   : "var(--progress-bg)"
               : hasLoss
-                ? lossBarColor(loss, lossBarStops)
+                ? lossBarColor(loss, lossBarStops, timeoutBarColor)
                 : "var(--progress-bg)";
           const tone = index === hovered && active ? saturateColor(baseTone) : baseTone;
 

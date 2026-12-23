@@ -24,11 +24,15 @@ export function densePingValue(
   };
 }
 
-function lossStripColor(loss: number | null | undefined, stops: readonly LossBarStop[]) {
+function lossStripColor(
+  loss: number | null | undefined,
+  stops: readonly LossBarStop[],
+  timeoutBarColor?: string,
+) {
   // 无样本用轨道色,读作"没数据"而不是"丢包未知"。
   return loss == null || !Number.isFinite(loss) || loss < 0
     ? "var(--progress-bg)"
-    : lossGradientColor(loss, stops);
+    : lossGradientColor(loss, stops, timeoutBarColor);
 }
 
 // 节点绑定了多个首页 Ping 任务时(最多 3 个,典型场景是三网延迟)渲染的任务标签行。
@@ -59,7 +63,7 @@ export const PingTaskTabs = memo(function PingTaskTabs({
   view?: "large" | "compact" | "mini" | "list";
 }) {
   const settings = useThemeSettings();
-  const { lossBarStops } = settings;
+  const { lossBarStops, timeoutBarColor } = settings;
   // Doraemon 定制：对应视图的「显示三网胶囊」开关关闭时隐藏整行胶囊，
   // 下方延迟/丢包图仍按当前选中的任务展示，不受影响。
   const showPingTaskTabs =
@@ -109,7 +113,7 @@ export const PingTaskTabs = memo(function PingTaskTabs({
             data-loss={lossState}
             style={
               {
-                "--ping-task-loss": lossStripColor(loss, lossBarStops),
+                "--ping-task-loss": lossStripColor(loss, lossBarStops, timeoutBarColor),
               } as CSSProperties
             }
             title={`${entry.label} · 延迟 ${

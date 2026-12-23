@@ -207,7 +207,9 @@ describe("lossBarColor / normalizeLossBarStops", () => {
     expect(lossBarColor(8)).toBe("#e8a04c"); // 橙色过渡档，不再黄直接跳玫红
     expect(lossBarColor(10)).toBe("#f45b6b");
     expect(lossBarColor(30)).toBe("#e60012"); // 大红档
-    expect(lossBarColor(100)).toBe("#e60012"); // ≥末色标封顶，100% 同色
+    expect(lossBarColor(99.99)).toBe("#e60012"); // 未全丢仍大红封顶
+    expect(lossBarColor(100)).toBe("#991b1b"); // 100% 全丢切最后一档深红（同超时色）
+    expect(lossBarColor(100, undefined, "#450a0a")).toBe("#450a0a"); // 全丢深红跟随 timeoutBarColor 设置
     expect(lossBarColor(null)).toBe("var(--progress-bg)"); // 无数据浅灰
   });
 

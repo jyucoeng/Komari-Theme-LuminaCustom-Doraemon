@@ -96,5 +96,10 @@ describe("tooltip 圆点/数值与柱子同色", () => {
     expect(pingBucketTooltipColor(b({ loss: 5.6 }), "loss")).toBe(
       "var(--progress-bg)",
     );
+    // 丢包 100% 全丢：tooltip 圆点/数值与柱子同切深红，可配置覆盖。
+    expect(pingBucketTooltipColor(b({ loss: 100, total: 36, lost: 36 }), "loss")).toBe("#991b1b");
+    expect(
+      pingBucketTooltipColor(b({ loss: 100, total: 36, lost: 36 }), "loss", undefined, undefined, "#450a0a"),
+    ).toBe("#450a0a");
   });
 });

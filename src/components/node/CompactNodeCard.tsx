@@ -257,7 +257,7 @@ function HealthBars({
           : active
             ? kind === "latency"
               ? latencyBarColor(latencyValue, latencyBarStops)
-              : lossBarColor(lossValue, lossBarStops)
+              : lossBarColor(lossValue, lossBarStops, timeoutBarColor)
             : "var(--progress-bg)";
         const style = {
           "--compact-health-height": height,

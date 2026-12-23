@@ -26,7 +26,11 @@ export function pingBucketTooltipColor(
     }
     return latencyBarColor(bucket.value, latencyBarStops);
   }
-  return lossBarColor(bucket.total > 0 ? bucket.loss : null, lossBarStops);
+  return lossBarColor(
+    bucket.total > 0 ? bucket.loss : null,
+    lossBarStops,
+    timeoutBarColor ?? DEFAULT_TIMEOUT_BAR_COLOR,
+  );
 }
 
 /**

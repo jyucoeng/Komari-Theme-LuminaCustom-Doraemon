@@ -22,7 +22,7 @@ interface QualityBarsProps {
 export function QualityBars({ buckets, redrawKey, height = PING_BAR_STRIP_HEIGHT, fillWidth = false, onHoverIndex }: QualityBarsProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   // Doraemon 定制：丢包柱子色标来自主题设置「丢包柱子配色」，留空回落内置默认。
-  const { lossBarStops } = useThemeSettings();
+  const { lossBarStops, timeoutBarColor } = useThemeSettings();
   const bars = useMemo(
     () => {
       // CSS 色变化时需要重新解析预计算的 canvas 色值。
@@ -33,11 +33,11 @@ export function QualityBars({ buckets, redrawKey, height = PING_BAR_STRIP_HEIGHT
         return {
           active: hasBucketValue,
           index: bucket.index,
-          tone: safeCanvasColor(hasBucketValue ? lossBarColor(bucket.loss, lossBarStops) : "var(--progress-bg)"),
+          tone: safeCanvasColor(hasBucketValue ? lossBarColor(bucket.loss, lossBarStops, timeoutBarColor) : "var(--progress-bg)"),
         };
       });
     },
-    [buckets, redrawKey, lossBarStops],
+    [buckets, redrawKey, lossBarStops, timeoutBarColor],
   );
 
   const getHoverIndex = useCallback(

@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.28",
+  "version": "1.0.29",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -796,13 +796,13 @@
         "type": "string",
         "default": "#991b1b",
         "help": {
-          "zh-CN": "纯超时延迟柱颜色（6 位十六进制），无样本为浅灰，留空/非法回落。默认：「#991b1b」。",
-          "en": "Latency bar color for pure timeouts (samples exist but all failed), 6-digit hex, default deep red #991b1b, deeper than big red #e60012; no-sample bars stay light gray. Empty/invalid = default. Default: \"#991b1b\"."
+          "zh-CN": "纯超时延迟柱与丢包 100% 全丢柱颜色（6 位十六进制），无样本为浅灰，留空/非法回落。默认：「#991b1b」。",
+          "en": "Bar color for pure latency timeouts and 100% packet loss, 6-digit hex, default deep red #991b1b, deeper than big red #e60012; no-sample bars stay light gray. Empty/invalid = default. Default: \"#991b1b\"."
         }
       },
       {
         "name": {
-          "zh-CN": "丢包柱子只单独调阈值，颜色与上方延迟色标共用一套（改色标颜色两边一起变）；丢包率到某色标阈值时柱子正好是该颜色，色标之间线性插值，达到末色标后封顶。阈值乱填会自动排序并夹紧，留空回落默认。",
+          "zh-CN": "丢包柱子只单独调阈值，颜色与上方延迟色标共用一套（改色标颜色两边一起变）；丢包率到某色标阈值时柱子正好是该颜色，色标之间线性插值，达到末色标后封顶；丢包 100% 全丢时切上方「超时柱颜色」深红。阈值乱填会自动排序并夹紧，留空回落默认。",
           "en": "Loss bars only tune thresholds; colors are shared with the latency stops above. Empty thresholds fall back to defaults."
         },
         "type": "textbox"
