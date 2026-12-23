@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, starPoints } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, starPoints } from "@/utils/worldMap";
+import { WORLD_ALL_COUNTRY_PATHS } from "@/components/node/worldAllCountryPaths";
 import { WORLD_COUNTRY_PATHS } from "@/components/node/worldCountryPaths";
 import { WORLD_LAND_PATH } from "@/components/node/worldLandPath";
 
@@ -56,5 +57,17 @@ describe("worldMap", () => {
     expect(WORLD_LAND_PATH.length).toBeGreaterThan(200_000);
     expect(WORLD_LAND_PATH).toMatch(/\d\.\d/);
     expect(WORLD_COUNTRY_PATHS.US.length).toBeGreaterThan(10_000);
+  });
+
+  it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {
+    expect(countryEnglishName("RU")).toBe("Russia");
+    expect(countryEnglishName("US")).toBe("United States");
+    expect(countryEnglishName("GB")).toBe("United Kingdom");
+    expect(countryEnglishName("CN")).toBe("China");
+    expect(countryEnglishName("EU")).toBe("Europe");
+    for (const code of Object.keys(WORLD_ALL_COUNTRY_PATHS)) {
+      expect(countryEnglishName(code).length).toBeGreaterThan(2);
+      expect(countryEnglishName(code)).not.toBe(code);
+    }
   });
 });

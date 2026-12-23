@@ -1772,7 +1772,8 @@
    错开不重叠，竖排宽 26px 贴左缘太平洋，不压南美洲/陆地）。 */
 .world-map-svg { touch-action: none; cursor: grab; }
 .world-map-svg:active { cursor: grabbing; }
-.world-map-zoom-controls { position: absolute; left: 12px; bottom: 82px; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
+/* Doraemon 定制 v1.0.20：弹层加长首行可能换行变高，缩放按钮微上移到 86px 仍在信息块上方不重叠。 */
+.world-map-zoom-controls { position: absolute; left: 12px; bottom: 86px; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
 /* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
    半透明底+细描边，浅色深图标、深色白图标，尺寸 30→26px 略收；
    hover 底色加深可辨，手机横排同一样式（触摸尺寸在 audit-fixes）。 */
@@ -1796,9 +1797,10 @@
    v1.0.14：深色海洋压深后信息块深底无边框与海洋糊成一片看不清——
    改与缩放按钮同风格毛玻璃：深色半透明白底+白边+白字，在线绿提亮；
    浅色白玻璃+深字，块边界清楚。 */
-.world-map-hover-info { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px; border-radius: 12px; border: 1px solid rgb(100 116 139 / 35%); background: rgb(255 255 255 / 55%); color: #0f172a; pointer-events: none; box-shadow: 0 6px 20px rgb(15 23 42 / 18%), inset 0 1px 0 rgb(255 255 255 / 65%); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); }
+.world-map-hover-info { position: absolute; left: 12px; bottom: 12px; min-width: 216px; max-width: min(340px, calc(100% - 24px)); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px; border-radius: 12px; border: 1px solid rgb(100 116 139 / 35%); background: rgb(255 255 255 / 55%); color: #0f172a; pointer-events: none; box-shadow: 0 6px 20px rgb(15 23 42 / 18%), inset 0 1px 0 rgb(255 255 255 / 65%); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); }
 :root[data-appearance="dark"] .world-map-hover-info { border-color: rgb(255 255 255 / 38%); background: rgb(255 255 255 / 16%); color: #ffffff; box-shadow: 0 6px 22px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 25%); }
-.world-map-hover-name { font-size: 13px; font-weight: 800; line-height: 1.4; letter-spacing: 0.02em; }
+/* Doraemon 定制 v1.0.20：弹层加长首行「中文 英文全名, 代码」，长国名在 340px 内换行不溢出。 */
+.world-map-hover-name { overflow-wrap: break-word; font-size: 13px; font-weight: 800; line-height: 1.4; letter-spacing: 0.02em; }
 .world-map-hover-count { font-size: 11px; font-weight: 700; color: #334155; line-height: 1.5; letter-spacing: 0.03em; word-spacing: 0.22em; }
 :root[data-appearance="dark"] .world-map-hover-count { color: #e2e8f0; }
 .world-map-hover-info.is-online .world-map-hover-count { color: #16a34a; }
@@ -1869,7 +1871,7 @@
   .world-map-label-sub { display: none; }
   .world-map-hover-info { display: none; }
   /* Doraemon 定制 v1.0.17：手机标题行在线数去掉毛玻璃外框，只留文字。 */
-  .world-map-head-info { display: inline-flex; margin-left: auto; padding: 0; border: 0; background: transparent; color: #0f172a; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+  .world-map-head-info { display: inline-flex; max-width: 68%; margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent; color: #0f172a; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: normal; overflow-wrap: break-word; }
   :root[data-appearance="dark"] .world-map-head-info { color: #ffffff; }
   .world-map-head-info.is-online { color: #16a34a; }
   :root[data-appearance="dark"] .world-map-head-info.is-online { color: #4ade80; }

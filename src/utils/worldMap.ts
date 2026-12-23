@@ -46,6 +46,26 @@ export function countryDisplayName(code: string): string {
   }
 }
 
+// Doraemon 定制 v1.0.20：国家英文全名（地图弹层「俄罗斯 Russia, RU」
+// 格式，英文全名与代码逗号隔开）。Intl 英文名为准，个别过长/带连字符
+// 的（刚果金等）用常用全名覆盖，表外回退代码本身。
+const ENGLISH_NAME_OVERRIDES: Record<string, string> = {
+  BA: "Bosnia and Herzegovina", BN: "Brunei", BO: "Bolivia", CD: "Democratic Republic of the Congo",
+  CG: "Republic of the Congo", CI: "Côte d'Ivoire", EU: "Europe", HK: "Hong Kong", IR: "Iran",
+  KP: "North Korea", KR: "South Korea", LA: "Laos", MD: "Moldova", MM: "Myanmar", MO: "Macao",
+  PS: "Palestine", RU: "Russia", SG: "Singapore", SY: "Syria", TT: "Trinidad and Tobago",
+  TW: "Taiwan", TZ: "Tanzania", VE: "Venezuela",
+};
+let englishNames: Intl.DisplayNames | null | undefined;
+export function countryEnglishName(code: string): string {
+  const override = ENGLISH_NAME_OVERRIDES[code];
+  if (override) return override;
+  if (englishNames === undefined) {
+    try { englishNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch { englishNames = null; }
+  }
+  try { return englishNames?.of(code) ?? code; } catch { return code; }
+}
+
 // Doraemon 定制 v1.0.3：中国北京五角星标记（116.4°E, 39.9°N），
 // 与节点点同一等距圆柱投影换算 viewBox 坐标。
 export const BEIJING_STAR = {

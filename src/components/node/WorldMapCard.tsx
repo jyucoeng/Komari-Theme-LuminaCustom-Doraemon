@@ -3,7 +3,7 @@
 // 轮廓数据见 worldLandPath.ts / worldCountryPaths.ts（world-atlas）。
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { HomeNodeSummary } from "@/services/wsStore";
-import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, starPoints, type WorldMapRegion } from "@/utils/worldMap";
+import { aggregateWorldMapRegions, BEIJING_STAR, countryDisplayName, countryEnglishName, starPoints, type WorldMapRegion } from "@/utils/worldMap";
 import { WORLD_ALL_COUNTRY_PATHS } from "./worldAllCountryPaths";
 import { WORLD_COUNTRY_PATHS } from "./worldCountryPaths";
 import { WORLD_LAND_PATH } from "./worldLandPath";
@@ -30,9 +30,9 @@ export function WorldMapCard({
   // Doraemon 定制 v1.0.11：没点亮国家悬停也显示国家名（左下角信息块，
   // 不跟随鼠标），淡蓝灰高亮与点亮绿色区分；点击不筛选。
   const hoveredUnlit = !hovered && hoveredCode && WORLD_ALL_COUNTRY_PATHS[hoveredCode]
-    ? { code: hoveredCode, name: countryDisplayName(hoveredCode) }
+    ? { code: hoveredCode, name: countryDisplayName(hoveredCode), englishName: countryEnglishName(hoveredCode) }
     : undefined;
-  const label = (r: WorldMapRegion) => `${r.name}（${r.code}）：${r.online}/${r.total} 在线`;
+  const label = (r: WorldMapRegion) => `${r.name} ${countryEnglishName(r.code)}, ${r.code}：${r.online}/${r.total} 在线`;
   // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
   // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
@@ -145,11 +145,11 @@ export function WorldMapCard({
         {/* Doraemon 定制：手机点按国家后信息显示在标题行右侧小块，不弹窗遮地图；桌面隐藏，仍用左下角弹窗。 */}
         {hovered ? (
           <span className={`world-map-head-info is-${hovered.state}`} aria-live="polite">
-            {hovered.name} {hovered.code} · {hovered.online}/{hovered.total} online
+<span>{hovered.name} {countryEnglishName(hovered.code)}, {hovered.code} · {hovered.online}/{hovered.total} online</span>
           </span>
         ) : hoveredUnlit ? (
           <span className="world-map-head-info is-unlit" aria-live="polite">
-            {hoveredUnlit.name} {hoveredUnlit.code} · 暂无节点
+<span>{hoveredUnlit.name} {hoveredUnlit.englishName}, {hoveredUnlit.code} · 暂无节点</span>
           </span>
         ) : null}
         <span className="world-map-count">{regions.length} regions · {nodes.length} nodes · {lit} lit</span>
@@ -189,7 +189,7 @@ export function WorldMapCard({
               onMouseLeave={() => setHoveredCode(null)}
               onClick={() => { if (regions.some((r) => r.code === code)) toggleRegion(code); }}
             >
-              <title>{countryDisplayName(code)}（{code}）</title>
+              <title>{countryDisplayName(code)} {countryEnglishName(code)}, {code}</title>
             </path>
           ))}
           {/* Doraemon 定制：有节点国家整块高亮（在线绿/全离线红/未知灰），
@@ -247,17 +247,17 @@ export function WorldMapCard({
           <button type="button" aria-label="缩小地图" onClick={() => zoomAt(1 / 1.4)}>−</button>
           <button type="button" aria-label="重置地图" onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>
         </div>
-        {/* Doraemon 定制：悬停时左下角显示对应国家与总节点数（在线/总数）；
-            国家中文+代码（如 印度 IN），绿色统计串用英文（2/2 online · 2 nodes）。 */}
+        {/* Doraemon 定制 v1.0.20：悬停弹层加长——首行「中文 英文全名, 代码」
+            （如 俄罗斯 Russia, RU），次行节点数（暂无节点/在线统计）。 */}
         {hoveredUnlit && (
           <div className="world-map-hover-info is-unlit" aria-live="polite">
-            <span className="world-map-hover-name">{hoveredUnlit.name} {hoveredUnlit.code}</span>
+<span className="world-map-hover-name">{hoveredUnlit.name} {hoveredUnlit.englishName}, {hoveredUnlit.code}</span>
             <span className="world-map-hover-count">暂无节点</span>
           </div>
         )}
         {hovered && (
           <div className={`world-map-hover-info is-${hovered.state}`} aria-live="polite">
-            <span className="world-map-hover-name">{hovered.name} {hovered.code}</span>
+<span className="world-map-hover-name">{hovered.name} {countryEnglishName(hovered.code)}, {hovered.code}</span>
             <span className="world-map-hover-count">
               {hovered.online}/{hovered.total} online · {hovered.total} {hovered.total === 1 ? "node" : "nodes"}
             </span>
