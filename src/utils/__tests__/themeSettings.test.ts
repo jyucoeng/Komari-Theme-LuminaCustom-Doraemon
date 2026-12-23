@@ -249,7 +249,10 @@ describe("normalizeThemeSettings", () => {
     // Doraemon 定制：标题栏/标签页可配置，缺失时保持现状。
     const base = normalizeThemeSettings({});
     expect(base.showBrandAvatar).toBe(true);
-    expect(base.brandAvatarUrl).toBe("/favicon.ico");
+    expect(base.brandAvatarUrl).toBe("/images/brand-avatar.webp"); // v1.0.4 自带小图
+    // 旧默认 /favicon.ico 自动迁移小图，自定义保留（custom 断言在下）。
+    expect(normalizeThemeSettings({ brandAvatarUrl: "/favicon.ico" }).brandAvatarUrl).toBe("/images/brand-avatar.webp");
+    expect(normalizeThemeSettings({ brandAvatarUrl: "" }).brandAvatarUrl).toBe("/images/brand-avatar.webp");
     expect(base.brandAvatarSize).toBe(30);
     expect(base.showBrandSlogan).toBe(true);
     expect(base.brandSlogan).toBe("我们的口号是:努力薅免费🐔，尽量不花钱.");

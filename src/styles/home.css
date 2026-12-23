@@ -1614,6 +1614,8 @@
   margin-right: 10px;
   border-radius: 50%;
   object-fit: cover;
+  /* v1.0.4：加载中先有占位底色，不空白闪烁。 */
+  background: rgb(148 163 184 / 35%);
 }
 
 .home-brand-slogan {
@@ -1754,9 +1756,17 @@
 /* Doraemon 定制：地图自由缩放——SVG 接管触摸手势（捏合/拖动），缩放按钮右上角竖排。 */
 .world-map-svg { touch-action: none; cursor: grab; }
 .world-map-svg:active { cursor: grabbing; }
-.world-map-zoom-controls { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
-.world-map-zoom-controls button { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border, rgb(148 163 184 / 45%)); background: rgb(15 23 42 / 55%); color: #f8fafc; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
-.world-map-zoom-controls button:hover { background: rgb(15 23 42 / 78%); }
+.world-map-zoom-controls { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
+/* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
+   半透明底+细描边，浅色深图标、深色白图标，尺寸 30→26px 略收；
+   hover 底色加深可辨，手机横排同一样式（触摸尺寸在 audit-fixes）。 */
+.world-map-zoom-controls button { width: 26px; height: 26px; border-radius: 999px; border: 1px solid rgb(100 116 139 / 35%); background: rgb(255 255 255 / 55%); color: #334155; font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgb(15 23 42 / 12%), inset 0 1px 0 rgb(255 255 255 / 65%); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4); transition: background 160ms ease, border-color 160ms ease, color 160ms ease; }
+.world-map-zoom-controls button:hover { background: rgb(255 255 255 / 85%); border-color: rgb(100 116 139 / 55%); color: #0f172a; }
+.world-map-zoom-controls button:active { background: rgb(226 232 240 / 90%); }
+.world-map-zoom-controls button:focus-visible { outline: 2px solid #3053d6; outline-offset: 2px; }
+:root[data-appearance="dark"] .world-map-zoom-controls button { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 12%); color: #f1f5f9; box-shadow: 0 2px 8px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 18%); }
+:root[data-appearance="dark"] .world-map-zoom-controls button:hover { background: rgb(255 255 255 / 24%); border-color: rgb(255 255 255 / 40%); color: #ffffff; }
+:root[data-appearance="dark"] .world-map-zoom-controls button:active { background: rgb(255 255 255 / 32%); }
 .world-map-point { cursor: pointer; }
 /* Doraemon 定制 v1.0.3：北京五角星红星金边，浅色淡蓝陆地/深色藏青
    陆地都清晰；不拦截点击，国家筛选照常。 */
@@ -1836,9 +1846,8 @@
   .world-map-head-info.is-online { color: #86efac; }
   .world-map-head-info.is-offline { color: #fca5a5; }
   .world-map-card .world-map-count { flex-basis: 100%; }
-  /* Doraemon 定制：手机地图缩放按钮改小、半透明，横排贴右下角，
-     落在右下海洋区域，不挡主要陆地；桌面端仍右上角竖排原尺寸。 */
+  /* Doraemon 定制：手机地图缩放按钮横排贴右下角，落在右下海洋区域，
+     不挡主要陆地；毛玻璃样式与桌面一致（v1.0.4），触摸尺寸见 audit-fixes。 */
   .world-map-zoom-controls { top: auto; right: 8px; bottom: 8px; flex-direction: row; gap: 4px; }
-  .world-map-zoom-controls button { width: 24px; height: 24px; border-color: rgb(148 163 184 / 32%); background: rgb(15 23 42 / 35%); font-size: 13px; backdrop-filter: blur(4px); }
-  .world-map-zoom-controls button:active { background: rgb(15 23 42 / 58%); }
+  .world-map-zoom-controls button { width: 24px; height: 24px; font-size: 13px; }
 }

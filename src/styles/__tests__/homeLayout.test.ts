@@ -170,9 +170,15 @@ describe("home responsive layout contracts", () => {
     // 地图自由缩放：触摸手势接管 + 缩放按钮。
     expect(homeCss).toContain(".world-map-svg { touch-action: none; cursor: grab; }");
     expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; top: 10px; right: 10px;");
-    // 手机缩放按钮改小、半透明，横排贴右下角，不挡主要陆地。
+    // 手机缩放按钮横排贴右下角，不挡主要陆地，毛玻璃样式同桌面。
     expect(homeCss).toContain(".world-map-zoom-controls { top: auto; right: 8px; bottom: 8px; flex-direction: row; gap: 4px; }");
     expect(homeCss).toContain(".world-map-zoom-controls button { width: 24px; height: 24px;");
+    // v1.0.4：缩放三按钮毛玻璃半透明+细描边，浅深图标色分开，不再深灰实底。
+    expect(homeCss).toContain("background: rgb(255 255 255 / 55%); color: #334155;");
+    expect(homeCss).toContain("backdrop-filter: blur(10px) saturate(1.4)");
+    expect(homeCss).toContain(':root[data-appearance="dark"] .world-map-zoom-controls button { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 12%); color: #f1f5f9;');
+    expect(homeCss).not.toContain(".world-map-zoom-controls button { width: 30px;");
+    expect(homeCss).not.toContain("background: rgb(15 23 42 / 55%); color: #f8fafc; font-size: 16px;");
     // 手机地图不弹窗：信息在标题行右侧小块，右下角弹窗隐藏。
     expect(homeCss).toContain(".world-map-hover-info { display: none; }");
     expect(homeCss).toContain(".world-map-head-info { display: inline-flex; margin-left: auto;");

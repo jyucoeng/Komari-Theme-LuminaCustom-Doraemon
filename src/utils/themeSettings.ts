@@ -301,9 +301,11 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   maskPriceIp: false,
   hiddenNodes: [],
   homepagePingTaskIds: [],
-  // Doraemon 定制：标题栏/标签页默认值保持现状（头像开 /favicon.ico 30px、口号开、版本号显示）。
+  // Doraemon 定制：标题栏/标签页默认值保持现状（头像开 30px、口号开、版本号显示）。
+  // v1.0.4 头像默认改主题自带 64px webp（1.7KB，随主题包本地加载），
+  // 不再走 29KB 的 /favicon.ico 回源隧道，标题栏头像不再慢半拍。
   showBrandAvatar: true,
-  brandAvatarUrl: "/favicon.ico",
+  brandAvatarUrl: "/images/brand-avatar.webp",
   brandAvatarSize: 30,
   showBrandSlogan: true,
   brandSlogan: "我们的口号是:努力薅免费🐔，尽量不花钱.",
@@ -446,6 +448,13 @@ function normalizeBrandText(value: unknown, fallback: string): string {
 
 function normalizeBrandUrl(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : fallback;
+}
+
+// Doraemon 定制 v1.0.4：头像旧默认 /favicon.ico（29KB、回源慢）自动迁移到
+// 主题自带小图；用户填的其他自定义地址原样保留，留空也走小图。
+function normalizeBrandAvatarUrl(value: unknown): string {
+  const url = normalizeBrandUrl(value, DEFAULT_THEME_SETTINGS.brandAvatarUrl);
+  return url === "/favicon.ico" ? DEFAULT_THEME_SETTINGS.brandAvatarUrl : url;
 }
 
 // 像素类设置夹到合理范围，非法值回落默认。
@@ -771,10 +780,7 @@ export function normalizeThemeSettings(
     homepagePingTaskIds: normalizePingTaskIds(settings?.homepagePingTasks),
     // Doraemon 定制：标题栏/标签页设置，缺失时用默认值（保持现状）。
     showBrandAvatar: enabledUnlessFalse(settings?.showBrandAvatar),
-    brandAvatarUrl: normalizeBrandUrl(
-      settings?.brandAvatarUrl,
-      DEFAULT_THEME_SETTINGS.brandAvatarUrl,
-    ),
+    brandAvatarUrl: normalizeBrandAvatarUrl(settings?.brandAvatarUrl),
     brandAvatarSize: normalizeBrandPx(
       settings?.brandAvatarSize,
       DEFAULT_THEME_SETTINGS.brandAvatarSize,

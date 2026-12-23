@@ -247,6 +247,18 @@ function BrandAvatarTitleSlogan({ siteName }: { siteName: string }) {
           src={settings.brandAvatarUrl}
           alt=""
           aria-hidden
+          // Doraemon 定制 v1.0.4：头像高优先级立即加载；设置未到时
+          // useThemeSettings 已回落默认小图（骨架屏同款），不空白；
+          // 自定义图加载失败回落自带小图，不破图。
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          onError={(event) => {
+            const img = event.currentTarget;
+            if (!img.src.endsWith("/images/brand-avatar.webp")) {
+              img.src = "/images/brand-avatar.webp";
+            }
+          }}
           style={{ width: settings.brandAvatarSize, height: settings.brandAvatarSize }}
         />
       )}

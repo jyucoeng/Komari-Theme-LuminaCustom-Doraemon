@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -100,10 +100,10 @@
           "en": "Header avatar image URL"
         },
         "type": "string",
-        "default": "/favicon.ico",
+        "default": "/images/brand-avatar.webp",
         "help": {
-          "zh-CN": "头像图片地址，留空则用 /favicon.ico。 默认：「/favicon.ico」。",
-          "en": "Avatar image URL; empty falls back to /favicon.ico. Default: \"/favicon.ico\"."
+          "zh-CN": "头像图片地址，留空或填旧默认 /favicon.ico 时用主题自带小图（加载快）；填其他地址则用自定义图。 默认：「/images/brand-avatar.webp」。",
+          "en": "Avatar image URL; empty or the old /favicon.ico default uses the bundled small image (fast); any other URL is used as-is. Default: \"/images/brand-avatar.webp\"."
         }
       },
       {

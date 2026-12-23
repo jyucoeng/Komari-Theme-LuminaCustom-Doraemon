@@ -13,6 +13,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="" />
     <link rel="apple-touch-icon" href="/favicon.ico" />
+    <!-- Doraemon 定制 v1.0.4：标题栏默认头像预加载（主题自带 1.7KB 小图），
+         HTML 解析期就开始下，不等 JS/设置回来，首屏头像不空白。 -->
+    <link rel="preload" as="image" type="image/webp" href="/images/brand-avatar.webp" fetchpriority="high" />
     <!-- Share crawlers use the server-rendered title/description below.
          Derived social metadata is added at runtime, never branded by the theme. -->
     <meta name="twitter:card" content="summary_large_image" />

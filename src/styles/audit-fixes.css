@@ -404,11 +404,11 @@
     bottom: 132px;
     right: 12px;
   }
-  /* 地图缩放按钮触摸目标 24→34px。 */
+  /* 地图缩放按钮触摸目标 24→32px（v1.0.4 略收，毛玻璃样式同桌面）。 */
   :root .world-map-zoom-controls button {
-    width: 34px;
-    height: 34px;
-    font-size: 15px;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
   }
   /* 标题口号完整显示不裁 emoji，允许缩小字号。 */
   :root .home-brand-slogan {
