@@ -37,6 +37,7 @@ import {
   metricBarPaint,
   nodeDetailLinkLabels,
   pingEmptyLabels,
+  PING_BAR_COUNT_COMPACT_MAX,
 } from "./nodeCardShared";
 import { IpStackBadges } from "./IpStackBadges";
 import { PingTaskTabs } from "./PingTaskTabs";
@@ -55,7 +56,6 @@ import type { ByteRateDisplay } from "@/utils/format";
 import type { TrafficDisplay } from "@/utils/traffic";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
-const HEALTH_BAR_COUNT = 24; // Doraemon 定制：参考站 柱子每带 24 桶。
 type CompactNode = NodeInfo & NodeMetrics;
 type CompactTag = { label: string; color: string };
 type CompactExpire = { value: string; unit: string };
@@ -184,7 +184,7 @@ function HealthBars({
   const safeMax = Math.max(1, max);
   // Doraemon 定制：延迟/丢包柱子色标来自主题设置「延迟柱子配色」/「丢包柱子配色」。
   const { latencyBarStops, lossBarStops, timeoutBarColor } = useThemeSettings();
-  const bars = buckets.slice(-HEALTH_BAR_COUNT);
+  const bars = buckets; // 桶数已按设置（小视图上限 16）建好，不再截断。
   const containerRef = useRef<HTMLDivElement>(null);
   const barRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -221,6 +221,7 @@ function HealthBars({
     <div
       ref={containerRef}
       className="compact-node-health-bars"
+      style={{ gridTemplateColumns: `repeat(${Math.max(1, bars.length)}, minmax(0, 7px))` }}
       data-kind={kind}
       role="group"
       aria-label={`${kind === "latency" ? "延迟" : "丢包"}历史`}
@@ -669,8 +670,9 @@ export const CompactNodeCard = memo(function CompactNodeCard({
 }: {
   uuid: string;
 }) {
-  const model = useNodeCardModel(uuid, HEALTH_BAR_COUNT);
   const themeSettings = useThemeSettings();
+  // 桶数跟随设置，小视图上限 16 保柱宽真 7px。
+  const model = useNodeCardModel(uuid, Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_COMPACT_MAX));
   const redrawKey = useCanvasRedrawKey();
   // 多任务时选中的任务序号。任务数变化(改绑定)后可能越界,取用处再夹一次。
   const [activePingIndex, setActivePingIndex] = useState(0);

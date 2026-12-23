@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -258,10 +258,10 @@
           "en": "Desktop background URL"
         },
         "type": "string",
-        "default": "|/images/bg-dark.webp",
+        "default": "/images/bg-light.webp|/images/bg-dark.webp",
         "help": {
-          "zh-CN": "留空不显示，可用 浅色图|深色图 分别设置（浅色段留空=纯色渐变+极淡点阵纹理），建议 ≤200KB；旧默认会自动迁移，自定义地址保留。默认：「|/images/bg-dark.webp」（浅色无图、深色自带图）。",
-          "en": "Empty = none. Use light|dark for per-appearance URLs (empty light segment = solid gradient with a faint dot texture), ≤200KB recommended; legacy defaults migrate automatically, custom URLs are kept. Default: \"|/images/bg-dark.webp\" (no light image, bundled dark image)."
+          "zh-CN": "留空不显示（回退纯色渐变+极淡点阵纹理），可用 浅色图|深色图 分别设置，建议 ≤200KB；旧默认会自动迁移，自定义地址保留。默认：「/images/bg-light.webp|/images/bg-dark.webp」（浅色粉云蓝天、深色自带图）。",
+          "en": "Empty = none (falls back to solid gradient with a faint dot texture). Use light|dark for per-appearance URLs, ≤200KB recommended; legacy defaults migrate automatically, custom URLs are kept. Default: \"/images/bg-light.webp|/images/bg-dark.webp\" (bundled light/dark images)."
         }
       },
       {
@@ -1480,6 +1480,19 @@
         "help": {
           "zh-CN": "只展示选中的任务；留空为自动选择。节点仍需在对应 Ping 任务中绑定。 默认：[]（自动按任务权重选每个节点前三项）。",
           "en": "Show only selected tasks; empty keeps automatic selection. Nodes must still be assigned to each task. Default: [] (auto-picks first 3 tasks per node by weight)."
+        }
+      },
+      {
+        "key": "pingBarBucketCount",
+        "name": {
+          "zh-CN": "延迟/丢包柱子桶数",
+          "en": "Latency/loss bar buckets"
+        },
+        "type": "number",
+        "default": 20,
+        "help": {
+          "zh-CN": "首页延迟/丢包柱子每带桶数，范围 8–40，留空/非法回落默认。桌面大卡按此值，手机大卡/小视图最多 16、mini/列表最多 12，保证柱宽真达到 7px；调大桶数柱子会变窄。 默认：20。",
+          "en": "Buckets per latency/loss bar strip, range 8-40; empty/invalid falls back. Desktop large cards use this value, mobile large/compact cap at 16 and mini/list at 12 so bars truly reach 7px; more buckets make bars narrower. Default: 20."
         }
       },
       {

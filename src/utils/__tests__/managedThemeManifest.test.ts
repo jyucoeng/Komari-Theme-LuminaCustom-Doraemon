@@ -219,7 +219,7 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("metricValueColorLight", DEFAULT_THEME_SETTINGS.metricValueColorLight);
     expectDefault("metricValueColorDark", DEFAULT_THEME_SETTINGS.metricValueColorDark);
     expectDefault("fontScalePct", DEFAULT_THEME_SETTINGS.fontScalePct);
-    for (const key of ["cardRadiusPx","cardGapPx","cardMinWidthPx","metricBarHeightPx","dataRefreshSec"] as const) {
+    for (const key of ["cardRadiusPx","cardGapPx","cardMinWidthPx","metricBarHeightPx","pingBarBucketCount","dataRefreshSec"] as const) {
       expectDefault(key, DEFAULT_THEME_SETTINGS[key]);
     }
 

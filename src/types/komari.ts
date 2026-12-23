@@ -345,6 +345,8 @@ export interface ThemeSettings {
   cardGapPx?: number;
   cardMinWidthPx?: number;
   metricBarHeightPx?: number;
+  /** Doraemon 定制：延迟/丢包柱子桶数，默认 20（8–40）。 */
+  pingBarBucketCount?: number;
   dataRefreshSec?: number;
   surfaceOpacity?: number;
   overviewOpacity?: number;

@@ -96,11 +96,17 @@ export function getBarSlot(offsetX: number, width: number, count: number): numbe
   return Math.max(0, Math.min(count - 1, Math.floor(offsetX / slotWidth)));
 }
 
-// Doraemon 定制：柱子几何照参考站 参考站——每带 24 桶、
-// 单柱 7px 宽、平时 14px 高、间距 2px、平柱小圆角 1px（方头平柱，
-// 圆角大了看着像椭圆/胶囊），柱高统一靠颜色编码；
-// hover 增饱和并长到约 1.6 倍（22.4px）。窄卡时柱宽自动收缩不溢出。
-export const PING_BAR_COUNT = 24;
+// Doraemon 定制：柱子几何——默认每带 20 桶（主题设置「延迟/丢包柱子桶数」
+// 可改 8–40）、单柱 7px 宽、平时 14px 高、间距 2px、平柱小圆角 1px
+// （方头平柱，圆角大了看着像椭圆/胶囊），柱高统一靠颜色编码；
+// hover 增饱和并长到约 1.6 倍（22.4px）。20 桶整带 178px，大卡半块放得下、
+// 柱宽真达到 7px（旧 24 桶整带 214px 被半块压到约 5–6px）；
+// 小视图/mini 半块更窄，桶数上限派生（见下）同样保 7px，窄卡仍自动收缩不溢出。
+export const PING_BAR_COUNT = 20;
+/** 小视图柱子桶数上限：16 桶整带 142px，半块内柱宽真 7px。 */
+export const PING_BAR_COUNT_COMPACT_MAX = 16;
+/** mini 柱子桶数上限：12 桶整带 106px，半块内柱宽真 7px。 */
+export const PING_BAR_COUNT_MINI_MAX = 12;
 export const PING_BAR_WIDTH = 7;
 export const PING_BAR_HEIGHT = 14;
 export const PING_BAR_GAP = 2;

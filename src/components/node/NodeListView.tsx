@@ -81,7 +81,8 @@ function worstSeriesLoss(series: NodePingSeries[]): number | null {
   return worst;
 }
 
-// 列表网络列的延迟/丢包柱数:比卡片(24)少,配窄列宽,柱子仍清晰可读。
+// 列表网络列的延迟/丢包柱数上限:配窄列宽,柱子仍清晰可读；
+// 实际桶数跟随设置取 min(设置, 12)。
 const LIST_PING_BUCKETS = 12;
 // Same height as the CPU gauge track, so the history bars do not add a row.
 const LIST_PING_BAR_HEIGHT = 8;
@@ -1252,7 +1253,7 @@ const NodeRow = memo(function NodeRow({
   const redrawKey = useCanvasRedrawKey();
   const themeSettings = useThemeSettings();
   const showConnections = themeSettings.isReady && themeSettings.showConnections;
-  const model = useNodeCardModel(uuid, LIST_PING_BUCKETS);
+  const model = useNodeCardModel(uuid, Math.min(themeSettings.pingBarBucketCount, LIST_PING_BUCKETS));
   // 多任务时选中的任务序号。任务数变化(改绑定)后可能越界,取用处再夹一次。
   const [activePingIndex, setActivePingIndex] = useState(0);
   // 必须在骨架分支之前调用(hook 数量恒定):骨架期传 null 状态,不产生闪烁。

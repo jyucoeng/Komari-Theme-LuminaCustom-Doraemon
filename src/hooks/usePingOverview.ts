@@ -20,7 +20,7 @@ const MIN_PING_REFRESH_INTERVAL = 30_000;
 const MAX_PING_REFRESH_INTERVAL = 300_000;
 // 首页延迟图表最多显示 24 个 bucket。metric API 返回的是聚合区间而不是瞬时点，
 // 绘制时要把较粗的后端区间投影到它覆盖的可视 bucket，同时保持卡片密度一致。
-const MAX_VISIBLE_HOMEPAGE_PING_BUCKETS = 24;
+const MAX_VISIBLE_HOMEPAGE_PING_BUCKETS = 20; // 默认 20 桶保柱宽 7px，设置可改（见 pingBarBucketCount）。
 
 export const EMPTY_PING: PingOverviewItem = {
   client: "",

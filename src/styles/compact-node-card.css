@@ -440,8 +440,9 @@
 .compact-node-health-bars {
   position: relative;
   display: grid;
-  /* Doraemon 定制：参考站 柱子 24 根、间距 2px，柱宽封顶 7px 窄卡收缩。 */
-  grid-template-columns: repeat(24, minmax(0, 7px));
+  /* Doraemon 定制：柱子根数由设置决定（小视图上限 16，组件内联列数），
+     间距 2px，柱宽封顶 7px 窄卡收缩。 */
+  grid-template-columns: repeat(16, minmax(0, 7px));
   justify-content: center;
   align-items: center;
   gap: 2px;

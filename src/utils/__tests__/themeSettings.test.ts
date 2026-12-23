@@ -277,16 +277,22 @@ describe("normalizeThemeSettings", () => {
     expect(custom.showBrandVersion).toBe(false);
     expect(custom.tabTitle).toBe("我的标签");
     expect(custom.tabFaviconUrl).toBe("/favicon.ico"); // URL 清空回落默认
-    // v1.0.18：浅色默认无图纯色+纹理、深色自带图；旧默认迁移，自定义保留。
-    expect(base.backgroundImage).toBe("|/images/bg-dark.webp");
-    expect(normalizeThemeSettings({ backgroundImage: "/images/bg-light.webp|/images/bg-dark.webp" }).backgroundImage).toBe("|/images/bg-dark.webp");
-    expect(normalizeThemeSettings({ backgroundImage: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg", backgroundImageMobile: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg" }).backgroundImage).toBe("|/images/bg-dark.webp");
+    // v1.0.21：浅色默认恢复粉云蓝天自带图、深色自带图，纯色点阵作无图回退；
+    // v1.0.18–1.0.20 旧默认（浅色无图）迁移回新默认，自定义保留。
+    expect(base.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    expect(normalizeThemeSettings({ backgroundImage: "|/images/bg-dark.webp" }).backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    // 柱子桶数默认 20，设置可改、夹到 8–40，留空回落默认。
+    expect(base.pingBarBucketCount).toBe(20);
+    expect(normalizeThemeSettings({ pingBarBucketCount: 24 }).pingBarBucketCount).toBe(24);
+    expect(normalizeThemeSettings({ pingBarBucketCount: 99 }).pingBarBucketCount).toBe(40);
+    expect(normalizeThemeSettings({ pingBarBucketCount: "" as unknown as number }).pingBarBucketCount).toBe(20);
+    expect(normalizeThemeSettings({ backgroundImage: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg", backgroundImageMobile: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg" }).backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
     expect(normalizeThemeSettings({ backgroundImage: "https://example.com/bg.jpg" }).backgroundImage).toBe("https://example.com/bg.jpg");
     // v1.0.10：第三方 php 随机图旧值桌面+移动都迁移本地图（特征匹配）。
     const legacyRandom = "https://example.com/api/acg/api.php|https://example.com/api/acg/api.php";
     const migrated = normalizeThemeSettings({ backgroundImage: legacyRandom, backgroundImageMobile: legacyRandom });
-    expect(migrated.backgroundImage).toBe("|/images/bg-dark.webp");
-    expect(migrated.backgroundImageMobile).toBe("|/images/bg-dark.webp");
+    expect(migrated.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    expect(migrated.backgroundImageMobile).toBe("/images/bg-light.webp|/images/bg-dark.webp");
   });
 
   it("defaults latency bar stops and offline card to current look, honors overrides", () => {

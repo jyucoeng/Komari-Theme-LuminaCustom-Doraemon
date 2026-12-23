@@ -244,6 +244,8 @@ export interface ResolvedThemeSettings {
   cardGapPx: number;
   cardMinWidthPx: number;
   metricBarHeightPx: number;
+  /** Doraemon 定制：延迟/丢包柱子桶数（默认 20，小视图上限 16、mini 上限 12 保 7px）。 */
+  pingBarBucketCount: number;
   dataRefreshSec: number;
   surfaceOpacity: number;
   /** Doraemon 定制：总览卡玻璃不透明度（默认 30）。 */
@@ -343,10 +345,9 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   },
   overviewValueColor: "",
   enableBackgroundImage: true,
-  // Doraemon 定制 v1.0.18：浅色默认无图，走柔和蓝灰渐变纯色+极淡点阵纹理
-  // （tokens.css 的 --canvas-glow/--canvas-noise）；深色保留自带同源小图。
-  // 浅色段留空即无图，设置项保留可改/可关，自定义仍优先。
-  backgroundImage: "|/images/bg-dark.webp",
+  // Doraemon 定制 v1.0.21：浅色默认恢复粉云蓝天自带图、深色自带图；
+  // 纯色蓝灰渐变+极淡点阵纹理作无图（清空/关闭/加载失败）回退，自定义仍优先。
+  backgroundImage: "/images/bg-light.webp|/images/bg-dark.webp",
   backgroundImageMobile: "",
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
   backgroundColorLight: "#e8edf4",
@@ -360,6 +361,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   cardGapPx: 16,
   cardMinWidthPx: 360,
   metricBarHeightPx: 8,
+  pingBarBucketCount: 20,
   dataRefreshSec: 300,
   surfaceOpacity: DEFAULT_SURFACE_OPACITY,
   overviewOpacity: DEFAULT_OVERVIEW_OPACITY,
@@ -487,8 +489,8 @@ function normalizeBrandAvatarUrl(value: unknown): string {
 // 主题自带同源小图；用户填的其他自定义背景原样保留、优先。
 const LEGACY_BACKGROUND_VALUES = new Set([
   "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg",
-  // v1.0.18：旧默认（浅色自带图|深色自带图）迁移为浅色无图纯色+纹理、深色保留。
-  "/images/bg-light.webp|/images/bg-dark.webp",
+  // v1.0.21：v1.0.18–1.0.20 旧默认（浅色无图|深色自带图）迁移回粉云浅色+深色自带图。
+  "|/images/bg-dark.webp",
 ]);
 
 // Doraemon 定制 v1.0.10：第三方 php 随机图旧值按路径特征识别迁移，
@@ -971,6 +973,8 @@ export function normalizeThemeSettings(
     cardGapPx: normalizeBrandPx(settings?.cardGapPx, DEFAULT_THEME_SETTINGS.cardGapPx, 0, 40),
     cardMinWidthPx: normalizeBrandPx(settings?.cardMinWidthPx, DEFAULT_THEME_SETTINGS.cardMinWidthPx, 280, 520),
     metricBarHeightPx: normalizeBrandPx(settings?.metricBarHeightPx, DEFAULT_THEME_SETTINGS.metricBarHeightPx, 4, 16),
+    // 柱子桶数：留空/非法回落默认 20，夹到 8–40（旧配置无此键同样生效）。
+    pingBarBucketCount: normalizeBrandPx(settings?.pingBarBucketCount, DEFAULT_THEME_SETTINGS.pingBarBucketCount, 8, 40),
     dataRefreshSec: normalizeBrandPx(settings?.dataRefreshSec, DEFAULT_THEME_SETTINGS.dataRefreshSec, 30, 3600),
     // Doraemon 定制：旧默认/面板手动值 100（近实色）自动迁移到极通透默认 35；用户改过其它值保留。
     surfaceOpacity:

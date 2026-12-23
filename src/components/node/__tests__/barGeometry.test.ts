@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   getBarGeometry,
   PING_BAR_COUNT,
+  PING_BAR_COUNT_COMPACT_MAX,
+  PING_BAR_COUNT_MINI_MAX,
   PING_BAR_GAP,
   PING_BAR_HEIGHT,
   PING_BAR_HOVER_HEIGHT,
@@ -12,8 +14,10 @@ import {
 
 // Doraemon 定制：柱子几何照参考站 参考站。
 describe("参考站 柱子几何", () => {
-  it("规格常量：24 桶、7px 宽、14px 高、2px 间距、平柱 1px 圆角", () => {
-    expect(PING_BAR_COUNT).toBe(24);
+  it("规格常量：默认 20 桶、7px 宽、14px 高、2px 间距、平柱 1px 圆角", () => {
+    expect(PING_BAR_COUNT).toBe(20);
+    expect(PING_BAR_COUNT_COMPACT_MAX).toBe(16);
+    expect(PING_BAR_COUNT_MINI_MAX).toBe(12);
     expect(PING_BAR_WIDTH).toBe(7);
     expect(PING_BAR_HEIGHT).toBe(14);
     expect(PING_BAR_GAP).toBe(2);
@@ -22,10 +26,17 @@ describe("参考站 柱子几何", () => {
   });
 
   it("宽卡柱宽封顶 7px 且整带居中", () => {
-    const { gap, barWidth, offset } = getBarGeometry(240, 24);
+    const { gap, barWidth, offset } = getBarGeometry(240, 20);
     expect(gap).toBe(2);
     expect(barWidth).toBe(7);
-    expect(offset).toBeCloseTo((240 - (7 * 24 + 2 * 23)) / 2);
+    expect(offset).toBeCloseTo((240 - (7 * 20 + 2 * 19)) / 2);
+  });
+
+  it("默认桶数在各视图半块宽内柱宽真达到 7px", () => {
+    // 大卡半块约 178px、小视图约 142px、mini 约 106px 整带正好放下。
+    expect(getBarGeometry(178, PING_BAR_COUNT).barWidth).toBe(7);
+    expect(getBarGeometry(142, PING_BAR_COUNT_COMPACT_MAX).barWidth).toBe(7);
+    expect(getBarGeometry(106, PING_BAR_COUNT_MINI_MAX).barWidth).toBe(7);
   });
 
   it("列表填满模式柱子弹性占满整宽且两行同几何", () => {
@@ -37,10 +48,10 @@ describe("参考站 柱子几何", () => {
   });
 
   it("窄卡柱宽收缩不溢出", () => {
-    const { gap, barWidth, offset } = getBarGeometry(120, 24);
+    const { gap, barWidth, offset } = getBarGeometry(120, 20);
     expect(barWidth).toBeLessThan(7);
     expect(offset).toBe(0);
-    expect(barWidth * 24 + gap * 23).toBeLessThanOrEqual(120);
+    expect(barWidth * 20 + gap * 19).toBeLessThanOrEqual(120);
   });
 });
 

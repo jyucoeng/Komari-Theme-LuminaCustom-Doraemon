@@ -18,6 +18,8 @@ import { useNodeCardModel, type NodePingSeries } from "@/hooks/useNodeCardModel"
 import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { PING_BAR_COUNT_COMPACT_MAX } from "./nodeCardShared";
 import { formatBytes, formatCapacityPair } from "@/utils/format";
 import { Flag } from "@/components/ui/Flag";
 import { OsLogo } from "@/components/ui/OsLogo";
@@ -59,7 +61,14 @@ export const NodeCard = memo(function NodeCard({
   const redrawKey = useCanvasRedrawKey();
   const navigate = useNavigate();
   const themeSettings = useThemeSettings();
-  const model = useNodeCardModel(uuid);
+  // 桶数跟随设置；手机大卡半块窄，上限 16 保柱宽真 7px。
+  const isMobileCard = useMediaQuery("(max-width: 720px)");
+  const model = useNodeCardModel(
+    uuid,
+    isMobileCard
+      ? Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_COMPACT_MAX)
+      : themeSettings.pingBarBucketCount,
+  );
   const [hoveredLatencyIndex, setHoveredLatencyIndex] = useState<number | null>(null);
   const [hoveredLossIndex, setHoveredLossIndex] = useState<number | null>(null);
   // 多任务时选中的任务序号。任务数变化(改绑定)后可能越界,取用处再夹一次。
