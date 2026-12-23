@@ -54,6 +54,20 @@ describe("metric color settings", () => {
     });
   });
 
+  it("reads light|dark pair values (backfilled defaults) and single colors", () => {
+    expect(
+      readMetricColorsFromSettings({
+        metricColorCpu: "#3B82F6|#539BF5",
+        metricColorMemory: "#8b5cf6|bad",
+        metricColorDisk: "bad|#e0823d",
+      }),
+    ).toEqual({
+      cpu: "#3b82f6|#539bf5",
+      memory: "#8b5cf6",
+      disk: "#e0823d",
+    });
+  });
+
   it("treats empty flat values as no override without throwing", () => {
     expect(
       readMetricColorsFromSettings({

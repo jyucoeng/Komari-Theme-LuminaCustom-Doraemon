@@ -2,7 +2,9 @@ import type { Appearance } from "@/utils/themeSettings";
 
 export type ResolvedAppearance = Exclude<Appearance, "system">;
 
-export const DEFAULT_BACKGROUND_ALIGNMENT = "cover,center";
+// Doraemon 定制 v1.0.10：背景对齐改下拉，存值用连字符（下拉选项逗号分隔，
+// 值里不能带逗号）；旧 "cover,center" 逗号格式解析时兼容。
+export const DEFAULT_BACKGROUND_ALIGNMENT = "cover-center";
 // Doraemon 定制 v1.0.6：极通透玻璃——节点卡约 35% 白雾玻璃（用户选定预览 4 档）。
 export const DEFAULT_SURFACE_OPACITY = 35;
 // Doraemon 定制 v1.0.6：顶部总览卡更透，约 30%。
@@ -57,7 +59,7 @@ export function parseBackgroundAlignment(value: unknown): {
 } {
   const fallback = { size: "cover" as BackgroundSize, position: "center" as BackgroundPosition };
   if (typeof value !== "string") return fallback;
-  const [rawSize, rawPosition] = value.split(",").map((part) => part.trim().toLowerCase());
+  const [rawSize, rawPosition] = value.split(/[,\-]/).map((part) => part.trim().toLowerCase());
   const size = (BACKGROUND_SIZE_VALUES as readonly string[]).includes(rawSize)
     ? (rawSize as BackgroundSize)
     : fallback.size;
@@ -69,7 +71,7 @@ export function parseBackgroundAlignment(value: unknown): {
 
 export function normalizeBackgroundAlignment(value: unknown): string {
   const { size, position } = parseBackgroundAlignment(value);
-  return `${size},${position}`;
+  return `${size}-${position}`;
 }
 
 export function normalizeSurfaceOpacity(value: unknown): number {

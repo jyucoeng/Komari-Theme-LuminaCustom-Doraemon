@@ -60,15 +60,10 @@ export interface OfflineCardSettings {
   maskLightColor: string;
   /** 浅色蒙版不透明度 0–100（%）。 */
   maskLightOpacity: number;
-  maskLightBlur: number;
   maskDarkColor: string;
   maskDarkOpacity: number;
-  maskDarkBlur: number;
-  maskRadius: number;
-  /** 蒙版左右/底部内缩（px）；默认 0，毛玻璃拉满整卡。 */
-  maskInset: number;
-  /** 蒙版顶部内缩（px）；默认 0 整块蒙版，节点名称一行在蒙版上方清晰显示。 */
-  maskTop: number;
+  // Doraemon 定制 v1.0.10：蒙版圆角跟随「卡片圆角」、模糊跟随「玻璃模糊」、
+  // 四边不内缩整块拉满，不再单独配置（旧 offlineMask*Blur/Radius/Inset/Top 忽略）。
 }
 
 export const DEFAULT_OFFLINE_CARD: OfflineCardSettings = {
@@ -76,42 +71,36 @@ export const DEFAULT_OFFLINE_CARD: OfflineCardSettings = {
   textColor: "#dc2626",
   textSize: 30,
   showSince: true,
-  // Doraemon 定制：浅色蒙版默认灰蓝磨砂 88% + 模糊 10px（72% 仍太透明，用户反馈后继续加深）。
+  // Doraemon 定制：浅色蒙版默认灰蓝磨砂 88%（72% 仍太透明，用户反馈后继续加深）。
   maskLightColor: "#cbd5e1",
   maskLightOpacity: 88,
-  maskLightBlur: 10,
   maskDarkColor: "#0f172a",
   // Doraemon 定制：深色整块蒙版更实（75% 仍偏透，用户要求减小透明度），与浅色同为 88%。
   maskDarkOpacity: 88,
-  maskDarkBlur: 8,
-  // Doraemon 定制：整块蒙版与卡片外框一样大（圆角同为 14px、四边不内缩），
-  // 不再做内嵌块中块；节点名称一行由 CSS 抬到蒙版上方保持清晰。
-  maskRadius: 14,
-  maskInset: 0,
-  maskTop: 0,
 };
 
-/** Doraemon 定制：首页顶部四张总览卡可配置（显隐/顺序/标题/数值颜色）。
- *  color 为空 = 保持当前样子（带宽随速率变色、其余主题文字色）。 */
+/** Doraemon 定制 v1.0.10：总览九卡设置瘦身——每卡只留显隐开关，顺序合并成
+ *  一个排序文本框（overviewCardOrder），数值颜色合并成一个（overviewValueColor，
+ *  空 = 保持当前样子：带宽随速率变色、其余主题文字色）；标题不再单独配置，
+ *  旧 overview*Title 自定义标题仍会被读取保留。 */
 export interface OverviewCardSettings {
   show: boolean;
   title: string;
-  color: string;
   order: number;
 }
 export type OverviewCardKey = "time" | "online" | "bandwidth" | "traffic" | "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes";
-// Doraemon 定制：总览左半 3 行×3 列共 9 小卡，默认顺序如下；每卡可显隐/排序/改标题颜色。
+// Doraemon 定制：总览左半 3 行×3 列共 9 小卡，默认顺序如下；每卡可显隐，顺序由 overviewCardOrder 排序框统一调。
 export const DEFAULT_OVERVIEW_CARDS: Record<OverviewCardKey, OverviewCardSettings> = {
-  time: { show: true, title: "当前时间", color: "", order: 1 },
-  online: { show: true, title: "在线节点", color: "", order: 2 },
-  bandwidth: { show: true, title: "实时带宽", color: "", order: 3 },
-  traffic: { show: true, title: "累计流量", color: "", order: 4 },
-  trafficUp: { show: true, title: "上传流量", color: "", order: 5 },
-  trafficDown: { show: true, title: "下载流量", color: "", order: 6 },
+  time: { show: true, title: "当前时间", order: 1 },
+  online: { show: true, title: "在线节点", order: 2 },
+  bandwidth: { show: true, title: "实时带宽", order: 3 },
+  traffic: { show: true, title: "累计流量", order: 4 },
+  trafficUp: { show: true, title: "上传流量", order: 5 },
+  trafficDown: { show: true, title: "下载流量", order: 6 },
   // Doraemon 定制：第三行临期/免费/付费（免费与付费拆成两张卡，不再有总连接卡）。
-  expiring: { show: true, title: "临期节点", color: "", order: 7 },
-  freeNodes: { show: true, title: "免费节点", color: "", order: 8 },
-  paidNodes: { show: true, title: "付费节点", color: "", order: 9 },
+  expiring: { show: true, title: "临期节点", order: 7 },
+  freeNodes: { show: true, title: "免费节点", order: 8 },
+  paidNodes: { show: true, title: "付费节点", order: 9 },
 };
 
 /**
@@ -154,6 +143,8 @@ export interface ResolvedThemeSettings {
   desktopNodeViewMode: NodeViewMode;
   mobileNodeViewMode: NodeViewMode;
   enableAdminButton: boolean;
+  /** Doraemon 定制 v1.0.10：动效合并为一个开关（界面+数据），旧双开关迁移。 */
+  enableAnimations: boolean;
   enableIconAnimations: boolean;
   enableDataAnimations: boolean;
   showPingChart: boolean;
@@ -231,6 +222,8 @@ export interface ResolvedThemeSettings {
   metricBarRedThresholdPct: number;
   offlineCard: OfflineCardSettings;
   overviewCards: Record<OverviewCardKey, OverviewCardSettings>;
+  /** Doraemon 定制 v1.0.10：总览九卡共用一个数值颜色，空 = 保持当前样子。 */
+  overviewValueColor: string;
   enableBackgroundImage: boolean;
   backgroundImage: string;
   backgroundImageMobile: string;
@@ -263,6 +256,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   desktopNodeViewMode: "large",
   mobileNodeViewMode: "compact",
   enableAdminButton: true,
+  enableAnimations: true,
   enableIconAnimations: true,
   enableDataAnimations: true,
   showPingChart: true,
@@ -346,6 +340,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
     freeNodes: { ...DEFAULT_OVERVIEW_CARDS.freeNodes },
     paidNodes: { ...DEFAULT_OVERVIEW_CARDS.paidNodes },
   },
+  overviewValueColor: "",
   enableBackgroundImage: true,
   // Doraemon 定制 v1.0.4：默认背景改主题自带同源小图（浅 54KB/深 140KB webp），
   // 不再外链大图拖 load 事件；设置项保留可改/可关，自定义仍优先。
@@ -609,22 +604,11 @@ function normalizeHexColor(value: unknown, fallback: string): string {
   return match ? `#${match[1].toLowerCase()}` : fallback;
 }
 
-// 延迟柱子色标在官方 managed 里扁平为 latencyBarStop{1..7}Ms / Color 共 14 个键。
-function resolveLatencyBarStops(
-  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
-): LatencyBarStop[] {
-  return normalizeLatencyBarStops(
-    DEFAULT_LATENCY_BAR_STOPS.map((_, index) => ({
-      ms: settings?.[`latencyBarStop${index + 1}Ms`] as number | undefined,
-      color: settings?.[`latencyBarStop${index + 1}Color`] as string | undefined,
-    })),
-  );
-}
-
-// 丢包柱子色标在官方 managed 里扁平为 lossBarStop{1..7}Percent / Color 共 14 个键；
-// 删除配置/留空时 normalizeLossBarStops 回落内置默认色标（与延迟同色序）。
-// 旧版只有 5 个色标且默认值已保存进面板配置，整组正好等于旧默认时迁移到
-// 新的 7 色标默认（第 6/7 项缺失或等于新默认也算）；自己改过任意一项的不迁移。
+// Doraemon 定制 v1.0.10：延迟/丢包色标颜色共用一套（latencyBarStop{1..7}Color），
+// 丢包只留阈值（lossBarStop{1..7}Percent），设置少 7 项。
+// 旧值迁移：延迟颜色是默认、旧丢包颜色改过时，以旧丢包颜色为共用色（两边一起变），
+// 自己调过的颜色不丢；两边都改过时以延迟为准。旧版 5 色标丢包默认签名整组
+// 迁移到新 7 色标默认，不把旧默认色带进共用色。
 const LEGACY_LOSS_BAR_STOPS: readonly LossBarStop[] = [
   { percent: 0, color: "#2da17f" },
   { percent: 5, color: "#ade256" },
@@ -633,10 +617,10 @@ const LEGACY_LOSS_BAR_STOPS: readonly LossBarStop[] = [
   { percent: 30, color: "#e60012" },
 ];
 
-function resolveLossBarStops(
+function resolveBarStops(
   settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
-): LossBarStop[] {
-  const raw = DEFAULT_LOSS_BAR_STOPS.map((_, index) => ({
+): { latencyBarStops: LatencyBarStop[]; lossBarStops: LossBarStop[] } {
+  const lossRaw = DEFAULT_LOSS_BAR_STOPS.map((_, index) => ({
     percent: settings?.[`lossBarStop${index + 1}Percent`] as number | string | undefined,
     color: settings?.[`lossBarStop${index + 1}Color`] as string | undefined,
   }));
@@ -647,9 +631,9 @@ function resolveLossBarStops(
     Number(item.percent) === stop.percent &&
     typeof item.color === "string" &&
     item.color.trim().toLowerCase().replace(/^#?/, "#") === stop.color;
-  const isLegacyDefault =
-    LEGACY_LOSS_BAR_STOPS.every((stop, index) => matchesStop(raw[index], stop)) &&
-    raw.slice(LEGACY_LOSS_BAR_STOPS.length).every((item, index) => {
+  const isLegacyLossDefault =
+    LEGACY_LOSS_BAR_STOPS.every((stop, index) => matchesStop(lossRaw[index], stop)) &&
+    lossRaw.slice(LEGACY_LOSS_BAR_STOPS.length).every((item, index) => {
       const fallback = DEFAULT_LOSS_BAR_STOPS[LEGACY_LOSS_BAR_STOPS.length + index];
       return (
         (item.percent == null || item.percent === "") &&
@@ -658,7 +642,34 @@ function resolveLossBarStops(
         : matchesStop(item, fallback)
       );
     });
-  return normalizeLossBarStops(isLegacyDefault ? undefined : raw);
+  const sharedColors = DEFAULT_LATENCY_BAR_STOPS.map((fallback, index) => {
+    const latencyColor = normalizeHexColor(
+      settings?.[`latencyBarStop${index + 1}Color`],
+      "",
+    );
+    const lossColor = isLegacyLossDefault
+      ? ""
+      : normalizeHexColor(lossRaw[index]?.color, "");
+    if (latencyColor && latencyColor !== fallback.color) return latencyColor;
+    if (lossColor && lossColor !== fallback.color) return lossColor;
+    return latencyColor || lossColor || fallback.color;
+  });
+  return {
+    latencyBarStops: normalizeLatencyBarStops(
+      DEFAULT_LATENCY_BAR_STOPS.map((_, index) => ({
+        ms: settings?.[`latencyBarStop${index + 1}Ms`] as number | undefined,
+        color: sharedColors[index],
+      })),
+    ),
+    lossBarStops: normalizeLossBarStops(
+      isLegacyLossDefault
+        ? sharedColors.map((color) => ({ color }))
+        : lossRaw.map((item, index) => ({
+            percent: item.percent,
+            color: sharedColors[index],
+          })),
+    ),
+  };
 }
 
 // 离线卡片设置同样扁平为 offline* 键；数值夹范围、颜色非法回落默认，
@@ -671,7 +682,8 @@ function resolveOfflineCard(
   // 包括最早的白 + ≤20%、灰蓝 45% + 模糊 6px、灰蓝 72% + 模糊 10px；自己改过的不受影响。
   const savedLightColor = normalizeHexColor(settings?.offlineMaskLightColor, d.maskLightColor);
   const savedLightOpacity = normalizeBrandPx(settings?.offlineMaskLightOpacity, d.maskLightOpacity, 0, 100);
-  const savedLightBlur = normalizeBrandPx(settings?.offlineMaskLightBlur, d.maskLightBlur, 0, 40);
+  // 旧模糊值只用于认旧默认签名（蒙版模糊已跟随玻璃模糊，不再单独配置）。
+  const savedLightBlur = normalizeBrandPx(settings?.offlineMaskLightBlur, 10, 0, 40);
   const legacyLightMask =
     (savedLightColor === "#ffffff" && savedLightOpacity <= 20) ||
     (savedLightColor === "#cbd5e1" && savedLightOpacity === 45 && savedLightBlur === 6) ||
@@ -687,9 +699,6 @@ function resolveOfflineCard(
     maskLightOpacity: legacyLightMask
       ? d.maskLightOpacity
       : normalizeBrandPx(settings?.offlineMaskLightOpacity, d.maskLightOpacity, 0, 100),
-    maskLightBlur: legacyLightMask
-      ? d.maskLightBlur
-      : normalizeBrandPx(settings?.offlineMaskLightBlur, d.maskLightBlur, 0, 40),
     maskDarkColor: normalizeHexColor(settings?.offlineMaskDarkColor, d.maskDarkColor),
     // 深色旧默认 55% / 75% 已保存时迁移到更实的 88%；自己改过的其它值保留。
     maskDarkOpacity: [55, 75].includes(
@@ -697,52 +706,73 @@ function resolveOfflineCard(
     )
       ? d.maskDarkOpacity
       : normalizeBrandPx(settings?.offlineMaskDarkOpacity, d.maskDarkOpacity, 0, 100),
-    maskDarkBlur: normalizeBrandPx(settings?.offlineMaskDarkBlur, d.maskDarkBlur, 0, 40),
-    // 旧块中块默认（圆角 17 / 内缩 14 / 顶部 46 或更早的 70）已保存时迁移到整块蒙版；
-    // 自己改过的其它值保留。
-    maskRadius:
-      normalizeBrandPx(settings?.offlineMaskRadius, d.maskRadius, 0, 40) === 17
-        ? d.maskRadius
-        : normalizeBrandPx(settings?.offlineMaskRadius, d.maskRadius, 0, 40),
-    maskInset:
-      normalizeBrandPx(settings?.offlineMaskInset, d.maskInset, 0, 40) === 14
-        ? d.maskInset
-        : normalizeBrandPx(settings?.offlineMaskInset, d.maskInset, 0, 40),
-    maskTop: [46, 70].includes(
-      normalizeBrandPx(settings?.offlineMaskTop, d.maskTop, 0, 200),
-    )
-      ? d.maskTop
-      : normalizeBrandPx(settings?.offlineMaskTop, d.maskTop, 0, 200),
   };
 }
 
-// 首页总览卡扁平为 overview{Online|Bandwidth|Traffic|Expiring|FreeNodes|PaidNodes}{Show|Title|Color|Order}；
-// 标题留空回落默认，颜色留空/非法 = 不覆盖（保持当前样子），顺序夹 1–99。
+// Doraemon 定制 v1.0.10：总览九卡瘦身。每卡只留显隐开关（overview*Show）；
+// 顺序合并成一个排序文本框 overviewCardOrder（填卡片键名，逗号分隔，
+// 也认中文标题，漏填的卡按默认顺序补在后面）；数值颜色合并成一个
+// overviewValueColor；标题不再单独配置，但旧 overview*Title 自定义标题
+// 仍读取保留。旧值迁移：新顺序框缺失/是默认值且旧 overview*Order 偏离
+// 默认时按旧顺序排；新数值颜色为空时取旧 overview*Color（多个不同取
+// 实时带宽的，没有再取第一个非空）。
+export const OVERVIEW_CARD_ORDER_DEFAULT =
+  "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes";
+const OVERVIEW_CARD_PREFIXES: Record<OverviewCardKey, string> = {
+  time: "overviewTime",
+  online: "overviewOnline",
+  bandwidth: "overviewBandwidth",
+  traffic: "overviewTraffic",
+  trafficUp: "overviewTrafficUp",
+  trafficDown: "overviewTrafficDown",
+  expiring: "overviewExpiring",
+  freeNodes: "overviewFreeNodes",
+  paidNodes: "overviewPaidNodes",
+};
+const OVERVIEW_CARD_KEYS = Object.keys(OVERVIEW_CARD_PREFIXES) as OverviewCardKey[];
+const OVERVIEW_CARD_ALIASES: Record<string, OverviewCardKey> = {
+  ...Object.fromEntries(OVERVIEW_CARD_KEYS.map((key) => [key.toLowerCase(), key])),
+  当前时间: "time",
+  在线节点: "online",
+  实时带宽: "bandwidth",
+  累计流量: "traffic",
+  上传流量: "trafficUp",
+  下载流量: "trafficDown",
+  临期节点: "expiring",
+  免费节点: "freeNodes",
+  付费节点: "paidNodes",
+};
+
+function parseOverviewCardOrder(value: string): OverviewCardKey[] {
+  const seen = new Set<OverviewCardKey>();
+  for (const token of value.split(/[,，、\s]+/)) {
+    const key = OVERVIEW_CARD_ALIASES[token.trim().toLowerCase()];
+    if (key) seen.add(key);
+  }
+  // 漏填/写错的卡按默认顺序补在后面，九张一张不少。
+  for (const key of OVERVIEW_CARD_KEYS) seen.add(key);
+  return [...seen];
+}
+
 function resolveOverviewCards(
   settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
-): Record<OverviewCardKey, OverviewCardSettings> {
-  const prefixes: Record<OverviewCardKey, string> = {
-    time: "overviewTime",
-    online: "overviewOnline",
-    bandwidth: "overviewBandwidth",
-    traffic: "overviewTraffic",
-    trafficUp: "overviewTrafficUp",
-    trafficDown: "overviewTrafficDown",
-    expiring: "overviewExpiring",
-    freeNodes: "overviewFreeNodes",
-    paidNodes: "overviewPaidNodes",
-  };
+): { overviewCards: Record<OverviewCardKey, OverviewCardSettings>; overviewValueColor: string } {
   const result = {} as Record<OverviewCardKey, OverviewCardSettings>;
-  (Object.keys(prefixes) as OverviewCardKey[]).forEach((key) => {
-    const prefix = prefixes[key];
+  const legacyOrders = {} as Record<OverviewCardKey, number>;
+  const legacyColors = {} as Record<OverviewCardKey, string>;
+  for (const key of OVERVIEW_CARD_KEYS) {
+    const prefix = OVERVIEW_CARD_PREFIXES[key];
     const d = DEFAULT_OVERVIEW_CARDS[key];
     result[key] = {
       show: typeof settings?.[`${prefix}Show`] === "boolean" ? (settings[`${prefix}Show`] as boolean) : d.show,
+      // 旧自定义标题保留；新版设置里不再有标题项，留空/缺失回落默认标题。
       title: normalizeBrandUrl(settings?.[`${prefix}Title`], d.title),
-      color: normalizeHexColor(settings?.[`${prefix}Color`], ""),
-      order: normalizeBrandPx(settings?.[`${prefix}Order`], d.order, 1, 99),
+      order: d.order,
     };
-  });
+    // 旧顺序允许 0（排第一），排序后重新编号 1–9。
+    legacyOrders[key] = normalizeBrandPx(settings?.[`${prefix}Order`], d.order, 0, 99);
+    legacyColors[key] = normalizeHexColor(settings?.[`${prefix}Color`], "");
+  }
   // Doraemon 定制：旧版第三行是总连接(7)/临期(8)/免费(9)，已保存配置里
   // 临期顺序 8、免费顺序 9，且后端会把新付费卡字段默认值（显示/顺序 9/
   // 标题付费节点）填进配置。认这个旧默认签名，把临期/免费前移一位、
@@ -753,15 +783,55 @@ function resolveOverviewCards(
     settings.overviewExpiringOrder === 8 &&
     settings.overviewFreeNodesOrder === 9 &&
     result.paidNodes.show === true &&
-    result.paidNodes.order === 9 &&
+    legacyOrders.paidNodes === 9 &&
     result.paidNodes.title === "付费节点" &&
-    result.paidNodes.color === "";
+    legacyColors.paidNodes === "";
   if (isLegacyThirdRow) {
-    result.expiring = { ...result.expiring, order: 7 };
-    result.freeNodes = { ...result.freeNodes, order: 8 };
+    legacyOrders.expiring = 7;
+    legacyOrders.freeNodes = 8;
+    legacyOrders.paidNodes = 9;
     result.paidNodes = { ...DEFAULT_OVERVIEW_CARDS.paidNodes };
   }
-  return result;
+  const orderText = settings?.overviewCardOrder;
+  const legacyDeviates = OVERVIEW_CARD_KEYS.some(
+    (key) => legacyOrders[key] !== DEFAULT_OVERVIEW_CARDS[key].order,
+  );
+  let orderedKeys: OverviewCardKey[];
+  if (
+    typeof orderText === "string" &&
+    orderText.trim() !== "" &&
+    !(orderText.trim() === OVERVIEW_CARD_ORDER_DEFAULT && legacyDeviates)
+  ) {
+    orderedKeys = parseOverviewCardOrder(orderText);
+  } else if (legacyDeviates) {
+    orderedKeys = [...OVERVIEW_CARD_KEYS].sort(
+      (a, b) => legacyOrders[a] - legacyOrders[b] || DEFAULT_OVERVIEW_CARDS[a].order - DEFAULT_OVERVIEW_CARDS[b].order,
+    );
+  } else {
+    orderedKeys = [...OVERVIEW_CARD_KEYS];
+  }
+  orderedKeys.forEach((key, index) => {
+    result[key] = { ...result[key], order: index + 1 };
+  });
+  const overviewValueColor =
+    normalizeHexColor(settings?.overviewValueColor, "") ||
+    legacyColors.bandwidth ||
+    OVERVIEW_CARD_KEYS.map((key) => legacyColors[key]).find(Boolean) ||
+    "";
+  return { overviewCards: result, overviewValueColor };
+}
+
+// Doraemon 定制 v1.0.10：界面/数据动效合并为一个开关 enableAnimations。
+// 迁移：新项缺失时旧双开关任一关 = 动效关；新项是后端填入的默认值（开）
+// 且旧双开关有改动时以旧值为准，避免升级丢设置。
+function resolveAnimations(
+  settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
+): boolean {
+  const legacyOff =
+    settings?.enableIconAnimations === false || settings?.enableDataAnimations === false;
+  const value = settings?.enableAnimations;
+  if (typeof value === "boolean" && !(value === true && legacyOff)) return value;
+  return !legacyOff;
 }
 
 export function normalizeThemeSettings(
@@ -778,8 +848,10 @@ export function normalizeThemeSettings(
       DEFAULT_THEME_SETTINGS.mobileNodeViewMode,
     ),
     enableAdminButton: enabledUnlessFalse(settings?.enableAdminButton),
-    enableIconAnimations: enabledUnlessFalse(settings?.enableIconAnimations),
-    enableDataAnimations: enabledUnlessFalse(settings?.enableDataAnimations),
+    // 动效合并开关同时驱动界面/数据两类动效（旧双开关迁移见 resolveAnimations）。
+    enableAnimations: resolveAnimations(settings),
+    enableIconAnimations: resolveAnimations(settings),
+    enableDataAnimations: resolveAnimations(settings),
     showPingChart: enabledUnlessFalse(settings?.showPingChart),
     showHomeOverview: enabledUnlessFalse(settings?.showHomeOverview),
     showWorldMap: enabledUnlessFalse(settings?.showWorldMap),
@@ -868,8 +940,8 @@ export function normalizeThemeSettings(
       settings?.tabFaviconUrl,
       DEFAULT_THEME_SETTINGS.tabFaviconUrl,
     ),
-    latencyBarStops: resolveLatencyBarStops(settings),
-    lossBarStops: resolveLossBarStops(settings),
+    // 延迟/丢包色标颜色共用一套（旧丢包颜色迁移见 resolveBarStops）。
+    ...resolveBarStops(settings),
     // 纯超时柱颜色：留空/非法回落默认深红（旧配置无此键同样生效）。
     timeoutBarColor: normalizeTimeoutBarColor(settings?.timeoutBarColor),
     // 指标变红阈值：留空/非法回落默认 90，夹到 1–100（旧配置无此键同样生效）。
@@ -877,7 +949,7 @@ export function normalizeThemeSettings(
       settings?.metricBarRedThresholdPct,
     ),
     offlineCard: resolveOfflineCard(settings),
-    overviewCards: resolveOverviewCards(settings),
+    ...resolveOverviewCards(settings),
     // 默认开:让已配置背景图的存量站点升级后行为不变;关闭 = 保留 URL 但不加载背景图。
     enableBackgroundImage: enabledUnlessFalse(settings?.enableBackgroundImage),
     backgroundImage: normalizeBackgroundSetting(settings?.backgroundImage, false),

@@ -69,7 +69,7 @@ describe("resolveBackgroundUrl", () => {
 });
 
 describe("parseBackgroundAlignment / normalizeBackgroundAlignment", () => {
-  it("defaults invalid input to cover,center", () => {
+  it("defaults invalid input to cover-center", () => {
     expect(parseBackgroundAlignment("garbage")).toEqual({ size: "cover", position: "center" });
     expect(parseBackgroundAlignment(undefined)).toEqual({ size: "cover", position: "center" });
     expect(normalizeBackgroundAlignment("nonsense")).toBe(DEFAULT_BACKGROUND_ALIGNMENT);
@@ -77,7 +77,8 @@ describe("parseBackgroundAlignment / normalizeBackgroundAlignment", () => {
 
   it("accepts valid size/position pairs", () => {
     expect(parseBackgroundAlignment("contain,top")).toEqual({ size: "contain", position: "top" });
-    expect(normalizeBackgroundAlignment(" AUTO , BOTTOM ")).toBe("auto,bottom");
+    expect(normalizeBackgroundAlignment(" AUTO , BOTTOM ")).toBe("auto-bottom"); // 旧逗号格式兼容，输出连字符下拉值
+    expect(normalizeBackgroundAlignment("contain-top")).toBe("contain-top");
   });
 
   it("falls back per-field", () => {

@@ -184,6 +184,9 @@ export interface ThemeSettings {
   desktopNodeViewMode?: "large" | "compact" | "mini" | "list";
   mobileNodeViewMode?: "large" | "compact" | "mini" | "list";
   enableAdminButton?: boolean;
+  /** Doraemon 定制 v1.0.10：动效合并开关（界面+数据），默认开。 */
+  enableAnimations?: boolean;
+  /** 旧双动效开关，仅作合并开关迁移来源。 */
   enableIconAnimations?: boolean;
   enableDataAnimations?: boolean;
   showPingChart?: boolean;
@@ -293,8 +296,8 @@ export interface ThemeSettings {
   latencyBarStop7Color?: string;
   /** 纯超时柱颜色（有样本全失败），默认深红 #991b1b。 */
   timeoutBarColor?: string;
-  // Doraemon 定制：丢包柱子色标（7 组阈值 % + 颜色，与延迟同色序），扁平键；
-  // 阈值留空时后台可能存空字符串，前端回落内置默认。
+  // Doraemon 定制：丢包柱子色标阈值（7 组 %），颜色与延迟色标共用一套；
+  // 旧 lossBarStop*Color 仅作共用色迁移来源。阈值留空回落内置默认。
   lossBarStop1Percent?: number | string;
   lossBarStop1Color?: string;
   lossBarStop2Percent?: number | string;
@@ -315,13 +318,18 @@ export interface ThemeSettings {
   offlineShowSince?: boolean;
   offlineMaskLightColor?: string;
   offlineMaskLightOpacity?: number;
-  offlineMaskLightBlur?: number;
   offlineMaskDarkColor?: string;
   offlineMaskDarkOpacity?: number;
+  /** 旧蒙版模糊/圆角/内缩键：圆角跟随卡片圆角、模糊跟随玻璃模糊，仅认旧默认签名。 */
+  offlineMaskLightBlur?: number;
   offlineMaskDarkBlur?: number;
   offlineMaskRadius?: number;
   offlineMaskInset?: number;
   offlineMaskTop?: number;
+  /** Doraemon 定制 v1.0.10：总览九卡顺序排序框（卡片键名逗号分隔）。 */
+  overviewCardOrder?: string;
+  /** Doraemon 定制 v1.0.10：总览九卡共用数值颜色，留空保持当前样子。 */
+  overviewValueColor?: string;
   enableBackgroundImage?: boolean;
   backgroundImage?: string;
   backgroundImageMobile?: string;

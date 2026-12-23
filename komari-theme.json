@@ -42,29 +42,16 @@
         }
       },
       {
-        "key": "enableIconAnimations",
+        "key": "enableAnimations",
         "name": {
-          "zh-CN": "界面动效",
-          "en": "Interface motion"
+          "zh-CN": "动效",
+          "en": "Motion"
         },
         "type": "switch",
         "default": true,
         "help": {
-          "zh-CN": "图标变形、卡片重排、浮层进入与按压反馈等界面过渡。系统「减少动态效果」开启时自动停用。 默认：开。",
-          "en": "Icon morphs, card reorders, overlays and press feedback. Honors prefers-reduced-motion. Default: on."
-        }
-      },
-      {
-        "key": "enableDataAnimations",
-        "name": {
-          "zh-CN": "数据动效",
-          "en": "Live-data motion"
-        },
-        "type": "switch",
-        "default": true,
-        "help": {
-          "zh-CN": "首页与节点中实时数字变化的碎片聚合动画。 默认：开。",
-          "en": "Fragment-rollup animation for live numeric changes. Default: on."
+          "zh-CN": "界面过渡（图标变形、卡片重排、浮层进入、按压反馈）与实时数字变化动画一起开关。系统「减少动态效果」开启时自动停用。 默认：开。",
+          "en": "Interface transitions and live-number animations together. Honors prefers-reduced-motion. Default: on."
         }
       },
       {
@@ -252,19 +239,6 @@
         }
       },
       {
-        "key": "listDefaultColumns",
-        "name": {
-          "zh-CN": "列表视图默认列",
-          "en": "List view default columns"
-        },
-        "type": "richtext",
-        "default": "node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network",
-        "help": {
-          "zh-CN": "列表默认字段列 ID（逗号/换行分隔），前端「字段」可勾选全部 65 个字段。默认：「node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network」。",
-          "en": "Comma or newline separated column IDs for list view. Visitors can also customize all 65 fields directly in the UI. Default: \"node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network\"."
-        }
-      },
-      {
         "key": "enableBackgroundImage",
         "name": {
           "zh-CN": "启用背景图",
@@ -309,12 +283,13 @@
           "zh-CN": "背景对齐",
           "en": "Background alignment"
         },
-        "type": "string",
-        "default": "cover,center",
+        "type": "select",
+        "default": "cover-center",
         "help": {
-          "zh-CN": "格式 size,position，如 cover,center。size: cover/contain/auto；position: top/center/bottom。默认：「cover,center」。",
-          "en": "Format size,position. size=cover|contain|auto; position=top|center|bottom. Default: \"cover,center\"."
-        }
+          "zh-CN": "背景图填充方式：cover=填满裁切、contain=完整显示、auto=原始大小，后半段是位置（center 居中/top 靠上/bottom 靠下）。 默认：「cover-center」（填满居中）。",
+          "en": "Background fit: cover/contain/auto plus position center/top/bottom. Default: \"cover-center\"."
+        },
+        "options": "cover-center,cover-top,cover-bottom,contain-center,contain-top,contain-bottom,auto-center,auto-top,auto-bottom"
       },
       {
         "key": "backgroundColorLight",
@@ -398,14 +373,14 @@
       {
         "key": "darkDepth",
         "name": {
-          "zh-CN": "暗色深度",
-          "en": "Dark depth"
+          "zh-CN": "深色背景压暗程度",
+          "en": "Dark background depth"
         },
         "type": "number",
         "default": 100,
         "help": {
-          "zh-CN": "0–100。100 为近黑（AMOLED）默认；仅影响深色模式。 默认：100。",
-          "en": "0–100. 100 is the near-black (AMOLED) default; dark mode only. Default: 100."
+          "zh-CN": "深色模式背景压暗程度，0–100：100 为近黑（AMOLED），数值越小背景越亮；仅影响深色模式，浅色不受影响。 默认：100。",
+          "en": "How dark the dark-mode background is, 0-100; 100 is near-black (AMOLED), lower is brighter. Dark mode only. Default: 100."
         }
       },
       {
@@ -415,10 +390,10 @@
           "en": "CPU color"
         },
         "type": "string",
-        "default": "",
+        "default": "#3b82f6|#539bf5",
         "help": {
-          "zh-CN": "6 位十六进制，如 #3b82f6。留空使用主题默认。 默认：留空（主题默认：浅色 #3b82f6 / 深色 #539bf5）。",
-          "en": "6-digit hex like #3b82f6. Empty = theme default. Default: empty (theme default: light #3b82f6 / dark #539bf5)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #3b82f6|#539bf5，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#3b82f6|#539bf5」。",
+          "en": "\"light|dark\" hex pair, e.g. #3b82f6|#539bf5; a single color applies to both, empty = default. Default: \"#3b82f6|#539bf5\"."
         }
       },
       {
@@ -428,10 +403,10 @@
           "en": "Memory color"
         },
         "type": "string",
-        "default": "",
+        "default": "#8b5cf6|#b083f0",
         "help": {
-          "zh-CN": "6 位十六进制。留空使用主题默认。 默认：留空（主题默认：浅色 #8b5cf6 / 深色 #b083f0）。",
-          "en": "6-digit hex. Empty = theme default. Default: empty (theme default: light #8b5cf6 / dark #b083f0)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #8b5cf6|#b083f0，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#8b5cf6|#b083f0」。",
+          "en": "\"light|dark\" hex pair, e.g. #8b5cf6|#b083f0; a single color applies to both, empty = default. Default: \"#8b5cf6|#b083f0\"."
         }
       },
       {
@@ -441,10 +416,10 @@
           "en": "Disk color"
         },
         "type": "string",
-        "default": "",
+        "default": "#e97b35|#e0823d",
         "help": {
-          "zh-CN": "6 位十六进制。留空使用主题默认。 默认：留空（主题默认：浅色 #e97b35 / 深色 #e0823d）。",
-          "en": "6-digit hex. Empty = theme default. Default: empty (theme default: light #e97b35 / dark #e0823d)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #e97b35|#e0823d，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#e97b35|#e0823d」。",
+          "en": "\"light|dark\" hex pair, e.g. #e97b35|#e0823d; a single color applies to both, empty = default. Default: \"#e97b35|#e0823d\"."
         }
       },
       {
@@ -454,10 +429,10 @@
           "en": "Load color"
         },
         "type": "string",
-        "default": "",
+        "default": "#ec4899|#e275ad",
         "help": {
-          "zh-CN": "6 位十六进制。留空使用主题默认。 默认：留空（主题默认：浅色 #ec4899 / 深色 #e275ad）。",
-          "en": "6-digit hex. Empty = theme default. Default: empty (theme default: light #ec4899 / dark #e275ad)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #ec4899|#e275ad，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#ec4899|#e275ad」。",
+          "en": "\"light|dark\" hex pair, e.g. #ec4899|#e275ad; a single color applies to both, empty = default. Default: \"#ec4899|#e275ad\"."
         }
       },
       {
@@ -467,10 +442,10 @@
           "en": "Swap color"
         },
         "type": "string",
-        "default": "",
+        "default": "#6366f1|#986ee2",
         "help": {
-          "zh-CN": "6 位十六进制。留空使用主题默认。 默认：留空（主题默认：浅色 #6366f1 / 深色 #986ee2）。",
-          "en": "6-digit hex. Empty = theme default. Default: empty (theme default: light #6366f1 / dark #986ee2)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #6366f1|#986ee2，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#6366f1|#986ee2」。",
+          "en": "\"light|dark\" hex pair, e.g. #6366f1|#986ee2; a single color applies to both, empty = default. Default: \"#6366f1|#986ee2\"."
         }
       },
       {
@@ -480,10 +455,10 @@
           "en": "Idle speed color"
         },
         "type": "string",
-        "default": "",
+        "default": "#3aa76a|#57ab5a",
         "help": {
-          "zh-CN": "速率热力：超低速。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #3aa76a / 深色 #57ab5a）。",
-          "en": "Speed heatmap: idle. 6-digit hex; empty = default. Default: empty (theme default: light #3aa76a / dark #57ab5a)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #3aa76a|#57ab5a，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#3aa76a|#57ab5a」。",
+          "en": "\"light|dark\" hex pair, e.g. #3aa76a|#57ab5a; a single color applies to both, empty = default. Default: \"#3aa76a|#57ab5a\"."
         }
       },
       {
@@ -493,10 +468,10 @@
           "en": "Low speed color"
         },
         "type": "string",
-        "default": "",
+        "default": "#d9992b|#daaa3f",
         "help": {
-          "zh-CN": "速率热力：低速。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #d9992b / 深色 #daaa3f）。",
-          "en": "Speed heatmap: low. 6-digit hex; empty = default. Default: empty (theme default: light #d9992b / dark #daaa3f)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #d9992b|#daaa3f，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#d9992b|#daaa3f」。",
+          "en": "\"light|dark\" hex pair, e.g. #d9992b|#daaa3f; a single color applies to both, empty = default. Default: \"#d9992b|#daaa3f\"."
         }
       },
       {
@@ -506,10 +481,10 @@
           "en": "High speed color"
         },
         "type": "string",
-        "default": "",
+        "default": "#e07a35|#e0823d",
         "help": {
-          "zh-CN": "速率热力：高速。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #e07a35 / 深色 #e0823d）。",
-          "en": "Speed heatmap: high. 6-digit hex; empty = default. Default: empty (theme default: light #e07a35 / dark #e0823d)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #e07a35|#e0823d，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#e07a35|#e0823d」。",
+          "en": "\"light|dark\" hex pair, e.g. #e07a35|#e0823d; a single color applies to both, empty = default. Default: \"#e07a35|#e0823d\"."
         }
       },
       {
@@ -519,10 +494,10 @@
           "en": "Max speed color"
         },
         "type": "string",
-        "default": "",
+        "default": "#d6463d|#f47067",
         "help": {
-          "zh-CN": "速率热力：急速。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #d6463d / 深色 #f47067）。",
-          "en": "Speed heatmap: max. 6-digit hex; empty = default. Default: empty (theme default: light #d6463d / dark #f47067)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #d6463d|#f47067，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#d6463d|#f47067」。",
+          "en": "\"light|dark\" hex pair, e.g. #d6463d|#f47067; a single color applies to both, empty = default. Default: \"#d6463d|#f47067\"."
         }
       },
       {
@@ -532,10 +507,10 @@
           "en": "Upload color"
         },
         "type": "string",
-        "default": "",
+        "default": "#3b82f6|#539bf5",
         "help": {
-          "zh-CN": "流量方向：上行。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #3b82f6 / 深色 #539bf5）。",
-          "en": "Traffic direction: upload. 6-digit hex; empty = default. Default: empty (theme default: light #3b82f6 / dark #539bf5)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #3b82f6|#539bf5，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#3b82f6|#539bf5」。",
+          "en": "\"light|dark\" hex pair, e.g. #3b82f6|#539bf5; a single color applies to both, empty = default. Default: \"#3b82f6|#539bf5\"."
         }
       },
       {
@@ -545,10 +520,10 @@
           "en": "Download color"
         },
         "type": "string",
-        "default": "",
+        "default": "#2f9e65|#57ab5a",
         "help": {
-          "zh-CN": "流量方向：下行。6 位十六进制，留空用默认。 默认：留空（主题默认：浅色 #2f9e65 / 深色 #57ab5a）。",
-          "en": "Traffic direction: download. 6-digit hex; empty = default. Default: empty (theme default: light #2f9e65 / dark #57ab5a)."
+          "zh-CN": "格式「浅色|深色」6 位十六进制，如 #2f9e65|#57ab5a，按当前明暗取一侧；只填一个颜色则浅深通用，留空回落默认。 默认：「#2f9e65|#57ab5a」。",
+          "en": "\"light|dark\" hex pair, e.g. #2f9e65|#57ab5a; a single color applies to both, empty = default. Default: \"#2f9e65|#57ab5a\"."
         }
       },
       {
@@ -618,16 +593,16 @@
       },
       {
         "name": {
-          "zh-CN": "首页延迟柱子按 7 个色标渐变：延迟到某色标阈值时柱子正好是该颜色，色标之间线性插值，hover 时同色相更饱和。阈值乱填会自动排序并夹紧，颜色填 6 位十六进制。<br><strong>延迟色标默认值</strong>（色号字体即该颜色）：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#5da894;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#2fbf71;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#a8e063;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#a8e063</span><br>175ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f6c453;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f6c453</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e8a04c;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e8a04c</span><br>240ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f45b6b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f45b6b</span><br>400ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e60012;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#991b1b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#991b1b</span>",
-          "en": "Latency bars gradient across 7 stops; between stops colors interpolate. Thresholds are auto-sorted/clamped; colors are 6-digit hex.<br><strong>Latency stop defaults</strong>（色号字体即该颜色）：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#5da894;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#2fbf71;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#a8e063;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#a8e063</span><br>175ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f6c453;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f6c453</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e8a04c;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e8a04c</span><br>240ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f45b6b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f45b6b</span><br>400ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e60012;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#991b1b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#991b1b</span>"
+          "zh-CN": "首页延迟/丢包柱子共用一套 7 个色标颜色渐变：延迟到某色标阈值时柱子正好是该颜色，色标之间线性插值，hover 时同色相更饱和。阈值乱填会自动排序并夹紧，颜色填 6 位十六进制。<br><strong>延迟色标默认值</strong>（色号字体即该颜色）：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#5da894;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#2fbf71;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#a8e063;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#a8e063</span><br>175ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f6c453;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f6c453</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e8a04c;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e8a04c</span><br>240ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f45b6b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f45b6b</span><br>400ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e60012;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#991b1b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#991b1b</span>",
+          "en": "Latency/loss bars (shared colors) gradient across 7 stops; between stops colors interpolate. Thresholds are auto-sorted/clamped; colors are 6-digit hex.<br><strong>Latency stop defaults</strong>（色号字体即该颜色）：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#5da894;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#2fbf71;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#a8e063;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#a8e063</span><br>175ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f6c453;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f6c453</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e8a04c;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e8a04c</span><br>240ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f45b6b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f45b6b</span><br>400ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e60012;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#991b1b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#991b1b</span>"
         },
         "type": "textbox"
       },
       {
         "key": "latencyBarStop1Ms",
         "name": {
-          "zh-CN": "色标1 阈值（ms）",
-          "en": "Stop 1 threshold (ms)"
+          "zh-CN": "延迟色标1 阈值（ms）",
+          "en": "Latency stop 1 threshold (ms)"
         },
         "type": "number",
         "default": 50,
@@ -639,8 +614,8 @@
       {
         "key": "latencyBarStop1Color",
         "name": {
-          "zh-CN": "色标1 颜色",
-          "en": "Stop 1 color"
+          "zh-CN": "色标1 颜色（延迟/丢包共用）",
+          "en": "Stop 1 color (latency/loss)"
         },
         "type": "string",
         "default": "#5da894",
@@ -652,8 +627,8 @@
       {
         "key": "latencyBarStop2Ms",
         "name": {
-          "zh-CN": "色标2 阈值（ms）",
-          "en": "Stop 2 threshold (ms)"
+          "zh-CN": "延迟色标2 阈值（ms）",
+          "en": "Latency stop 2 threshold (ms)"
         },
         "type": "number",
         "default": 100,
@@ -665,8 +640,8 @@
       {
         "key": "latencyBarStop2Color",
         "name": {
-          "zh-CN": "色标2 颜色",
-          "en": "Stop 2 color"
+          "zh-CN": "色标2 颜色（延迟/丢包共用）",
+          "en": "Stop 2 color (latency/loss)"
         },
         "type": "string",
         "default": "#2fbf71",
@@ -678,8 +653,8 @@
       {
         "key": "latencyBarStop3Ms",
         "name": {
-          "zh-CN": "色标3 阈值（ms）",
-          "en": "Stop 3 threshold (ms)"
+          "zh-CN": "延迟色标3 阈值（ms）",
+          "en": "Latency stop 3 threshold (ms)"
         },
         "type": "number",
         "default": 150,
@@ -691,8 +666,8 @@
       {
         "key": "latencyBarStop3Color",
         "name": {
-          "zh-CN": "色标3 颜色",
-          "en": "Stop 3 color"
+          "zh-CN": "色标3 颜色（延迟/丢包共用）",
+          "en": "Stop 3 color (latency/loss)"
         },
         "type": "string",
         "default": "#a8e063",
@@ -704,8 +679,8 @@
       {
         "key": "latencyBarStop4Ms",
         "name": {
-          "zh-CN": "色标4 阈值（ms）",
-          "en": "Stop 4 threshold (ms)"
+          "zh-CN": "延迟色标4 阈值（ms）",
+          "en": "Latency stop 4 threshold (ms)"
         },
         "type": "number",
         "default": 175,
@@ -717,8 +692,8 @@
       {
         "key": "latencyBarStop4Color",
         "name": {
-          "zh-CN": "色标4 颜色",
-          "en": "Stop 4 color"
+          "zh-CN": "色标4 颜色（延迟/丢包共用）",
+          "en": "Stop 4 color (latency/loss)"
         },
         "type": "string",
         "default": "#f6c453",
@@ -730,8 +705,8 @@
       {
         "key": "latencyBarStop5Ms",
         "name": {
-          "zh-CN": "色标5 阈值（ms）",
-          "en": "Stop 5 threshold (ms)"
+          "zh-CN": "延迟色标5 阈值（ms）",
+          "en": "Latency stop 5 threshold (ms)"
         },
         "type": "number",
         "default": 200,
@@ -743,8 +718,8 @@
       {
         "key": "latencyBarStop5Color",
         "name": {
-          "zh-CN": "色标5 颜色",
-          "en": "Stop 5 color"
+          "zh-CN": "色标5 颜色（延迟/丢包共用）",
+          "en": "Stop 5 color (latency/loss)"
         },
         "type": "string",
         "default": "#e8a04c",
@@ -756,8 +731,8 @@
       {
         "key": "latencyBarStop6Ms",
         "name": {
-          "zh-CN": "色标6 阈值（ms）",
-          "en": "Stop 6 threshold (ms)"
+          "zh-CN": "延迟色标6 阈值（ms）",
+          "en": "Latency stop 6 threshold (ms)"
         },
         "type": "number",
         "default": 240,
@@ -769,8 +744,8 @@
       {
         "key": "latencyBarStop6Color",
         "name": {
-          "zh-CN": "色标6 颜色",
-          "en": "Stop 6 color"
+          "zh-CN": "色标6 颜色（延迟/丢包共用）",
+          "en": "Stop 6 color (latency/loss)"
         },
         "type": "string",
         "default": "#f45b6b",
@@ -782,8 +757,8 @@
       {
         "key": "latencyBarStop7Ms",
         "name": {
-          "zh-CN": "色标7 阈值（ms）",
-          "en": "Stop 7 threshold (ms)"
+          "zh-CN": "延迟色标7 阈值（ms）",
+          "en": "Latency stop 7 threshold (ms)"
         },
         "type": "number",
         "default": 400,
@@ -795,8 +770,8 @@
       {
         "key": "latencyBarStop7Color",
         "name": {
-          "zh-CN": "色标7 颜色",
-          "en": "Stop 7 color"
+          "zh-CN": "色标7 颜色（延迟/丢包共用）",
+          "en": "Stop 7 color (latency/loss)"
         },
         "type": "string",
         "default": "#e60012",
@@ -820,16 +795,16 @@
       },
       {
         "name": {
-          "zh-CN": "首页丢包柱子按 7 个色标渐变（与延迟柱子同一套颜色顺序）：丢包率到某色标阈值时柱子正好是该颜色，色标之间线性插值，达到末色标后封顶，hover 时同色相更饱和。阈值乱填会自动排序并夹紧；删除配置或留空时回落内置默认色标。<br><strong>丢包色标默认值</strong>（色号字体即该颜色）：<br><br>0% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#5da894;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#5da894</span><br>1% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#2fbf71;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#2fbf71</span><br>3% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#a8e063;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#a8e063</span><br>5% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f6c453;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f6c453</span><br>8% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e8a04c;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e8a04c</span><br>10% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f45b6b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f45b6b</span><br>30% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e60012;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e60012</span>",
-          "en": "Loss bars gradient across 7 stops (same color sequence as latency bars); between stops colors interpolate, capped at the last stop. Thresholds are auto-sorted/clamped; clearing a value falls back to the built-in default.<br><strong>Loss stop defaults</strong>（色号字体即该颜色）：<br><br>0% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#5da894;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#5da894</span><br>1% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#2fbf71;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#2fbf71</span><br>3% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#a8e063;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#a8e063</span><br>5% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f6c453;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f6c453</span><br>8% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e8a04c;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e8a04c</span><br>10% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f45b6b;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f45b6b</span><br>30% <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#e60012;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#e60012</span>"
+          "zh-CN": "丢包柱子只单独调阈值，颜色与上方延迟色标共用一套（改色标颜色两边一起变）；丢包率到某色标阈值时柱子正好是该颜色，色标之间线性插值，达到末色标后封顶。阈值乱填会自动排序并夹紧，留空回落默认。",
+          "en": "Loss bars only tune thresholds; colors are shared with the latency stops above. Empty thresholds fall back to defaults."
         },
         "type": "textbox"
       },
       {
         "key": "lossBarStop1Percent",
         "name": {
-          "zh-CN": "色标1 阈值（%）",
-          "en": "Stop 1 threshold (%)"
+          "zh-CN": "丢包色标1 阈值（%）",
+          "en": "Loss stop 1 threshold (%)"
         },
         "type": "number",
         "default": 0,
@@ -839,23 +814,10 @@
         }
       },
       {
-        "key": "lossBarStop1Color",
-        "name": {
-          "zh-CN": "色标1 颜色",
-          "en": "Stop 1 color"
-        },
-        "type": "string",
-        "default": "#5da894",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #5da894。留空/非法回落默认。 默认：「#5da894」。",
-          "en": "6-digit hex, default #5da894; empty/invalid = default. Default: \"#5da894\"."
-        }
-      },
-      {
         "key": "lossBarStop2Percent",
         "name": {
-          "zh-CN": "色标2 阈值（%）",
-          "en": "Stop 2 threshold (%)"
+          "zh-CN": "丢包色标2 阈值（%）",
+          "en": "Loss stop 2 threshold (%)"
         },
         "type": "number",
         "default": 1,
@@ -865,23 +827,10 @@
         }
       },
       {
-        "key": "lossBarStop2Color",
-        "name": {
-          "zh-CN": "色标2 颜色",
-          "en": "Stop 2 color"
-        },
-        "type": "string",
-        "default": "#2fbf71",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #2fbf71。留空/非法回落默认。 默认：「#2fbf71」。",
-          "en": "6-digit hex, default #2fbf71; empty/invalid = default. Default: \"#2fbf71\"."
-        }
-      },
-      {
         "key": "lossBarStop3Percent",
         "name": {
-          "zh-CN": "色标3 阈值（%）",
-          "en": "Stop 3 threshold (%)"
+          "zh-CN": "丢包色标3 阈值（%）",
+          "en": "Loss stop 3 threshold (%)"
         },
         "type": "number",
         "default": 3,
@@ -891,23 +840,10 @@
         }
       },
       {
-        "key": "lossBarStop3Color",
-        "name": {
-          "zh-CN": "色标3 颜色",
-          "en": "Stop 3 color"
-        },
-        "type": "string",
-        "default": "#a8e063",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #a8e063。留空/非法回落默认。 默认：「#a8e063」。",
-          "en": "6-digit hex, default #a8e063; empty/invalid = default. Default: \"#a8e063\"."
-        }
-      },
-      {
         "key": "lossBarStop4Percent",
         "name": {
-          "zh-CN": "色标4 阈值（%）",
-          "en": "Stop 4 threshold (%)"
+          "zh-CN": "丢包色标4 阈值（%）",
+          "en": "Loss stop 4 threshold (%)"
         },
         "type": "number",
         "default": 5,
@@ -917,23 +853,10 @@
         }
       },
       {
-        "key": "lossBarStop4Color",
-        "name": {
-          "zh-CN": "色标4 颜色",
-          "en": "Stop 4 color"
-        },
-        "type": "string",
-        "default": "#f6c453",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #f6c453。留空/非法回落默认。 默认：「#f6c453」。",
-          "en": "6-digit hex, default #f6c453; empty/invalid = default. Default: \"#f6c453\"."
-        }
-      },
-      {
         "key": "lossBarStop5Percent",
         "name": {
-          "zh-CN": "色标5 阈值（%）",
-          "en": "Stop 5 threshold (%)"
+          "zh-CN": "丢包色标5 阈值（%）",
+          "en": "Loss stop 5 threshold (%)"
         },
         "type": "number",
         "default": 8,
@@ -943,23 +866,10 @@
         }
       },
       {
-        "key": "lossBarStop5Color",
-        "name": {
-          "zh-CN": "色标5 颜色",
-          "en": "Stop 5 color"
-        },
-        "type": "string",
-        "default": "#e8a04c",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #e8a04c。留空/非法回落默认。 默认：「#e8a04c」。",
-          "en": "6-digit hex, default #e8a04c; empty/invalid = default. Default: \"#e8a04c\"."
-        }
-      },
-      {
         "key": "lossBarStop6Percent",
         "name": {
-          "zh-CN": "色标6 阈值（%）",
-          "en": "Stop 6 threshold (%)"
+          "zh-CN": "丢包色标6 阈值（%）",
+          "en": "Loss stop 6 threshold (%)"
         },
         "type": "number",
         "default": 10,
@@ -969,42 +879,16 @@
         }
       },
       {
-        "key": "lossBarStop6Color",
-        "name": {
-          "zh-CN": "色标6 颜色",
-          "en": "Stop 6 color"
-        },
-        "type": "string",
-        "default": "#f45b6b",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #f45b6b。留空/非法回落默认。 默认：「#f45b6b」。",
-          "en": "6-digit hex, default #f45b6b; empty/invalid = default. Default: \"#f45b6b\"."
-        }
-      },
-      {
         "key": "lossBarStop7Percent",
         "name": {
-          "zh-CN": "色标7 阈值（%）",
-          "en": "Stop 7 threshold (%)"
+          "zh-CN": "丢包色标7 阈值（%）",
+          "en": "Loss stop 7 threshold (%)"
         },
         "type": "number",
         "default": 30,
         "help": {
           "zh-CN": "第 7 个色标的丢包率阈值（%），大红档，默认 30。留空回落默认。 默认：30%。",
           "en": "Loss threshold in %, big-red stop, default 30; empty = default. Default: 30%."
-        }
-      },
-      {
-        "key": "lossBarStop7Color",
-        "name": {
-          "zh-CN": "色标7 颜色",
-          "en": "Stop 7 color"
-        },
-        "type": "string",
-        "default": "#e60012",
-        "help": {
-          "zh-CN": "6 位十六进制，默认 #e60012（大红，比玫红更红）。留空/非法回落默认。 默认：「#e60012」。",
-          "en": "6-digit hex, default #e60012 (big red); empty/invalid = default. Default: \"#e60012\"."
         }
       },
       {
@@ -1015,9 +899,22 @@
         "type": "title"
       },
       {
+        "key": "showHomeOverview",
         "name": {
-          "zh-CN": "顶部九卡每张可单独显隐、改顺序（数字小在前）、改标题与数值颜色（#rrggbb，如带宽橙色 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#111827;color:#f97316;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.45)\">#f97316</span>；颜色留空保持当前样子，标题留空回落默认）。",
-          "en": "Each top card can be shown/hidden, reordered (smaller first), retitled and recolored (#rrggbb; empty color keeps current look, empty title falls back)."
+          "zh-CN": "显示顶部总览",
+          "en": "Show home overview"
+        },
+        "type": "switch",
+        "default": true,
+        "help": {
+          "zh-CN": "展示时间、在线数、地区、流量和速率。 默认：开。",
+          "en": "Show time, online count, regions, traffic and rates. Default: on."
+        }
+      },
+      {
+        "name": {
+          "zh-CN": "顶部九卡每张可单独显隐，顺序在下方「总览卡顺序」一个框里调，数值颜色九卡共用一个「总览数值颜色」（留空保持当前样子，带宽随速率变色）。",
+          "en": "Each of the nine overview cards can be shown/hidden; order is one text field below and value color is shared."
         },
         "type": "textbox"
       },
@@ -1048,45 +945,6 @@
         }
       },
       {
-        "key": "overviewTimeOrder",
-        "name": {
-          "zh-CN": "「当前时间」顺序",
-          "en": "当前时间 order"
-        },
-        "type": "number",
-        "default": 1,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：1。",
-          "en": "Display order, smaller first (1–99). Default: 1."
-        }
-      },
-      {
-        "key": "overviewTimeTitle",
-        "name": {
-          "zh-CN": "「当前时间」标题",
-          "en": "当前时间 title"
-        },
-        "type": "string",
-        "default": "当前时间",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「当前时间」。",
-          "en": "Card title; empty falls back to the default title. Default: \"当前时间\"."
-        }
-      },
-      {
-        "key": "overviewTimeColor",
-        "name": {
-          "zh-CN": "「当前时间」数值颜色",
-          "en": "当前时间 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
-        }
-      },
-      {
         "key": "overviewOnlineShow",
         "name": {
           "zh-CN": "显示「在线节点」卡",
@@ -1097,45 +955,6 @@
         "help": {
           "zh-CN": "是否显示这张总览卡。 默认：开。",
           "en": "Whether to show this overview card. Default: on."
-        }
-      },
-      {
-        "key": "overviewOnlineOrder",
-        "name": {
-          "zh-CN": "「在线节点」顺序",
-          "en": "在线节点 order"
-        },
-        "type": "number",
-        "default": 2,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：2。",
-          "en": "Display order, smaller first (1–99). Default: 2."
-        }
-      },
-      {
-        "key": "overviewOnlineTitle",
-        "name": {
-          "zh-CN": "「在线节点」标题",
-          "en": "在线节点 title"
-        },
-        "type": "string",
-        "default": "在线节点",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「在线节点」。",
-          "en": "Card title; empty falls back to the default title. Default: \"在线节点\"."
-        }
-      },
-      {
-        "key": "overviewOnlineColor",
-        "name": {
-          "zh-CN": "「在线节点」数值颜色",
-          "en": "在线节点 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
         }
       },
       {
@@ -1152,45 +971,6 @@
         }
       },
       {
-        "key": "overviewBandwidthOrder",
-        "name": {
-          "zh-CN": "「实时带宽」顺序",
-          "en": "实时带宽 order"
-        },
-        "type": "number",
-        "default": 3,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：3。",
-          "en": "Display order, smaller first (1–99). Default: 3."
-        }
-      },
-      {
-        "key": "overviewBandwidthTitle",
-        "name": {
-          "zh-CN": "「实时带宽」标题",
-          "en": "实时带宽 title"
-        },
-        "type": "string",
-        "default": "实时带宽",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「实时带宽」。",
-          "en": "Card title; empty falls back to the default title. Default: \"实时带宽\"."
-        }
-      },
-      {
-        "key": "overviewBandwidthColor",
-        "name": {
-          "zh-CN": "「实时带宽」数值颜色",
-          "en": "实时带宽 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（随实时速率档位变色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (color varies with live rate tier)."
-        }
-      },
-      {
         "key": "overviewTrafficShow",
         "name": {
           "zh-CN": "显示「累计流量」卡",
@@ -1201,45 +981,6 @@
         "help": {
           "zh-CN": "是否显示这张总览卡。 默认：开。",
           "en": "Whether to show this overview card. Default: on."
-        }
-      },
-      {
-        "key": "overviewTrafficOrder",
-        "name": {
-          "zh-CN": "「累计流量」顺序",
-          "en": "累计流量 order"
-        },
-        "type": "number",
-        "default": 4,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：4。",
-          "en": "Display order, smaller first (1–99). Default: 4."
-        }
-      },
-      {
-        "key": "overviewTrafficTitle",
-        "name": {
-          "zh-CN": "「累计流量」标题",
-          "en": "累计流量 title"
-        },
-        "type": "string",
-        "default": "累计流量",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「累计流量」。",
-          "en": "Card title; empty falls back to the default title. Default: \"累计流量\"."
-        }
-      },
-      {
-        "key": "overviewTrafficColor",
-        "name": {
-          "zh-CN": "「累计流量」数值颜色",
-          "en": "累计流量 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
         }
       },
       {
@@ -1256,45 +997,6 @@
         }
       },
       {
-        "key": "overviewTrafficUpOrder",
-        "name": {
-          "zh-CN": "「上传流量」顺序",
-          "en": "上传流量 order"
-        },
-        "type": "number",
-        "default": 5,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：5。",
-          "en": "Display order, smaller first (1–99). Default: 5."
-        }
-      },
-      {
-        "key": "overviewTrafficUpTitle",
-        "name": {
-          "zh-CN": "「上传流量」标题",
-          "en": "上传流量 title"
-        },
-        "type": "string",
-        "default": "上传流量",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「上传流量」。",
-          "en": "Card title; empty falls back to the default title. Default: \"上传流量\"."
-        }
-      },
-      {
-        "key": "overviewTrafficUpColor",
-        "name": {
-          "zh-CN": "「上传流量」数值颜色",
-          "en": "上传流量 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
-        }
-      },
-      {
         "key": "overviewTrafficDownShow",
         "name": {
           "zh-CN": "显示「下载流量」卡",
@@ -1305,45 +1007,6 @@
         "help": {
           "zh-CN": "是否显示这张总览卡。 默认：开。",
           "en": "Whether to show this overview card. Default: on."
-        }
-      },
-      {
-        "key": "overviewTrafficDownOrder",
-        "name": {
-          "zh-CN": "「下载流量」顺序",
-          "en": "下载流量 order"
-        },
-        "type": "number",
-        "default": 6,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：6。",
-          "en": "Display order, smaller first (1–99). Default: 6."
-        }
-      },
-      {
-        "key": "overviewTrafficDownTitle",
-        "name": {
-          "zh-CN": "「下载流量」标题",
-          "en": "下载流量 title"
-        },
-        "type": "string",
-        "default": "下载流量",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「下载流量」。",
-          "en": "Card title; empty falls back to the default title. Default: \"下载流量\"."
-        }
-      },
-      {
-        "key": "overviewTrafficDownColor",
-        "name": {
-          "zh-CN": "「下载流量」数值颜色",
-          "en": "下载流量 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
         }
       },
       {
@@ -1360,45 +1023,6 @@
         }
       },
       {
-        "key": "overviewExpiringOrder",
-        "name": {
-          "zh-CN": "「临期节点」顺序",
-          "en": "临期节点 order"
-        },
-        "type": "number",
-        "default": 7,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：7。",
-          "en": "Display order, smaller first (1–99). Default: 7."
-        }
-      },
-      {
-        "key": "overviewExpiringTitle",
-        "name": {
-          "zh-CN": "「临期节点」标题",
-          "en": "临期节点 title"
-        },
-        "type": "string",
-        "default": "临期节点",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「临期节点」。",
-          "en": "Card title; empty falls back to the default title. Default: \"临期节点\"."
-        }
-      },
-      {
-        "key": "overviewExpiringColor",
-        "name": {
-          "zh-CN": "「临期节点」数值颜色",
-          "en": "临期节点 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
-        }
-      },
-      {
         "key": "overviewFreeNodesShow",
         "name": {
           "zh-CN": "显示「免费节点」卡",
@@ -1409,45 +1033,6 @@
         "help": {
           "zh-CN": "是否显示这张总览卡（免费数量/总数，副行占总数百分比）。 默认：开。",
           "en": "Whether to show this overview card (free nodes / total, share below). Default: on."
-        }
-      },
-      {
-        "key": "overviewFreeNodesOrder",
-        "name": {
-          "zh-CN": "「免费节点」顺序",
-          "en": "免费节点 order"
-        },
-        "type": "number",
-        "default": 8,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：8。",
-          "en": "Display order, smaller first (1–99). Default: 8."
-        }
-      },
-      {
-        "key": "overviewFreeNodesTitle",
-        "name": {
-          "zh-CN": "「免费节点」标题",
-          "en": "免费节点 title"
-        },
-        "type": "string",
-        "default": "免费节点",
-        "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「免费节点」。",
-          "en": "Card title; empty falls back to the default title. Default: \"免费节点\"."
-        }
-      },
-      {
-        "key": "overviewFreeNodesColor",
-        "name": {
-          "zh-CN": "「免费节点」数值颜色",
-          "en": "免费节点 value color"
-        },
-        "type": "string",
-        "default": "",
-        "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
         }
       },
       {
@@ -1464,42 +1049,29 @@
         }
       },
       {
-        "key": "overviewPaidNodesOrder",
+        "key": "overviewCardOrder",
         "name": {
-          "zh-CN": "「付费节点」顺序",
-          "en": "付费节点 order"
-        },
-        "type": "number",
-        "default": 9,
-        "help": {
-          "zh-CN": "显示顺序，数字小在前（范围 1–99）。 默认：9。",
-          "en": "Display order, smaller first (1–99). Default: 9."
-        }
-      },
-      {
-        "key": "overviewPaidNodesTitle",
-        "name": {
-          "zh-CN": "「付费节点」标题",
-          "en": "付费节点 title"
+          "zh-CN": "总览卡顺序",
+          "en": "Overview card order"
         },
         "type": "string",
-        "default": "付费节点",
+        "default": "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes",
         "help": {
-          "zh-CN": "卡片标题，留空回落默认标题。 默认：「付费节点」。",
-          "en": "Card title; empty falls back to the default title. Default: \"付费节点\"."
+          "zh-CN": "九张总览卡从左到右、从上到下的顺序，逗号分隔。可选值：time（当前时间）、online（在线节点）、bandwidth（实时带宽）、traffic（累计流量）、trafficUp（上传流量）、trafficDown（下载流量）、expiring（临期节点）、freeNodes（免费节点）、paidNodes（付费节点）；也可填中文名，漏填的卡按默认顺序补在后面。 默认：「time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes」。",
+          "en": "Order of the nine overview cards, comma separated. Values: time, online, bandwidth, traffic, trafficUp, trafficDown, expiring, freeNodes, paidNodes. Missing cards are appended in default order. Default: \"time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes\"."
         }
       },
       {
-        "key": "overviewPaidNodesColor",
+        "key": "overviewValueColor",
         "name": {
-          "zh-CN": "「付费节点」数值颜色",
-          "en": "付费节点 value color"
+          "zh-CN": "总览数值颜色",
+          "en": "Overview value color"
         },
         "type": "string",
         "default": "",
         "help": {
-          "zh-CN": "#rrggbb，留空保持当前颜色；深色下过暗颜色自动提亮。 默认：留空（主题文字色）。",
-          "en": "#rrggbb; empty keeps current color; overly dark colors auto-brighten in dark mode. Default: empty (theme text color)."
+          "zh-CN": "九张总览卡共用的数值颜色，6 位十六进制如 #f97316。 默认：留空（保持当前样子：实时带宽随速率变色、其余用主题文字色）。",
+          "en": "Shared value color for all nine overview cards, 6-digit hex. Default: empty (keep current look)."
         }
       },
       {
@@ -1542,16 +1114,16 @@
         }
       },
       {
-        "key": "showHomeOverview",
+        "key": "listDefaultColumns",
         "name": {
-          "zh-CN": "显示顶部总览",
-          "en": "Show home overview"
+          "zh-CN": "列表视图默认列",
+          "en": "List view default columns"
         },
-        "type": "switch",
-        "default": true,
+        "type": "richtext",
+        "default": "node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network",
         "help": {
-          "zh-CN": "展示时间、在线数、地区、流量和速率。 默认：开。",
-          "en": "Show time, online count, regions, traffic and rates. Default: on."
+          "zh-CN": "列表视图默认显示的列，填列 ID 逗号/换行分隔，前端「字段」可勾选全部 65 个字段。全部可选值：node（节点）、os（系统）、cpu（CPU 使用率）、memory（内存使用率）、disk（磁盘使用率）、load（1m 负载）、live_speed（实时速率 (↑/↓)）、traffic（流量与配额）、network（网络延迟图）、life（在线 / 到期）、online（在线状态）、name（节点名称）、group（分组）、region（地区 / 国家）、tags（标签）、public_remark（公开备注）、ip_stack（IP 协议栈）、weight（排序权重）、hidden（隐藏标记）、uuid（UUID）、cpu_name（CPU 型号）、cpu_cores（CPU 核心数）、arch（系统架构）、virtualization（虚拟化类型）、kernel_version（内核版本）、gpu_name（GPU 型号）、mem_total（总内存容量）、swap_total（总 Swap 容量）、disk_total（总磁盘容量）、ram_used（已用内存）、swap（Swap 使用率）、swap_used（已用 Swap）、disk_used（已用磁盘）、load_all（负载 (1/5/15m)）、process（进程数）、connections（连接数 (TCP/UDP)）、connections_tcp（TCP 连接数）、connections_udp（UDP 连接数）、gpu_pct（GPU 使用率）、gpu_mem（GPU 显存）、gpu_temp（GPU 温度）、net_up（实时上行速率）、net_down（实时下行速率）、speed（实时总带宽）、traffic_up（累计上行流量）、traffic_down（累计下行流量）、traffic_total（累计总流量）、traffic_limit（流量配额上限）、traffic_used_pct（流量已用占比）、traffic_limit_type（流量计费方式）、ping_latency（当前延迟）、ping_avg（平均延迟 (1h)）、ping_loss（Ping 丢包率）、uptime（在线时长）、expired_at（到期时间）、price（续费价格）、billing_cycle（计费周期）、currency（计费币种）、auto_renewal（自动续费）、created_at（创建时间）、updated_at（最后上报）。 默认：「node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network」。",
+          "en": "List-view default columns by field ID, comma/newline separated. All values: node, os, cpu, memory, disk, load, live_speed, traffic, network, life, online, name, group, region, tags, public_remark, ip_stack, weight, hidden, uuid, cpu_name, cpu_cores, arch, virtualization, kernel_version, gpu_name, mem_total, swap_total, disk_total, ram_used, swap, swap_used, disk_used, load_all, process, connections, connections_tcp, connections_udp, gpu_pct, gpu_mem, gpu_temp, net_up, net_down, speed, traffic_up, traffic_down, traffic_total, traffic_limit, traffic_used_pct, traffic_limit_type, ping_latency, ping_avg, ping_loss, uptime, expired_at, price, billing_cycle, currency, auto_renewal, created_at, updated_at. Default: \"node,group,price,os,cpu,memory,disk,load,live_speed,traffic,life,network\"."
         }
       },
       {
@@ -1581,6 +1153,19 @@
         }
       },
       {
+        "key": "homeGroupOrder",
+        "name": {
+          "zh-CN": "分组排序",
+          "en": "Group order"
+        },
+        "type": "richtext",
+        "default": "",
+        "help": {
+          "zh-CN": "分组显示顺序：每行填一个分组名（与节点分组名完全一致），或用逗号分隔；列出的分组按此顺序显示，未列出的按后端顺序排在后面。 默认：留空（按后端分组顺序）。",
+          "en": "Group display order, one exact group name per line or comma separated; unlisted groups follow backend order. Default: empty (backend order)."
+        }
+      },
+      {
         "key": "showCardGroup",
         "name": {
           "zh-CN": "卡片显示分组",
@@ -1602,8 +1187,8 @@
         "type": "switch",
         "default": false,
         "help": {
-          "zh-CN": "首页显示排序控件，访客可临时切换排序（离线节点位置见下方「离线节点位置」设置）。 默认：关。",
-          "en": "Show sort controls; offline placement follows the Offline node position setting below. Default: off."
+          "zh-CN": "首页显示排序控件，访客可临时切换排序（离线节点位置见下方「离线节点位置」设置）；关闭时按下方默认排序维度/方向显示。 默认：关。",
+          "en": "Show sort control on home; when off, the default sort field/direction below applies. Default: off."
         }
       },
       {
@@ -1630,8 +1215,8 @@
         "options": "asc,desc",
         "default": "asc",
         "help": {
-          "zh-CN": "asc=升序，desc=降序。 默认：「asc」。",
-          "en": "asc ascending, desc descending. Default: \"asc\"."
+          "zh-CN": "asc=升序，desc=降序；默认排序维度为 default（后端权重）时方向不生效。 默认：「asc」。",
+          "en": "asc/desc; ignored when sort field is default. Default: \"asc\"."
         }
       },
       {
@@ -1768,27 +1353,14 @@
       {
         "key": "dataRefreshSec",
         "name": {
-          "zh-CN": "数据刷新间隔（秒）",
-          "en": "Data refresh interval (s)"
+          "zh-CN": "历史数据刷新间隔（秒）",
+          "en": "History refresh interval (s)"
         },
         "type": "number",
         "default": 300,
         "help": {
-          "zh-CN": "24 小时历史与本日流量统计刷新间隔秒，范围 30–3600，留空/非法回落默认。 默认：300。",
-          "en": "History and today-traffic refresh interval seconds, range 30-3600; empty/invalid falls back. Default: 300."
-        }
-      },
-      {
-        "key": "homeGroupOrder",
-        "name": {
-          "zh-CN": "分组排序",
-          "en": "Group order"
-        },
-        "type": "richtext",
-        "default": "",
-        "help": {
-          "zh-CN": "每行一个分组名，或用逗号分隔。列出的分组按此顺序显示，未列出的按后端顺序排在后面。 默认：留空（按后端分组顺序）。",
-          "en": "One group per line or comma-separated. Listed groups come first; others keep backend order. Default: empty (backend group order)."
+          "zh-CN": "24 小时历史与本日流量统计的刷新间隔（秒），范围 30–3600，留空/非法回落默认；实时数据是秒级轮询，不受此项影响。 默认：300。",
+          "en": "Refresh interval for 24h history and today-traffic stats, 30-3600s; live data polls every few seconds regardless. Default: 300."
         }
       },
       {
@@ -1821,8 +1393,8 @@
       {
         "key": "compactShowTrafficTotal",
         "name": {
-          "zh-CN": "显示累计流量",
-          "en": "Show traffic total"
+          "zh-CN": "紧凑视图·显示累计流量",
+          "en": "Compact · Show traffic total"
         },
         "type": "switch",
         "default": true,
@@ -1834,8 +1406,8 @@
       {
         "key": "compactShowBilling",
         "name": {
-          "zh-CN": "显示费用到期",
-          "en": "Show billing"
+          "zh-CN": "紧凑视图·显示费用到期",
+          "en": "Compact · Show billing"
         },
         "type": "switch",
         "default": true,
@@ -1847,8 +1419,8 @@
       {
         "key": "compactShowUptime",
         "name": {
-          "zh-CN": "显示在线时间",
-          "en": "Show uptime"
+          "zh-CN": "紧凑视图·显示在线时间",
+          "en": "Compact · Show uptime"
         },
         "type": "switch",
         "default": true,
@@ -1879,60 +1451,8 @@
         "type": "string",
         "default": "large,compact,mini",
         "help": {
-          "zh-CN": "填要显示三网胶囊的视图，逗号分隔：large/compact/mini/list，删哪个哪个不显示，留空全不显示。默认：「large,compact,mini」。",
-          "en": "One setting for all four views: list the views that show carrier capsules, comma-separated. large, compact, mini, list; remove a view to hide it there, empty hides all four. Latency/loss charts are unaffected. Default: \"large,compact,mini\" (list hidden)."
-        }
-      },
-      {
-        "key": "showSpeedBlock",
-        "name": {
-          "zh-CN": "显示网速块",
-          "en": "Show speed block"
-        },
-        "type": "switch",
-        "default": true,
-        "help": {
-          "zh-CN": "控制节点卡片网速块（上/下行速率）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
-          "en": "Show or hide the speed block (up/down rates) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
-        }
-      },
-      {
-        "key": "showTrafficBlock",
-        "name": {
-          "zh-CN": "显示流量块",
-          "en": "Show traffic block"
-        },
-        "type": "switch",
-        "default": true,
-        "help": {
-          "zh-CN": "控制节点卡片流量块（出站/入站累计）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
-          "en": "Show or hide the traffic block (cumulative out/in) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
-        }
-      },
-      {
-        "key": "showBillingBlock",
-        "name": {
-          "zh-CN": "显示到期块",
-          "en": "Show expiry block"
-        },
-        "type": "switch",
-        "default": true,
-        "help": {
-          "zh-CN": "控制节点卡片到期块（到期/剩余）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
-          "en": "Show or hide the expiry block (expiry/remaining) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
-        }
-      },
-      {
-        "key": "metricBarHeightPx",
-        "name": {
-          "zh-CN": "指标条高（px）",
-          "en": "Metric bar height (px)"
-        },
-        "type": "number",
-        "default": 8,
-        "help": {
-          "zh-CN": "卡片指标进度条高度像素，范围 4–16，留空/非法回落默认。 默认：8。",
-          "en": "Metric progress bar height px, range 4-16; empty/invalid falls back. Default: 8."
+          "zh-CN": "填要显示三网胶囊的视图，逗号分隔。可选值：large（大卡）、compact（小视图）、mini（mini 视图）、list（列表）；删哪个哪个不显示，留空全不显示，也可填中文名。默认：「large,compact,mini」。",
+          "en": "Views showing ping-task tabs, comma separated. Values: large, compact, mini, list. Empty hides all. Default: \"large,compact,mini\"."
         }
       },
       {
@@ -1953,6 +1473,58 @@
         "help": {
           "zh-CN": "只展示选中的任务；留空为自动选择。节点仍需在对应 Ping 任务中绑定。 默认：[]（自动按任务权重选每个节点前三项）。",
           "en": "Show only selected tasks; empty keeps automatic selection. Nodes must still be assigned to each task. Default: [] (auto-picks first 3 tasks per node by weight)."
+        }
+      },
+      {
+        "key": "showSpeedBlock",
+        "name": {
+          "zh-CN": "大卡·显示网速块",
+          "en": "Large card · Show speed block"
+        },
+        "type": "switch",
+        "default": true,
+        "help": {
+          "zh-CN": "控制节点卡片网速块（上/下行速率）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
+          "en": "Show or hide the speed block (up/down rates) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
+        }
+      },
+      {
+        "key": "showTrafficBlock",
+        "name": {
+          "zh-CN": "大卡·显示流量块",
+          "en": "Large card · Show traffic block"
+        },
+        "type": "switch",
+        "default": true,
+        "help": {
+          "zh-CN": "控制节点卡片流量块（出站/入站累计）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
+          "en": "Show or hide the traffic block (cumulative out/in) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
+        }
+      },
+      {
+        "key": "showBillingBlock",
+        "name": {
+          "zh-CN": "大卡·显示到期块",
+          "en": "Large card · Show expiry block"
+        },
+        "type": "switch",
+        "default": true,
+        "help": {
+          "zh-CN": "控制节点卡片到期块（到期/剩余）是否显示，大卡/小卡/mini 都生效；隐藏后剩余块自动等分铺满。 默认：开。",
+          "en": "Show or hide the expiry block (expiry/remaining) on large/compact/mini node cards; remaining blocks expand to fill the row. Default: on."
+        }
+      },
+      {
+        "key": "metricBarHeightPx",
+        "name": {
+          "zh-CN": "指标条高（px）",
+          "en": "Metric bar height (px)"
+        },
+        "type": "number",
+        "default": 8,
+        "help": {
+          "zh-CN": "卡片指标进度条高度像素，范围 4–16，留空/非法回落默认。 默认：8。",
+          "en": "Metric progress bar height px, range 4-16; empty/invalid falls back. Default: 8."
         }
       },
       {
@@ -2054,19 +1626,6 @@
         }
       },
       {
-        "key": "offlineMaskLightBlur",
-        "name": {
-          "zh-CN": "浅色蒙版模糊（px）",
-          "en": "Light mask blur (px)"
-        },
-        "type": "number",
-        "default": 10,
-        "help": {
-          "zh-CN": "磨砂模糊半径，0–40。 默认：10px。",
-          "en": "Backdrop blur radius, 0–40. Default: 10px."
-        }
-      },
-      {
         "key": "offlineMaskDarkColor",
         "name": {
           "zh-CN": "深色蒙版颜色",
@@ -2090,58 +1649,6 @@
         "help": {
           "zh-CN": "0–100，越小越透明；深色整块蒙版默认更实。 默认：88%。",
           "en": "0–100; the dark full-card mask is more solid by default. Default: 88%."
-        }
-      },
-      {
-        "key": "offlineMaskDarkBlur",
-        "name": {
-          "zh-CN": "深色蒙版模糊（px）",
-          "en": "Dark mask blur (px)"
-        },
-        "type": "number",
-        "default": 8,
-        "help": {
-          "zh-CN": "磨砂模糊半径，0–40。 默认：8px。",
-          "en": "Backdrop blur radius, 0–40. Default: 8px."
-        }
-      },
-      {
-        "key": "offlineMaskRadius",
-        "name": {
-          "zh-CN": "蒙版圆角（px）",
-          "en": "Mask radius (px)"
-        },
-        "type": "number",
-        "default": 14,
-        "help": {
-          "zh-CN": "0–40，与卡片外框同为 14px 时整块蒙版贴合外框。 默认：14px。",
-          "en": "0–40; 14px matches the card frame for a full-card mask. Default: 14px."
-        }
-      },
-      {
-        "key": "offlineMaskInset",
-        "name": {
-          "zh-CN": "蒙版内缩间距（px）",
-          "en": "Mask inset (px)"
-        },
-        "type": "number",
-        "default": 0,
-        "help": {
-          "zh-CN": "蒙版左右与底部距卡片边缘的距离，0–40；0 表示毛玻璃拉满整卡。 默认：0px。",
-          "en": "Left/right/bottom inset, 0–40; 0 makes the frosted mask fill the whole card. Default: 0px."
-        }
-      },
-      {
-        "key": "offlineMaskTop",
-        "name": {
-          "zh-CN": "蒙版顶部间距（px）",
-          "en": "Mask top offset (px)"
-        },
-        "type": "number",
-        "default": 0,
-        "help": {
-          "zh-CN": "蒙版顶部距卡片顶部的距离，0–200；0 表示整块蒙版拉满整卡，节点名称一行仍在蒙版上方清晰显示。 默认：0px。",
-          "en": "Top offset, 0–200; 0 fills the whole card while the node-name row stays clear above the mask. Default: 0px."
         }
       },
       {

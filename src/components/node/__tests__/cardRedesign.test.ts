@@ -366,7 +366,7 @@ describe("参考站 卡片重做", () => {
   it("总览卡默认保持现状，留空兜底，可显隐/排序/改标题颜色", () => {
     const base = normalizeThemeSettings(null);
     expect(base.overviewCards.time).toEqual({
-      show: true, title: "当前时间", color: "", order: 1,
+      show: true, title: "当前时间", order: 1,
     });
     expect(base.overviewCards.online.order).toBe(2);
     expect(base.overviewCards.bandwidth.order).toBe(3);
@@ -375,13 +375,13 @@ describe("参考站 卡片重做", () => {
     expect(base.overviewCards.trafficUp.order).toBe(5);
     expect(base.overviewCards.trafficDown.order).toBe(6);
     expect(base.overviewCards.expiring).toEqual({
-      show: true, title: "临期节点", color: "", order: 7,
+      show: true, title: "临期节点", order: 7,
     });
     expect(base.overviewCards.freeNodes).toEqual({
-      show: true, title: "免费节点", color: "", order: 8,
+      show: true, title: "免费节点", order: 8,
     });
     expect(base.overviewCards.paidNodes).toEqual({
-      show: true, title: "付费节点", color: "", order: 9,
+      show: true, title: "付费节点", order: 9,
     });
     expect(gridSource).not.toContain("总连接");
     expect(gridSource).toContain("占总数");
@@ -400,11 +400,11 @@ describe("参考站 卡片重做", () => {
       overviewOnlineTitle: "  ",
       overviewPaidNodesColor: "bad",
     } as never);
-    expect(custom.overviewCards.bandwidth.color).toBe("#f97316");
+    expect(custom.overviewValueColor).toBe("#f97316"); // 旧单卡颜色迁移到九卡共用色
     expect(custom.overviewCards.bandwidth.order).toBe(1);
     expect(custom.overviewCards.traffic.show).toBe(false);
     expect(custom.overviewCards.online.title).toBe("在线节点");
-    expect(custom.overviewCards.paidNodes.color).toBe("");
+    expect(custom.overviewCards.paidNodes.title).toBe("付费节点");
     expect(custom.overviewCards.paidNodes.show).toBe(true);
     expect(gridSource).toContain("overviewCards[key].show");
     expect(gridSource).toContain("overviewCards[a].order - overviewCards[b].order");
@@ -422,7 +422,7 @@ describe("参考站 卡片重做", () => {
     expect(parseInt(brightened.slice(1, 3), 16)).toBeGreaterThan(0xdc);
     // 留空不覆盖，继续走主题文字色/速率色。
     expect(resolveOverviewValueColor("", "dark")).toBe("");
-    expect(gridSource).toContain("resolveOverviewValueColor(color, resolvedAppearance)");
+    expect(gridSource).toContain("resolveOverviewValueColor(");
   });
 });
 

@@ -403,12 +403,15 @@ function HomeOverviewCards({
   selectedRegion: string;
   onSelectRegion: (code: string) => void;
 }) {
-  // Doraemon 定制：顶部四卡显隐/顺序/标题/数值颜色可配置（主题设置「首页总览卡」）。
-  const { overviewCards, showWorldMap } = useThemeSettings();
+  // Doraemon 定制：总览九卡每卡显隐、顺序一个排序框、数值一个共用颜色（主题设置「首页」）。
+  const { overviewCards, overviewValueColor: overviewColorSetting, showWorldMap } = useThemeSettings();
   // Doraemon 定制：深色下保存的浅色深字（如 #111827）自动提亮到近白，浅色原样。
   const { resolvedAppearance } = usePreferences();
-  const overviewValueColor = (color: string) =>
-    resolveOverviewValueColor(color, resolvedAppearance);
+  // 九卡共用一个数值颜色（空 = 保持当前样子，带宽随速率变色）。
+  const overviewValueColor = resolveOverviewValueColor(
+    overviewColorSetting,
+    resolvedAppearance,
+  );
   const [trafficValue, trafficUnit] = formatBytes(
     overview.trafficUp + overview.trafficDown,
   ).split(" ");
@@ -439,7 +442,7 @@ function HomeOverviewCards({
   const dateText = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} 星期${"日一二三四五六"[now.getDay()]}`;
 
   // Doraemon 定制：9 小卡里数值型卡共用同一骨架（标题/图标/数值/副行），
-  // 显隐、顺序、标题、颜色都读 overviewCards 设置。
+  // 显隐、顺序、标题读 overviewCards 设置，数值颜色九卡共用。
   const simpleCard = (
     key: "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes",
     value: string,
@@ -455,7 +458,7 @@ function HomeOverviewCards({
         <span className="overview-card-icon" aria-hidden><CardIcon size={18} /></span>
       </div>
       <div className="overview-card-main">
-        <p className="overview-card-value" style={overviewCards[key].color ? { color: overviewValueColor(overviewCards[key].color) } : undefined}>
+        <p className="overview-card-value" style={overviewValueColor ? { color: overviewValueColor } : undefined}>
           <AnimatedValue text={value} />
           {unit ? <span className="overview-card-unit">{unit}</span> : null}
         </p>
@@ -478,7 +481,7 @@ function HomeOverviewCards({
           <span className="overview-card-icon" aria-hidden><TimeIcon size={18} /></span>
         </div>
         <div className="overview-card-main">
-          <p className="overview-card-value tabular" style={overviewCards.time.color ? { color: overviewValueColor(overviewCards.time.color) } : undefined}>{clockText}</p>
+          <p className="overview-card-value tabular" style={overviewValueColor ? { color: overviewValueColor } : undefined}>{clockText}</p>
         </div>
         <div className="overview-card-footer"><p className="overview-card-sub">{dateText}</p></div>
       </article>
@@ -492,7 +495,7 @@ function HomeOverviewCards({
         <div className="overview-card-main">
           <p
             className="overview-card-value"
-            style={overviewCards.online.color ? { color: overviewValueColor(overviewCards.online.color) } : undefined}
+            style={overviewValueColor ? { color: overviewValueColor } : undefined}
           >
             <AnimatedValue text={String(overview.onlineNodes)} />
             <span className="overview-card-unit">/ {overview.totalNodes}</span>
@@ -535,7 +538,7 @@ function HomeOverviewCards({
           <Link
             to="/traffic"
             className="overview-card-action"
-            style={{ color: overviewValueColor(overviewCards.bandwidth.color) || "#f97316" }}
+            style={{ color: overviewValueColor || "#f97316" }}
             aria-label="打开今日流量统计页"
             data-tooltip="今日流量统计"
             onPointerEnter={onWarmTraffic}
@@ -547,7 +550,7 @@ function HomeOverviewCards({
         <div className="overview-card-main">
           <p
             className="overview-card-value"
-            style={{ color: overviewValueColor(overviewCards.bandwidth.color) || speedRateColor(rate.unit) }}
+            style={{ color: overviewValueColor || speedRateColor(rate.unit) }}
           >
             <AnimatedValue text={rate.value} />
             <span className="overview-card-unit">{rate.unit}</span>
@@ -576,7 +579,7 @@ function HomeOverviewCards({
           <span className="overview-card-icon" aria-hidden><TrafficIcon size={18} /></span>
         </div>
         <div className="overview-card-main">
-          <p className="overview-card-value" style={overviewCards.traffic.color ? { color: overviewValueColor(overviewCards.traffic.color) } : undefined}>
+          <p className="overview-card-value" style={overviewValueColor ? { color: overviewValueColor } : undefined}>
             <AnimatedValue text={trafficValue} />
             <span className="overview-card-unit">{trafficUnit}</span>
           </p>

@@ -139,33 +139,30 @@ describe("normalizeThemeSettings", () => {
     }
   });
 
-  it("defaults both animation systems to on and keeps legacy/mixed values orthogonal", () => {
+  it("merges interface/data motion into one switch with legacy migration", () => {
     const defaults = normalizeThemeSettings({});
+    expect(defaults.enableAnimations).toBe(true);
     expect(defaults.enableIconAnimations).toBe(true);
     expect(defaults.enableDataAnimations).toBe(true);
 
-    const interfaceOff = normalizeThemeSettings({ enableIconAnimations: false });
-    expect(interfaceOff.enableIconAnimations).toBe(false);
-    expect(interfaceOff.enableDataAnimations).toBe(true);
+    const off = normalizeThemeSettings({ enableAnimations: false });
+    expect(off.enableIconAnimations).toBe(false);
+    expect(off.enableDataAnimations).toBe(false);
 
-    const dataOff = normalizeThemeSettings({ enableDataAnimations: false });
-    expect(dataOff.enableIconAnimations).toBe(true);
-    expect(dataOff.enableDataAnimations).toBe(false);
-
-    const bothOff = normalizeThemeSettings({
-      enableIconAnimations: false,
-      enableDataAnimations: false,
-    });
-    expect(bothOff.enableIconAnimations).toBe(false);
-    expect(bothOff.enableDataAnimations).toBe(false);
-
-    // 兼容旧存储：只有显式 boolean false 才关闭，缺失或旧字符串不会误伤另一开关。
-    const legacy = normalizeThemeSettings({
-      enableIconAnimations: "false",
-      enableDataAnimations: 0,
-    } as never);
-    expect(legacy.enableIconAnimations).toBe(true);
-    expect(legacy.enableDataAnimations).toBe(true);
+    // 旧双开关任一关 = 动效关；新项是后端填入的默认值（开）时以旧值为准。
+    expect(normalizeThemeSettings({ enableIconAnimations: false }).enableAnimations).toBe(false);
+    expect(normalizeThemeSettings({ enableDataAnimations: false }).enableAnimations).toBe(false);
+    expect(
+      normalizeThemeSettings({ enableAnimations: true, enableIconAnimations: false })
+        .enableAnimations,
+    ).toBe(false);
+    // 新版明确保存后旧键不再下发，新项直接生效。
+    expect(normalizeThemeSettings({ enableAnimations: true }).enableAnimations).toBe(true);
+    // 旧字符串/数字不误伤。
+    expect(
+      normalizeThemeSettings({ enableIconAnimations: "false", enableDataAnimations: 0 } as never)
+        .enableAnimations,
+    ).toBe(true);
   });
 
   it("merges legacy hiddenNodes text with the Komari nodes selector", () => {
@@ -321,13 +318,9 @@ describe("normalizeThemeSettings", () => {
       showSince: true,
       maskLightColor: "#cbd5e1", // 灰蓝磨砂，白蒙版在白卡上看不见
       maskLightOpacity: 88,
-      maskLightBlur: 10,
       maskDarkColor: "#0f172a",
       maskDarkOpacity: 88, // 深色整块蒙版更实
-      maskDarkBlur: 8,
-      maskRadius: 14, // 与卡片外框同圆角，整块蒙版贴合外框
-      maskInset: 0, // 四边不内缩，毛玻璃拉满整卡
-      maskTop: 0,
+      // 圆角跟随卡片圆角、模糊跟随玻璃模糊、四边不内缩，不再单独配置。
     });
 
     const custom = normalizeThemeSettings({
@@ -362,7 +355,6 @@ describe("normalizeThemeSettings", () => {
     expect(custom.offlineCard.showSince).toBe(false);
     expect(custom.offlineCard.maskLightOpacity).toBe(100); // 夹到上限
     expect(custom.offlineCard.maskDarkColor).toBe("#0f172a"); // 非法回落默认
-    expect(custom.offlineCard.maskRadius).toBe(0); // 夹到下限
     expect(custom.timeoutBarColor).toBe("#991b1b"); // 留空回落默认深红
     expect(normalizeThemeSettings({ timeoutBarColor: "#450a0a" }).timeoutBarColor).toBe("#450a0a");
     // 指标变红阈值可改：自定义生效，超范围夹到 1–100，留空/非法回落默认 90。
@@ -399,6 +391,17 @@ describe("normalizeThemeSettings", () => {
     }).lossBarStops;
     expect(customLoss).toContainEqual({ percent: 10, color: "#ff0000" });
     expect(customLoss).toContainEqual({ percent: 0, color: "#2da17f" });
+    // 延迟/丢包颜色共用一套：只改旧丢包颜色时两边一起用它，不丢自定义；
+    // 两边都改过时以延迟颜色为准。
+    const lossOnlyColor = normalizeThemeSettings({ lossBarStop1Color: "#123456" });
+    expect(lossOnlyColor.latencyBarStops[0].color).toBe("#123456");
+    expect(lossOnlyColor.lossBarStops[0].color).toBe("#123456");
+    const bothColors = normalizeThemeSettings({
+      latencyBarStop1Color: "#654321",
+      lossBarStop1Color: "#123456",
+    });
+    expect(bothColors.latencyBarStops[0].color).toBe("#654321");
+    expect(bothColors.lossBarStops[0].color).toBe("#654321");
     // 旧已保存配置（白 + 18%）迁移到新浅色蒙版默认；改过的不受影响。
     const legacy = normalizeThemeSettings({
       offlineMaskLightColor: "#ffffff",
@@ -407,31 +410,22 @@ describe("normalizeThemeSettings", () => {
     }).offlineCard;
     expect(legacy.maskLightColor).toBe("#cbd5e1");
     expect(legacy.maskLightOpacity).toBe(88);
-    expect(legacy.maskLightBlur).toBe(10);
-    // 上一版默认（灰蓝 45% + 模糊 6px）同样迁移到 88% + 10px。
+    // 上一版默认（灰蓝 45% + 模糊 6px）同样迁移到 88%。
     const prevDefault = normalizeThemeSettings({
       offlineMaskLightColor: "#cbd5e1",
       offlineMaskLightOpacity: 45,
       offlineMaskLightBlur: 6,
     }).offlineCard;
     expect(prevDefault.maskLightOpacity).toBe(88);
-    expect(prevDefault.maskLightBlur).toBe(10);
     const kept = normalizeThemeSettings({
       offlineMaskLightColor: "#ffffff",
       offlineMaskLightOpacity: 60,
     }).offlineCard;
-    // 旧块中块默认（圆角 17 / 内缩 14 / 顶部 46 或 70）迁移到整块蒙版，改过的保留。
-    const legacyGeometry = normalizeThemeSettings({
-      offlineMaskRadius: 17,
-      offlineMaskInset: 14,
-      offlineMaskTop: 46,
-    }).offlineCard;
-    expect(legacyGeometry.maskRadius).toBe(14);
-    expect(legacyGeometry.maskInset).toBe(0);
-    expect(legacyGeometry.maskTop).toBe(0);
-    expect(normalizeThemeSettings({ offlineMaskTop: 70 }).offlineCard.maskTop).toBe(0);
-    expect(normalizeThemeSettings({ offlineMaskTop: 90 }).offlineCard.maskTop).toBe(90);
-    expect(normalizeThemeSettings({ offlineMaskInset: 8 }).offlineCard.maskInset).toBe(8);
+    // 旧蒙版圆角/内缩/顶部键已删除配置，残留值直接忽略（整块拉满）。
+    expect(
+      normalizeThemeSettings({ offlineMaskRadius: 17, offlineMaskInset: 14, offlineMaskTop: 46 })
+        .offlineCard,
+    ).toEqual(base.offlineCard);
     // 深色旧默认 75% 迁移到更实的 88%，改过的保留。
     expect(
       normalizeThemeSettings({ offlineMaskDarkOpacity: 75 }).offlineCard.maskDarkOpacity,
@@ -505,7 +499,7 @@ describe("overview 9 cards", () => {
     expect(legacy.overviewCards.expiring.order).toBe(7);
     expect(legacy.overviewCards.freeNodes.order).toBe(8);
     expect(legacy.overviewCards.paidNodes).toEqual({
-      show: true, title: "付费节点", color: "", order: 9,
+      show: true, title: "付费节点", order: 9,
     });
     expect(Object.values(legacy.overviewCards).filter((c) => c.show)).toHaveLength(9);
     // 新版明确关掉付费卡被尊重，不被迁移加回。
@@ -517,5 +511,38 @@ describe("overview 9 cards", () => {
       overviewPaidNodesTitle: "付费节点",
     });
     expect(saved.overviewCards.paidNodes.show).toBe(false);
+    // 顺序合并成一个排序框：键名/中文名都认，漏填补后面；新框是默认值
+    // 且旧 Order 偏离默认时按旧顺序迁移。
+    const reordered = normalizeThemeSettings({
+      overviewCardOrder: "paidNodes,当前时间,online",
+    });
+    expect(reordered.overviewCards.paidNodes.order).toBe(1);
+    expect(reordered.overviewCards.time.order).toBe(2);
+    expect(reordered.overviewCards.online.order).toBe(3);
+    expect(reordered.overviewCards.bandwidth.order).toBe(4);
+    const legacyOrder = normalizeThemeSettings({
+      overviewCardOrder:
+        "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes",
+      overviewTimeOrder: 9,
+      overviewPaidNodesOrder: 1,
+    });
+    expect(legacyOrder.overviewCards.paidNodes.order).toBe(1);
+    expect(legacyOrder.overviewCards.time.order).toBe(9);
+    // 数值颜色合并成一个：新项优先，旧单卡颜色迁移（带宽优先）。
+    expect(normalizeThemeSettings({ overviewValueColor: "#112233" }).overviewValueColor).toBe("#112233");
+    expect(
+      normalizeThemeSettings({ overviewTrafficColor: "#445566" }).overviewValueColor,
+    ).toBe("#445566");
+    expect(
+      normalizeThemeSettings({
+        overviewTrafficColor: "#445566",
+        overviewBandwidthColor: "#f97316",
+      }).overviewValueColor,
+    ).toBe("#f97316");
+    expect(base.overviewValueColor).toBe("");
+    // 旧自定义标题保留。
+    expect(
+      normalizeThemeSettings({ overviewTimeTitle: "时钟" }).overviewCards.time.title,
+    ).toBe("时钟");
   });
 });

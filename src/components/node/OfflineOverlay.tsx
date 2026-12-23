@@ -8,8 +8,8 @@ import { useThemeSettings } from "@/hooks/useThemeSettings";
  * 不渲染、不占位，分组+标签自动顶到胶囊行首；
  * 中央红色粗体「已离线」
  * 加离线开始时间（北京时间带秒）。蒙版颜色跟日间/深夜走。
- * 大字文字/颜色/字号、是否显示时间、蒙版颜色/透明度/模糊/圆角/内缩
- * 均可在主题设置「离线卡片」分组改，默认值保持当前效果；
+ * 大字文字/颜色/字号、是否显示时间、蒙版颜色/透明度均可在主题设置改；
+ * 蒙版圆角跟随「卡片圆角」、模糊跟随「玻璃模糊」、四边不内缩整块拉满；
  * 这里把设置注入 CSS 变量，样式见 node-card.css 的 .offline-overlay。
  * pointer-events none，不挡点击。
  */
@@ -27,11 +27,6 @@ export function OfflineOverlay({ offlineSince }: { offlineSince: string | null }
   const style = {
     "--offline-mask-bg": hexWithOpacity(cfg.maskLightColor, cfg.maskLightOpacity),
     "--offline-mask-bg-dark": hexWithOpacity(cfg.maskDarkColor, cfg.maskDarkOpacity),
-    "--offline-mask-blur": `${cfg.maskLightBlur}px`,
-    "--offline-mask-blur-dark": `${cfg.maskDarkBlur}px`,
-    "--offline-mask-radius": `${cfg.maskRadius}px`,
-    "--offline-mask-inset": `${cfg.maskInset}px`,
-    "--offline-mask-top": `${cfg.maskTop}px`,
     "--offline-text-color": cfg.textColor,
     "--offline-text-size": `${cfg.textSize}px`,
   } as CSSProperties;

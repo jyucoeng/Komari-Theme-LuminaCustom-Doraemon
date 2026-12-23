@@ -95,8 +95,7 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("mobileNodeViewMode", DEFAULT_THEME_SETTINGS.mobileNodeViewMode);
     expectDefault("listDefaultColumns", DEFAULT_THEME_SETTINGS.listDefaultColumns.join(","));
     expectDefault("enableAdminButton", DEFAULT_THEME_SETTINGS.enableAdminButton);
-    expectDefault("enableIconAnimations", DEFAULT_THEME_SETTINGS.enableIconAnimations);
-    expectDefault("enableDataAnimations", DEFAULT_THEME_SETTINGS.enableDataAnimations);
+    expectDefault("enableAnimations", DEFAULT_THEME_SETTINGS.enableAnimations);
     expectDefault("showPingChart", DEFAULT_THEME_SETTINGS.showPingChart);
     expectDefault("showWorldMap", DEFAULT_THEME_SETTINGS.showWorldMap);
     expectDefault("timeoutBarColor", DEFAULT_THEME_SETTINGS.timeoutBarColor);
@@ -165,9 +164,10 @@ describe("komari-theme.json managed configuration", () => {
       expectDefault(`latencyBarStop${index + 1}Ms`, stop.ms);
       expectDefault(`latencyBarStop${index + 1}Color`, stop.color);
     });
+    // 丢包只留阈值，颜色与延迟色标共用一套（旧 lossBarStop*Color 不再出现）。
     DEFAULT_THEME_SETTINGS.lossBarStops.forEach((stop, index) => {
       expectDefault(`lossBarStop${index + 1}Percent`, stop.percent);
-      expectDefault(`lossBarStop${index + 1}Color`, stop.color);
+      expect(byKey.has(`lossBarStop${index + 1}Color`)).toBe(false);
     });
     expectDefault("offlineText", DEFAULT_THEME_SETTINGS.offlineCard.text);
     expectDefault("offlineTextColor", DEFAULT_THEME_SETTINGS.offlineCard.textColor);
@@ -175,27 +175,26 @@ describe("komari-theme.json managed configuration", () => {
     expectDefault("offlineShowSince", DEFAULT_THEME_SETTINGS.offlineCard.showSince);
     expectDefault("offlineMaskLightColor", DEFAULT_THEME_SETTINGS.offlineCard.maskLightColor);
     expectDefault("offlineMaskLightOpacity", DEFAULT_THEME_SETTINGS.offlineCard.maskLightOpacity);
-    expectDefault("offlineMaskLightBlur", DEFAULT_THEME_SETTINGS.offlineCard.maskLightBlur);
     expectDefault("offlineMaskDarkColor", DEFAULT_THEME_SETTINGS.offlineCard.maskDarkColor);
     expectDefault("offlineMaskDarkOpacity", DEFAULT_THEME_SETTINGS.offlineCard.maskDarkOpacity);
-    expectDefault("offlineMaskDarkBlur", DEFAULT_THEME_SETTINGS.offlineCard.maskDarkBlur);
-    expectDefault("offlineMaskRadius", DEFAULT_THEME_SETTINGS.offlineCard.maskRadius);
-    expectDefault("offlineMaskInset", DEFAULT_THEME_SETTINGS.offlineCard.maskInset);
-    expectDefault("offlineMaskTop", DEFAULT_THEME_SETTINGS.offlineCard.maskTop);
     expectDefault("enableBackgroundImage", DEFAULT_THEME_SETTINGS.enableBackgroundImage);
     expectDefault("backgroundImage", DEFAULT_THEME_SETTINGS.backgroundImage);
     expectDefault("backgroundImageMobile", DEFAULT_THEME_SETTINGS.backgroundImageMobile);
-    // Doraemon 定制：首页总览卡默认值与源码对齐。
+    // Doraemon 定制：总览九卡只留显隐开关 + 一个顺序框 + 一个共用数值颜色。
     (["Time", "Online", "Bandwidth", "Traffic", "TrafficUp", "TrafficDown", "Expiring", "FreeNodes", "PaidNodes"] as const).forEach(
       (suffix, index) => {
         const key = (["time", "online", "bandwidth", "traffic", "trafficUp", "trafficDown", "expiring", "freeNodes", "paidNodes"] as const)[index];
-        const card = DEFAULT_THEME_SETTINGS.overviewCards[key];
-        expectDefault(`overview${suffix}Show`, card.show);
-        expectDefault(`overview${suffix}Order`, card.order);
-        expectDefault(`overview${suffix}Title`, card.title);
-        expectDefault(`overview${suffix}Color`, card.color);
+        expectDefault(`overview${suffix}Show`, DEFAULT_THEME_SETTINGS.overviewCards[key].show);
+        for (const tail of ["Order", "Title", "Color"]) {
+          expect(byKey.has(`overview${suffix}${tail}`)).toBe(false);
+        }
       },
     );
+    expectDefault(
+      "overviewCardOrder",
+      "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes",
+    );
+    expectDefault("overviewValueColor", DEFAULT_THEME_SETTINGS.overviewValueColor);
     expectDefault("backgroundAlignment", DEFAULT_THEME_SETTINGS.backgroundAlignment);
     expectDefault("backgroundColorLight", DEFAULT_THEME_SETTINGS.backgroundColorLight);
     expectDefault("backgroundColorDark", DEFAULT_THEME_SETTINGS.backgroundColorDark);
@@ -224,9 +223,25 @@ describe("komari-theme.json managed configuration", () => {
       expectDefault(key, DEFAULT_THEME_SETTINGS[key]);
     }
 
+    // 指标颜色回填实际色值（浅色|深色双值），不再空默认。
     for (const { flatKey } of METRIC_COLOR_META) {
-      expectDefault(flatKey, "");
+      expect(byKey.get(flatKey)?.default, flatKey).toMatch(/^#[0-9a-f]{6}\|#[0-9a-f]{6}$/);
     }
+    // 背景对齐是下拉，默认值在选项里；列表默认列挪到首页标签。
+    const bgAlign = byKey.get("backgroundAlignment");
+    expect(bgAlign?.type).toBe("select");
+    expect(bgAlign?.options?.split(",")).toContain(bgAlign?.default);
+    const dataAll = manifest.configuration?.data ?? [];
+    const tabOf = (key: string) => {
+      let tab = "";
+      for (const item of dataAll) {
+        if (item.type === "title") tab = typeof item.name === "object" ? item.name["zh-CN"] : (item.name ?? "");
+        if (item.key === key) return tab;
+      }
+      return tab;
+    };
+    expect(tabOf("listDefaultColumns")).toBe("首页");
+    expect(tabOf("overviewCardOrder")).toBe("首页");
   });
 
   // Doraemon 定制：每个配置项的说明必须写清默认值（空默认写明留空效果/兜底）。

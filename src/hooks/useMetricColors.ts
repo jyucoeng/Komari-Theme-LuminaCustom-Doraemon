@@ -139,6 +139,25 @@ function parseHexColor(value: unknown): string | undefined {
 }
 
 /**
+ * Doraemon 定制 v1.0.10：指标颜色回填实际色值，格式「浅色|深色」
+ * （如 #3b82f6|#539bf5），按当前明暗取一侧；旧单色值两边通用，
+ * 留空/非法 = 不覆盖主题默认 token。
+ */
+export function parseMetricColorValue(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const parts = value.split("|").map((part) => parseHexColor(part));
+  if (parts.length >= 2) {
+    return parts[0] && parts[1] ? `${parts[0]}|${parts[1]}` : parts[0] ?? parts[1];
+  }
+  return parts[0];
+}
+
+function resolveMetricColor(value: string, appearance: "light" | "dark"): string {
+  const parts = value.split("|");
+  return (appearance === "dark" ? parts[1] : parts[0]) ?? parts[0];
+}
+
+/**
  * 从后端 theme_settings 解析已保存的指标配色。Komari 会合并 manifest 的空字符串默认值，
  * 所以存量 metricColors 对象存在时必须优先；首次官方全量保存移除旧键后再读取扁平键。
  */
@@ -150,7 +169,7 @@ export function readMetricColorsFromSettings(
   if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) {
     const source = legacy as Record<string, unknown>;
     for (const { key } of METRIC_COLOR_META) {
-      const parsed = parseHexColor(source[key]);
+      const parsed = parseMetricColorValue(source[key]);
       if (parsed) out[key] = parsed;
     }
     return out;
@@ -160,7 +179,7 @@ export function readMetricColorsFromSettings(
   if (!hasFlat) return out;
   for (const { key, flatKey } of METRIC_COLOR_META) {
     if (!hasOwn(settings, flatKey)) continue;
-    const parsed = parseHexColor(settings?.[flatKey]);
+    const parsed = parseMetricColorValue(settings?.[flatKey]);
     if (parsed) out[key] = parsed;
   }
   return out;
@@ -210,14 +229,14 @@ function bumpVersionThrottled() {
 }
 
 /** 把一组配色应用到 <html>（CSS 变量即时覆盖；canvas 经 version 重绘）。相同配色不重复应用。 */
-function applyMetricColors(colors: MetricColors) {
-  const sig = JSON.stringify(colors ?? {});
+function applyMetricColors(colors: MetricColors, appearance: "light" | "dark") {
+  const sig = `${appearance}:${JSON.stringify(colors ?? {})}`;
   if (sig === appliedSig) return;
   appliedSig = sig;
   const root = document.documentElement;
   for (const { key, cssVar } of METRIC_COLOR_META) {
     const v = colors[key];
-    if (v) root.style.setProperty(cssVar, v);
+    if (v) root.style.setProperty(cssVar, resolveMetricColor(v, appearance));
     else root.style.removeProperty(cssVar);
   }
   clearCssColorCache();
@@ -242,8 +261,8 @@ function applyDarkDepth(value: number) {
   }
 }
 
-function applyPalette(palette: PaletteDraft) {
-  applyMetricColors(palette.colors);
+function applyPalette(palette: PaletteDraft, appearance: "light" | "dark") {
+  applyMetricColors(palette.colors, appearance);
   applyDarkDepth(palette.darkDepth);
 }
 
@@ -282,6 +301,7 @@ export function readEffectiveColors(): Record<MetricColorKey, string> {
 /** 全局：把后端保存的配色应用到所有访客（在 AppShell 挂载一次）。 */
 export function useMetricColorsSync() {
   const { data: config } = usePublicConfig();
+  const { resolvedAppearance } = usePreferences();
   const palette = useMemo(
     () => (config ? readPaletteDraft(config.theme_settings) : null),
     [config],
@@ -289,6 +309,6 @@ export function useMetricColorsSync() {
   useEffect(() => {
     // 配置返回前保留 index.html 恢复的首帧缓存。
     if (!palette) return;
-    applyPalette(palette);
-  }, [palette]);
+    applyPalette(palette, resolvedAppearance);
+  }, [palette, resolvedAppearance]);
 }
