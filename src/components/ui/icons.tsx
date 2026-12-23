@@ -88,6 +88,7 @@ import {
   PackageX as PackageXData,
   Percent as PercentData,
   Radio as RadioData,
+  RadioTower as RadioTowerData,
   Repeat as RepeatData,
   Scale as ScaleData,
   Server as ServerData,
@@ -219,6 +220,7 @@ export const iconData = {
   PackageX: PackageXData,
   Percent: PercentData,
   Radio: RadioData,
+  RadioTower: RadioTowerData,
   Repeat: RepeatData,
   Scale: ScaleData,
   Server: ServerData,
@@ -315,6 +317,7 @@ export const MonitorCog = createIcon(iconData.MonitorCog, "MonitorCog");
 export const PackageX = createIcon(iconData.PackageX, "PackageX");
 export const Percent = createIcon(iconData.Percent, "Percent");
 export const Radio = createIcon(iconData.Radio, "Radio");
+export const RadioTower = createIcon(iconData.RadioTower, "RadioTower");
 export const Repeat = createIcon(iconData.Repeat, "Repeat");
 export const Scale = createIcon(iconData.Scale, "Scale");
 export const Server = createIcon(iconData.Server, "Server");

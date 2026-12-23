@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { AppWindow, Cable, Calendar, Earth, Globe, Monitor, Network, X } from "@/components/ui/icons";
+import { Calendar, Globe, MapPin, Monitor, Network, RadioTower, X } from "@/components/ui/icons";
 import { Flag } from "@/components/ui/Flag";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
@@ -10,6 +10,7 @@ import { parseUserAgent, shortenIp } from "@/utils/visitorInfo";
  * Doraemon 定制（原自定义 Body 访客段原生搬入）：
  * - 桌面左侧边缘「🌐 访客」把手，点开滑出访客卡（城市、Welcome from、
  *   OS、浏览器、IP、ISP、国家、日期；geo 首选 api.ip.sb/geoip/）。
+ *   访客卡图标：浏览器用 Globe 地球、ISP 用 RadioTower 信号塔、国家用 MapPin 定位针，更贴切。
  *   移动端（<640px）隐藏把手与卡片。
  * - 底部居中 IP 胶囊条常驻（国家+城市+地区），× 关闭整条（刷新恢复），
  *   可上下拖动；移动端内容横向滚动。
@@ -102,7 +103,7 @@ export function VisitorInfoPill() {
               <dd>{os}</dd>
             </div>
             <div>
-              <dt title="浏览器" aria-label="浏览器"><AppWindow size={14} /></dt>
+              <dt title="浏览器" aria-label="浏览器"><Globe size={14} /></dt>
               <dd>{browser}</dd>
             </div>
             <div>
@@ -123,13 +124,13 @@ export function VisitorInfoPill() {
             </div>
             {data.org && (
               <div>
-                <dt title="ISP" aria-label="ISP"><Cable size={14} /></dt>
+                <dt title="ISP" aria-label="ISP"><RadioTower size={14} /></dt>
                 <dd>{data.org}</dd>
               </div>
             )}
             {data.country && (
               <div>
-                <dt title="国家" aria-label="国家"><Earth size={14} /></dt>
+                <dt title="国家" aria-label="国家"><MapPin size={14} /></dt>
                 <dd>
                   {data.countryCode && <Flag region={data.countryCode} size={13} />}{" "}
                   {data.country}
