@@ -1857,10 +1857,15 @@
 /* v1.0.30 第五轮：选中点外环也走深蓝——无国家轮廓的地区（欧盟/科索沃/
    马耳他等）选中时只有圆点描边一圈，看不出选了谁；外环深蓝与胶囊选中态呼应。 */
 .world-map-point.is-selected .world-map-ring { stroke: #3053d6; stroke-width: 2.2; }
+/* v1.0.31 第六轮：节点点键盘焦点环——外环+圆点深蓝描边（SVG g 本身
+   outline 已关，不画包围盒蓝框），键盘 Tab 到哪个点一眼可见。 */
+.world-map-point:focus-visible .world-map-ring { stroke: #3053d6; stroke-width: 2.4; }
+.world-map-point:focus-visible .world-map-dot { stroke: #3053d6; stroke-width: 2.5; }
 @keyframes world-map-pulse { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 /* v1.0.30 第五轮：系统减少动态时国家/圆点/按钮过渡一并停（此前只停光晕）。 */
 @media (prefers-reduced-motion: reduce) {
-  .world-map-halo { animation: none; }
+  /* v1.0.31 第六轮：光晕停动画时降透明，静态实心盘不再糊住邻国。 */
+  .world-map-halo { animation: none; opacity: 0.35; }
   .world-map-country, .world-map-country-all,
   .world-map-point .world-map-dot, .world-map-point .world-map-ring,
   .world-map-zoom-controls button { transition: none; }
@@ -1868,7 +1873,7 @@
 /* v1.0.30 第四轮：「界面动效」开关关时光晕呼吸与国家/圆点过渡一并停
    （此前只认系统 reduced-motion，关了动效地图还在脉冲）；光晕去掉
    will-change，十几个点各占一个常驻合成层白耗显存。 */
-:root[data-icon-animations="false"] .world-map-halo { animation: none; }
+:root[data-icon-animations="false"] .world-map-halo { animation: none; opacity: 0.35; }
 :root[data-icon-animations="false"] .world-map-country,
 :root[data-icon-animations="false"] .world-map-country-all,
 :root[data-icon-animations="false"] .world-map-point .world-map-dot,
@@ -1877,7 +1882,9 @@
 /* v1.0.30 第五轮：561–680px 窄桌面地图整行但高度只有约 200–245px，
    竖排三钮栈顶会压到阿拉斯加/加拿大西北；此档改横排放在信息块上方
    （南太平洋空区），宽桌面竖排散开与手机横排都不变。 */
-@media (min-width: 561px) and (max-width: 680px) {
+/* v1.0.31 第六轮：横排档扩到 860px——681–860px 地图整行高 260–330px，
+   竖排三钮栈顶仍压阿拉斯加/加拿大西北；860px 以上栈顶落南太平洋。 */
+@media (min-width: 561px) and (max-width: 860px) {
   .world-map-zoom-controls { flex-direction: row; gap: 8px; }
 }
 @media (max-width: 1100px) {

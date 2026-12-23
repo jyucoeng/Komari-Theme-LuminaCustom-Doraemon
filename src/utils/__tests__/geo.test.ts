@@ -61,4 +61,33 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("SE Stockholm")).toBe("SE");
     expect(getCountryCodeFromRegion("GO HK")).toBe("HK");
   });
+
+  it("v1.0.31 第六轮：国家+城市串子串命中，地图不再归 UN", () => {
+    expect(getCountryCodeFromRegion("日本东京")).toBe("JP");
+    expect(getCountryCodeFromRegion("美国洛杉矶")).toBe("US");
+    expect(getCountryCodeFromRegion("乌克兰基辅")).toBe("UA");
+    expect(getCountryCodeFromRegion("新西兰")).toBe("NZ");
+    expect(getCountryCodeFromRegion("Japan Tokyo")).toBe("JP");
+    expect(getCountryCodeFromRegion("Germany Frankfurt")).toBe("DE");
+    expect(getCountryCodeFromRegion("Ukraine")).toBe("UA");
+    expect(getCountryCodeFromRegion("New Zealand")).toBe("NZ");
+    // 最长优先 + 港/澳/台优先于中国；内蒙古不误判蒙古国。
+    expect(getCountryCodeFromRegion("印度尼西亚雅加达")).toBe("ID");
+    expect(getCountryCodeFromRegion("中国香港")).toBe("HK");
+    expect(getCountryCodeFromRegion("中国台湾")).toBe("TW");
+    expect(getCountryCodeFromRegion("内蒙古")).toBe("CN");
+    expect(getCountryCodeFromRegion("North Korea")).toBe("KP");
+    expect(getCountryCodeFromRegion("South Korea")).toBe("KR");
+    // 词边界防误判：Indiana 不是印度，Japanese 不是日本。
+    expect(getCountryCodeFromRegion("Indiana")).toBeNull();
+    expect(getCountryCodeFromRegion("Japanese")).toBeNull();
+  });
+
+  it("v1.0.31 第六轮：小写代码带编号/方位后缀可认，普通小写词不误判", () => {
+    expect(getCountryCodeFromRegion("sg-1")).toBe("SG");
+    expect(getCountryCodeFromRegion("us-west")).toBe("US");
+    expect(getCountryCodeFromRegion("jp_tokyo-2")).toBeNull(); // 代码后跟城市名不猜
+    expect(getCountryCodeFromRegion("my-server")).toBeNull();
+    expect(getCountryCodeFromRegion("in frankfurt")).toBeNull();
+  });
 });

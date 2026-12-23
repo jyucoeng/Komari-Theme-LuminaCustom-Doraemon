@@ -145,7 +145,9 @@ export function aggregateWorldMapRegions(
     else if (node.online === false) entry.offline += 1;
   }
   for (const entry of byCode.values()) {
-    entry.state = entry.online > 0 ? "online" : entry.offline > 0 ? "offline" : "unknown";
+    // v1.0.31 第六轮：离线+未知混排不能报全离线（红）——未知节点可能
+    // 还在线；只有全部确认离线才红，有未知且无在线走灰。
+    entry.state = entry.online > 0 ? "online" : entry.offline === entry.total ? "offline" : "unknown";
   }
   return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
 }

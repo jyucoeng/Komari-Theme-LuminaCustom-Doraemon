@@ -204,7 +204,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain("margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent;");
     // v1.0.30 第四轮：动效开关停光晕、未知状态灰色、港澳新未点亮补层、
     // 捏合到限不缩放整页、按钮上清悬停、逐元素 mouseLeave 已去（防闪）。
-    expect(homeCss).toContain(':root[data-icon-animations="false"] .world-map-halo { animation: none; }');
+    expect(homeCss).toContain(':root[data-icon-animations="false"] .world-map-halo { animation: none; opacity: 0.35; }'); // v1.0.31 第六轮停动画降透明
     expect(homeCss).toContain(".world-map-hover-info.is-unknown .world-map-hover-count { color: #64748b; }");
     expect(homeCss).not.toContain("will-change: transform, opacity; animation: world-map-pulse");
     expect(worldMapSource).toContain("fine-unlit-");
@@ -214,13 +214,25 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain('r={8.5} className="world-map-hit"');
     // v1.0.30 第五轮：窄桌面按钮横排不压阿拉斯加、选中外环深蓝、
     // 减少动态停过渡、双击缩放、双指都 capture、滚动刷新悬停、轮廓层 memo。
-    expect(homeCss).toContain("@media (min-width: 561px) and (max-width: 680px)");
+    expect(homeCss).toContain("@media (min-width: 561px) and (max-width: 860px)"); // v1.0.31 第六轮横排档扩到 860，681–860 竖排栈顶压阿拉斯加
     expect(homeCss).toContain(".world-map-point.is-selected .world-map-ring { stroke: #3053d6;");
     expect(homeCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(worldMapSource).toContain("onDoubleClick");
     expect(worldMapSource).toContain("for (const pointerId of pointersRef.current.keys())");
     expect(worldMapSource).toContain('window.addEventListener("scroll", onScrollOrResize');
     expect(worldMapSource).toContain("const allCountryLayer = useMemo(");
+    // v1.0.31 第六轮：手机圆点/星反缩放只除 zoom.k 不压扁、双指中点平移、
+    // 节点点键盘可达+焦点环、分组筛选双击不重置分组、滚轮单步封顶、
+    // 悬停信息去 aria-live 防读屏刷屏、计数单复数。
+    expect(worldMapSource).toContain("scale(${1 / zoom.k})");
+    expect(worldMapSource).not.toContain("1 / (stretchY * zoom.k)");
+    expect(worldMapSource).toContain("midX");
+    expect(worldMapSource).toContain("tabIndex={0}");
+    expect(worldMapSource).toContain("pendingToggleRef");
+    expect(worldMapSource).toContain("Math.min(1.5, Math.max(1 / 1.5,");
+    expect(worldMapSource).not.toContain('aria-live="polite"');
+    expect(worldMapSource).toContain('regionCount === 1 ? "region" : "regions"');
+    expect(homeCss).toContain(".world-map-point:focus-visible .world-map-ring { stroke: #3053d6;");
     expect(homeCss).not.toContain("width: 132px;");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");

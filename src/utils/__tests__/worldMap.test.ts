@@ -20,6 +20,19 @@ describe("worldMap", () => {
     ]);
   });
 
+  it("v1.0.31 第六轮：离线+未知混排走灰不报全离线，全部离线才红", () => {
+    const mixed = aggregateWorldMapRegions([
+      { region: "JP", online: false },
+      { region: "JP", online: null },
+      { region: "DE", online: false },
+      { region: "DE", online: false },
+    ]);
+    expect(mixed.map((r) => [r.code, r.state])).toEqual([
+      ["DE", "offline"],
+      ["JP", "unknown"],
+    ]);
+  });
+
   it("投影落在真实轮廓 viewBox 1000x395 内（纬度 84~-58）", () => {
     const [us] = aggregateWorldMapRegions([{ region: "US", online: true }]);
     expect(us.x).toBeCloseTo((( -98 + 180) / 360) * 1000);

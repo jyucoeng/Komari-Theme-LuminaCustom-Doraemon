@@ -311,6 +311,7 @@ function HomeOverviewLive({
   visibleMeta,
   selectedRegion,
   onSelectRegion,
+  groupFilterActive,
 }: {
   dense: boolean;
   onWarmTraffic: () => void;
@@ -319,6 +320,8 @@ function HomeOverviewLive({
   visibleMeta: NodeInfo[];
   selectedRegion: string;
   onSelectRegion: (code: string) => void;
+  // v1.0.31 第六轮：透传给地图，分组筛选时双击缩放不误重置分组。
+  groupFilterActive: boolean;
 }) {
   const nodes = useHomeNodeSummaries(true);
   const visibleNodes = useMemo(
@@ -383,6 +386,7 @@ function HomeOverviewLive({
       nameByUuid={nameByUuid}
       selectedRegion={selectedRegion}
       onSelectRegion={onSelectRegion}
+      groupFilterActive={groupFilterActive}
     />
   );
 }
@@ -395,6 +399,7 @@ function HomeOverviewCards({
   nameByUuid,
   selectedRegion,
   onSelectRegion,
+  groupFilterActive,
 }: {
   overview: HomeOverview;
   dense: boolean;
@@ -403,6 +408,7 @@ function HomeOverviewCards({
   nameByUuid: Map<string, string>;
   selectedRegion: string;
   onSelectRegion: (code: string) => void;
+  groupFilterActive: boolean;
 }) {
   // Doraemon 定制：总览九卡每卡显隐、顺序一个排序框、数值一个共用颜色（主题设置「首页」）。
   const { overviewCards, overviewValueColor: overviewColorSetting, showWorldMap } = useThemeSettings();
@@ -647,7 +653,7 @@ function HomeOverviewCards({
             </div>
           ))}
         </div>
-        {showWorldMap && <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} />}
+        {showWorldMap && <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterActive={groupFilterActive} />}
       </section>
       {/* Doraemon 定制：顶部四卡下方的汇总条隐藏（原自定义 Body CSS 隐藏段），
           四卡保留不动。 */}
@@ -1176,6 +1182,7 @@ export function NodeGrid() {
           visibleMeta={visibleMeta}
           selectedRegion={selectedRegion}
           onSelectRegion={handleMapSelectRegion}
+          groupFilterActive={selectedGroup !== HOME_ALL_GROUP}
         />
       )}
     </>

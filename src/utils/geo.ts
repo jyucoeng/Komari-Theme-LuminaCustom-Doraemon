@@ -64,6 +64,85 @@ const REGION_ALIASES: Record<string, string> = {
   taiwan: "TW",
   thailand: "TH",
   turkey: "TR",
+  // v1.0.31 第六轮：补常见 VPS 国家英文名（此前只有十几个，地区写
+  // 「Ukraine」「New Zealand」等时地图不点亮、胶囊归 UN）。
+  ukraine: "UA",
+  "new zealand": "NZ",
+  "czech republic": "CZ",
+  czechia: "CZ",
+  finland: "FI",
+  estonia: "EE",
+  latvia: "LV",
+  lithuania: "LT",
+  luxembourg: "LU",
+  iceland: "IS",
+  greece: "GR",
+  romania: "RO",
+  bulgaria: "BG",
+  croatia: "HR",
+  hungary: "HU",
+  slovakia: "SK",
+  slovenia: "SI",
+  serbia: "RS",
+  belarus: "BY",
+  moldova: "MD",
+  albania: "AL",
+  montenegro: "ME",
+  "north macedonia": "MK",
+  macedonia: "MK",
+  bosnia: "BA",
+  malta: "MT",
+  cyprus: "CY",
+  "saudi arabia": "SA",
+  qatar: "QA",
+  bahrain: "BH",
+  kuwait: "KW",
+  oman: "OM",
+  jordan: "JO",
+  lebanon: "LB",
+  egypt: "EG",
+  "south africa": "ZA",
+  nigeria: "NG",
+  kenya: "KE",
+  morocco: "MA",
+  algeria: "DZ",
+  tunisia: "TN",
+  peru: "PE",
+  colombia: "CO",
+  ecuador: "EC",
+  uruguay: "UY",
+  paraguay: "PY",
+  bolivia: "BO",
+  venezuela: "VE",
+  panama: "PA",
+  "costa rica": "CR",
+  guatemala: "GT",
+  "dominican republic": "DO",
+  "puerto rico": "PR",
+  jamaica: "JM",
+  cuba: "CU",
+  kazakhstan: "KZ",
+  uzbekistan: "UZ",
+  georgia: "GE",
+  armenia: "AM",
+  azerbaijan: "AZ",
+  mongolia: "MN",
+  nepal: "NP",
+  bangladesh: "BD",
+  "sri lanka": "LK",
+  pakistan: "PK",
+  myanmar: "MM",
+  cambodia: "KH",
+  laos: "LA",
+  brunei: "BN",
+  mauritius: "MU",
+  seychelles: "SC",
+  maldives: "MV",
+  bhutan: "BT",
+  fiji: "FJ",
+  guam: "GU",
+  "north korea": "KP",
+  "south korea": "KR",
   uk: "GB",
   uae: "AE",
   "united arab emirates": "AE",
@@ -136,6 +215,136 @@ const REGION_ALIASES: Record<string, string> = {
   阿聯酋: "AE",
   欧洲: "EU",
   歐洲: "EU",
+  // v1.0.31 第六轮：补常见 VPS 国家中文名（乌克兰/新西兰等此前无别名，
+  // 地区只写中文名时地图不点亮）。含城市后缀的串靠下方子串匹配命中。
+  乌克兰: "UA",
+  烏克蘭: "UA",
+  新西兰: "NZ",
+  新西蘭: "NZ",
+  捷克: "CZ",
+  芬兰: "FI",
+  芬蘭: "FI",
+  爱沙尼亚: "EE",
+  愛沙尼亞: "EE",
+  拉脱维亚: "LV",
+  拉脫維亞: "LV",
+  立陶宛: "LT",
+  卢森堡: "LU",
+  盧森堡: "LU",
+  冰岛: "IS",
+  冰島: "IS",
+  希腊: "GR",
+  希臘: "GR",
+  罗马尼亚: "RO",
+  羅馬尼亞: "RO",
+  保加利亚: "BG",
+  保加利亞: "BG",
+  克罗地亚: "HR",
+  克羅地亞: "HR",
+  匈牙利: "HU",
+  斯洛伐克: "SK",
+  斯洛文尼亚: "SI",
+  斯洛文尼亞: "SI",
+  塞尔维亚: "RS",
+  塞爾維亞: "RS",
+  白俄罗斯: "BY",
+  白俄羅斯: "BY",
+  摩尔多瓦: "MD",
+  摩爾多瓦: "MD",
+  阿尔巴尼亚: "AL",
+  阿爾巴尼亞: "AL",
+  黑山: "ME",
+  北马其顿: "MK",
+  北馬其頓: "MK",
+  波黑: "BA",
+  波黑共和国: "BA",
+  马耳他: "MT",
+  馬耳他: "MT",
+  塞浦路斯: "CY",
+  沙特: "SA",
+  沙特阿拉伯: "SA",
+  卡塔尔: "QA",
+  卡塔爾: "QA",
+  巴林: "BH",
+  科威特: "KW",
+  阿曼: "OM",
+  约旦: "JO",
+  約旦: "JO",
+  黎巴嫩: "LB",
+  埃及: "EG",
+  南非: "ZA",
+  尼日利亚: "NG",
+  尼日利亞: "NG",
+  肯尼亚: "KE",
+  肯尼亞: "KE",
+  摩洛哥: "MA",
+  阿尔及利亚: "DZ",
+  阿爾及利亞: "DZ",
+  突尼斯: "TN",
+  秘鲁: "PE",
+  秘魯: "PE",
+  哥伦比亚: "CO",
+  哥倫比亞: "CO",
+  厄瓜多尔: "EC",
+  厄瓜多爾: "EC",
+  乌拉圭: "UY",
+  烏拉圭: "UY",
+  巴拉圭: "PY",
+  玻利维亚: "BO",
+  玻利維亞: "BO",
+  委内瑞拉: "VE",
+  委內瑞拉: "VE",
+  巴拿马: "PA",
+  巴拿馬: "PA",
+  哥斯达黎加: "CR",
+  哥斯達黎加: "CR",
+  危地马拉: "GT",
+  危地馬拉: "GT",
+  多米尼加: "DO",
+  波多黎各: "PR",
+  牙买加: "JM",
+  牙買加: "JM",
+  古巴: "CU",
+  哈萨克斯坦: "KZ",
+  哈薩克斯坦: "KZ",
+  乌兹别克斯坦: "UZ",
+  烏茲別克斯坦: "UZ",
+  格鲁吉亚: "GE",
+  格魯吉亞: "GE",
+  亚美尼亚: "AM",
+  亞美尼亞: "AM",
+  阿塞拜疆: "AZ",
+  蒙古: "MN",
+  尼泊尔: "NP",
+  尼泊爾: "NP",
+  孟加拉: "BD",
+  孟加拉国: "BD",
+  斯里兰卡: "LK",
+  斯里蘭卡: "LK",
+  巴基斯坦: "PK",
+  缅甸: "MM",
+  緬甸: "MM",
+  柬埔寨: "KH",
+  老挝: "LA",
+  老撾: "LA",
+  文莱: "BN",
+  文萊: "BN",
+  毛里求斯: "MU",
+  塞舌尔: "SC",
+  塞舌爾: "SC",
+  马尔代夫: "MV",
+  馬爾代夫: "MV",
+  不丹: "BT",
+  斐济: "FJ",
+  斐濟: "FJ",
+  关岛: "GU",
+  關島: "GU",
+  朝鲜: "KP",
+  朝鮮: "KP",
+  北韩: "KP",
+  北韓: "KP",
+  南韩: "KR",
+  南韓: "KR",
 };
 
 function countryCodeFromFlagEmoji(input: string): string | null {
@@ -156,6 +365,30 @@ function countryCodeFromFlagEmoji(input: string): string | null {
     first - REGIONAL_INDICATOR_MIN + ASCII_ALPHA_START,
     second - REGIONAL_INDICATOR_MIN + ASCII_ALPHA_START,
   );
+}
+
+// v1.0.31 第六轮：别名子串匹配表（见 getCountryCodeFromRegion 内注释）。
+// 预排序：长别名优先，同长港/澳/台优先于中国（中国香港→HK）。
+const ALIAS_ENTRIES = Object.entries(REGION_ALIASES).sort(([a, codeA], [b, codeB]) => {
+  if (b.length !== a.length) return b.length - a.length;
+  const rank = (code: string) => (code === "HK" || code === "MO" || code === "TW" ? 0 : code === "CN" ? 2 : 1);
+  return rank(codeA) - rank(codeB);
+});
+
+function matchAliasInText(normalized: string): string | null {
+  // 内蒙古是国内地区，不被「蒙古」子串误判成蒙古国。
+  if (normalized.includes("内蒙古") || normalized.includes("内蒙")) return "CN";
+  for (const [alias, code] of ALIAS_ENTRIES) {
+    if (/^[a-z ]+$/.test(alias)) {
+      // 英文别名按词边界匹配；两字母代码别名（us/de/hk 等）只在整串
+      // 已由上方精确匹配处理，子串阶段跳过，免得普通英文词误判。
+      if (alias.length <= 2) continue;
+      if (new RegExp(`\\b${alias.replace(/ /g, "\\s+")}\\b`).test(normalized)) return code;
+    } else if (normalized.includes(alias)) {
+      return code;
+    }
+  }
+  return null;
 }
 
 export function getCountryCodeFromRegion(region: string | null | undefined): string | null {
@@ -186,6 +419,14 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
   const aliased = REGION_ALIASES[normalized] ?? REGION_ALIASES[normalized.replace(/\s+/g, "")];
   if (aliased) return aliased;
 
+  // v1.0.31 第六轮：地区常写成「国家+城市」（日本东京 / 美国洛杉矶 /
+  // Japan Tokyo / Germany Frankfurt），此前只认整串别名，这类串全归 UN、
+  // 地图不点亮。中文别名按子串匹配（最长优先，印度尼西亚不被印度抢；
+  // 同长时港/澳/台优先于中国，如「中国香港」归 HK）；英文别名按词边界
+  // 匹配（Indiana 不误判印度、Japanese 不误判日本）。
+  const aliasHit = matchAliasInText(normalized);
+  if (aliasHit) return aliasHit;
+
   const upper = raw.toUpperCase();
   const resolveToken = (token: string) => (token === "UK" ? "GB" : token);
   const isValidToken = (token: string) =>
@@ -198,6 +439,15 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
     const token = match[0];
     if (isValidToken(token)) return resolveToken(token);
   }
+
+  // v1.0.31 第六轮：小写代码带编号/方位后缀（sg-1、us-west、eu-central-1
+  // 这类机房命名）此前认不出。只认「代码-数字」或「代码-方位词」，
+  // 不扫普通小写词（my-server / in frankfurt 不误判 MY/IN）。
+  const lowerToken = raw
+    .toLowerCase()
+    .match(/(?:^|[\s/_-])([a-z]{2})[-_](?:\d|west|east|central|north|south|northeast|northwest|southeast|southwest)\b/)?.[1]
+    ?.toUpperCase();
+  if (lowerToken && isValidToken(lowerToken)) return resolveToken(lowerToken);
 
   return null;
 }
