@@ -122,6 +122,9 @@ describe("GPU details and management entry", () => {
     state.node.gpu = { count: 1, usage: 93, memoryUsed: 12028215296, memoryTotal: 17094934528, temperature: 62,
       devices: [{ name: "NVIDIA GeForce RTX 5080", usage: 93, memoryUsed: 12028215296, memoryTotal: 17094934528, temperature: 62 }] };
     state.records = [LoadRecordSchema.parse({ time, gpu: 93, gpu_memory_used: 12028215296, gpu_memory_total: 17094934528, gpu_temperature: 62 })];
+    // v1.0.5：内存/硬盘总量为 0 显示 --，给 mock 真实总量验已用/总量标签。
+    state.node.ramUsed = 1024; state.node.ramTotal = 2048;
+    state.node.diskUsed = 1024; state.node.diskTotal = 4096;
     const details = renderToStaticMarkup(<InstanceDetails uuid="node-1" />);
     expect(details).toContain("本日流量");
     expect(details).toContain("合计");

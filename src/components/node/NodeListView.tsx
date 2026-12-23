@@ -388,7 +388,7 @@ function renderDynamicCell(
       : def.align === "right"
         ? "is-align-right"
         : "is-align-left";
-  const usedPct = `${Math.round(clamp01(traffic.fraction) * 100)}%`;
+  const usedPct = traffic.unlimited ? "不限" : `${Math.round(clamp01(traffic.fraction) * 100)}%`;
   const primaryPing = pingSeries[0]?.ping;
   const primaryLoss = worstSeriesLoss(pingSeries);
 
@@ -852,8 +852,14 @@ function renderDynamicCell(
     case "ram_used":
       return (
         <div key={colId} className="node-list-cell node-list-stack">
-          <StackLine value={formatBytes(node.ramUsed)} color="var(--progress-memory)" />
-          <StackLine value={`/ ${formatBytes(node.ramTotal || node.mem_total)}`} />
+          {(node.ramTotal || node.mem_total) > 0 ? (
+            <>
+              <StackLine value={formatBytes(node.ramUsed)} color="var(--progress-memory)" />
+              <StackLine value={`/ ${formatBytes(node.ramTotal || node.mem_total)}`} />
+            </>
+          ) : (
+            <span className="node-list-muted">--</span>
+          )}
         </div>
       );
 
@@ -894,8 +900,14 @@ function renderDynamicCell(
     case "disk_used":
       return (
         <div key={colId} className="node-list-cell node-list-stack">
-          <StackLine value={formatBytes(node.diskUsed)} color="var(--progress-disk)" />
-          <StackLine value={`/ ${formatBytes(node.diskTotal || node.disk_total)}`} />
+          {(node.diskTotal || node.disk_total) > 0 ? (
+            <>
+              <StackLine value={formatBytes(node.diskUsed)} color="var(--progress-disk)" />
+              <StackLine value={`/ ${formatBytes(node.diskTotal || node.disk_total)}`} />
+            </>
+          ) : (
+            <span className="node-list-muted">--</span>
+          )}
         </div>
       );
 
@@ -1286,7 +1298,7 @@ const NodeRow = memo(function NodeRow({
   });
   // 未命中关注时保留原本的「查看详情」提示 —— 只有真的需要关注才占用 title。
   const attentionProps = attentionAttrs(attention);
-  const usedPct = `${Math.round(clamp01(traffic.fraction) * 100)}%`;
+  const usedPct = traffic.unlimited ? "不限" : `${Math.round(clamp01(traffic.fraction) * 100)}%`;
   const statusLabel =
     node.online === true
       ? "在线"

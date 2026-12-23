@@ -308,7 +308,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   brandAvatarUrl: "/images/brand-avatar.webp",
   brandAvatarSize: 30,
   showBrandSlogan: true,
-  brandSlogan: "我们的口号是:努力薅免费🐔，尽量不花钱.",
+  brandSlogan: "我们的口号是：努力薅免费🐔，尽量不花钱。",
   brandSloganShort: "努力薅免费🐔",
   brandSloganFontSize: 14,
   showBrandVersion: true,
@@ -331,8 +331,9 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
     paidNodes: { ...DEFAULT_OVERVIEW_CARDS.paidNodes },
   },
   enableBackgroundImage: true,
-  // Doraemon 定制：默认随机背景图接口，设置项保留可改/可关。
-  backgroundImage: "https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php",
+  // Doraemon 定制 v1.0.4：默认背景改主题自带同源小图（浅 54KB/深 140KB webp），
+  // 不再外链大图拖 load 事件；设置项保留可改/可关，自定义仍优先。
+  backgroundImage: "/images/bg-light.webp|/images/bg-dark.webp",
   backgroundImageMobile: "",
   backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
   surfaceOpacity: DEFAULT_SURFACE_OPACITY,
@@ -455,6 +456,21 @@ function normalizeBrandUrl(value: unknown, fallback: string): string {
 function normalizeBrandAvatarUrl(value: unknown): string {
   const url = normalizeBrandUrl(value, DEFAULT_THEME_SETTINGS.brandAvatarUrl);
   return url === "/favicon.ico" ? DEFAULT_THEME_SETTINGS.brandAvatarUrl : url;
+}
+
+// Doraemon 定制 v1.0.4：背景旧默认（外链接口/仓库 raw 大图）自动迁移到
+// 主题自带同源小图；用户填的其他自定义背景原样保留、优先。
+const LEGACY_BACKGROUND_VALUES = new Set([
+  "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg",
+]);
+
+function normalizeBackgroundSetting(value: unknown, isMobile: boolean): string {
+  // 设置缺失（未到/旧配置无此键）走默认本地图；显式留空 = 不显示，保留。
+  if (value == null) return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
+  const url = normalizeBackgroundUrl(value);
+  if (!LEGACY_BACKGROUND_VALUES.has(url)) return url;
+  // 移动端旧值迁移为留空，沿用桌面端本地图，不重复下载。
+  return isMobile ? "" : DEFAULT_THEME_SETTINGS.backgroundImage;
 }
 
 // 像素类设置夹到合理范围，非法值回落默认。
@@ -817,8 +833,8 @@ export function normalizeThemeSettings(
     overviewCards: resolveOverviewCards(settings),
     // 默认开:让已配置背景图的存量站点升级后行为不变;关闭 = 保留 URL 但不加载背景图。
     enableBackgroundImage: enabledUnlessFalse(settings?.enableBackgroundImage),
-    backgroundImage: normalizeBackgroundUrl(settings?.backgroundImage),
-    backgroundImageMobile: normalizeBackgroundUrl(settings?.backgroundImageMobile),
+    backgroundImage: normalizeBackgroundSetting(settings?.backgroundImage, false),
+    backgroundImageMobile: normalizeBackgroundSetting(settings?.backgroundImageMobile, true),
     backgroundAlignment: normalizeBackgroundAlignment(settings?.backgroundAlignment),
     // Doraemon 定制：旧默认 100（近实色）自动迁移到玻璃默认 62；用户改过其它值保留。
     surfaceOpacity:

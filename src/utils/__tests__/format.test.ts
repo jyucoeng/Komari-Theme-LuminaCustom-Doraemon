@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   formatBytes,
+  formatCapacityPair,
   formatByteRate,
   formatByteRateLabel,
   formatExpireDays,
@@ -147,6 +148,13 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
     expect(formatExpireDays(inDays(60))).toEqual({ value: "60", unit: "天", tone: "ok" });
     expect(formatExpireDays(inDays(15))).toEqual({ value: "15", unit: "天", tone: "warn" });
     expect(formatExpireDays(inDays(3))).toEqual({ value: "3", unit: "天", tone: "critical" });
+  });
+
+  it("v1.0.5 超 365 天折算年天、无数据容量显示 --", () => {
+    expect(formatExpireDays(inDays(800))).toEqual({ value: "2年70", unit: "天", tone: "ok" });
+    expect(formatExpireDays(inDays(730))).toEqual({ value: "2", unit: "年", tone: "ok" });
+    expect(formatCapacityPair(0, 0)).toBe("--");
+    expect(formatCapacityPair(GB, 2 * GB)).toBe("1 GB / 2 GB");
   });
 
   it("treats >100y as a long-term purchase", () => {

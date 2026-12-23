@@ -84,8 +84,8 @@
 
 /* 7 三网胶囊：字号 10.5→11.5px（small 档 9.5→10.5px），标签字色加深到
    次文字色，丢包色条加粗。v1.0.2 选中态改毛玻璃盖层（不用深蓝实底，
-   其他筛选选中深蓝不变）：半透明玻璃底+backdrop blur+细描边，文字保持
-   深色/白色可读，选中与未选中靠玻璃层区分；未选中保持素色透明。 */
+   其他筛选选中深蓝不变）；v1.0.4 毛玻璃太淡分不清，再加蓝色细描边+
+   选中小圆点+运营商名加粗，深浅一眼可辨，仍不用深蓝实底。 */
 :root .ping-task-tab {
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -98,22 +98,44 @@
   font-weight: 700;
 }
 :root .ping-task-tab.is-active {
-  background: rgba(255, 255, 255, 0.58);
-  border-color: rgba(24, 24, 27, 0.32);
+  background: rgba(255, 255, 255, 0.72);
+  border-color: #3053d6;
   box-shadow:
+    inset 0 0 0 1px #3053d6,
     inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 1px 4px rgba(24, 24, 27, 0.14);
+    0 1px 4px rgba(48, 83, 214, 0.25);
   -webkit-backdrop-filter: blur(8px) saturate(1.5);
   backdrop-filter: blur(8px) saturate(1.5);
   color: var(--text-primary);
 }
 :root[data-appearance="dark"] .ping-task-tab.is-active {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #7aa2ff;
   box-shadow:
+    inset 0 0 0 1px #7aa2ff,
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 1px 4px rgba(0, 0, 0, 0.35);
   color: #ffffff;
+}
+/* v1.0.4：选中运营商名加粗 + 前置蓝色小圆点，未选中无点。 */
+:root .ping-task-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+:root .ping-task-tab.is-active .ping-task-tab-label {
+  font-weight: 800;
+}
+:root .ping-task-tab.is-active .ping-task-tab-label::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #3053d6;
+}
+:root[data-appearance="dark"] .ping-task-tab.is-active .ping-task-tab-label::before {
+  background: #7aa2ff;
 }
 /* 选中时数值/丢包保持各自热力色（内联色），不再强制白字。 */
 :root .ping-task-tab::after {

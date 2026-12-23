@@ -34,8 +34,11 @@ describe("v1.0.1 审计修", () => {
     const activeAt = auditCss.indexOf(":root .ping-task-tab.is-active {");
     const activeBlock = auditCss.slice(activeAt, auditCss.indexOf("}", activeAt));
     expect(activeBlock).toContain("backdrop-filter: blur(8px)");
-    expect(activeBlock).not.toContain("#3053d6");
+    expect(activeBlock).not.toContain("background: #3053d6"); // 蓝只描边不实底
     expect(auditCss).toContain('data-appearance="dark"] .ping-task-tab.is-active');
+    // v1.0.4：选中蓝描边+小圆点+加粗，不用深蓝实底。
+    expect(activeBlock).toContain("border-color: #3053d6");
+    expect(auditCss).toContain(".ping-task-tab.is-active .ping-task-tab-label::before");
     expect(auditCss).toContain("background: #3053d6");
     expect(auditCss).toContain("filter: saturate(0.72)");
   });

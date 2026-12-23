@@ -145,15 +145,20 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number) {
 
     return visible.map((item) => {
       const carrier = classifyPingCarrier(item.taskName, item.taskTarget);
+      const buckets = buildPingBuckets(item, pingBucketCount);
+      // v1.0.5：窗口内无样本时后端可能给 loss=100，不能当真丢包显示，
+      // 置空走「-- 无样本」；有样本全失败仍是真 100%。
+      const hasSamples = buckets.some((bucket) => bucket.total > 0);
+      const ping = hasSamples ? item : { ...item, loss: null };
       return {
         taskId: item.taskId,
         label: multi
           ? (carrier ? PING_CARRIER_LABELS[carrier] : (item.taskName ?? `任务 #${item.taskId ?? "-"}`))
           : "",
-        ping: item,
-        buckets: buildPingBuckets(item, pingBucketCount),
-        latencyColor: latencyTextColor(item.lastValue),
-        lossColor: lossTextColor(item.loss),
+        ping,
+        buckets,
+        latencyColor: latencyTextColor(ping.lastValue),
+        lossColor: lossTextColor(ping.loss),
       };
     });
   }, [pingList, metrics, pingBucketCount]);
@@ -205,16 +210,16 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number) {
       meta.traffic_limit,
     );
     const trafficUsedLabel = formatBytes(trafficUsage.used);
-    // 不限量时渲染成 ∞，让剩余值和“已用/上限”那行与限量情况保持一致
-    //（“剩余 ∞” + “2.73 GB / ∞”）。
-    const trafficLimitLabel = trafficUsage.unlimited ? "∞" : formatBytes(trafficUsage.limit);
+    // v1.0.5：不限量写「不限」不写 ∞（“剩余不限” + “2.73 GB / 不限”）。
+    const trafficLimitLabel = trafficUsage.unlimited ? "不限" : formatBytes(trafficUsage.limit);
     const trafficColor = trafficUsage.unlimited
       ? "var(--status-success)"
       : trafficUsageColor(trafficUsage.fraction);
     const traffic: TrafficDisplay = {
       fraction: trafficUsage.fraction,
       color: trafficColor,
-      remainingLabel: trafficUsage.unlimited ? "∞" : formatBytes(trafficUsage.remaining),
+      remainingLabel: trafficUsage.unlimited ? "不限" : formatBytes(trafficUsage.remaining),
+      unlimited: trafficUsage.unlimited,
       detail: `${trafficUsedLabel} / ${trafficLimitLabel}`,
       typeLabel: trafficTypeLabel(meta.traffic_limit_type),
       // Doraemon 定制：口径标签供四视图卡片「流量」旁显示后台英文原始值，

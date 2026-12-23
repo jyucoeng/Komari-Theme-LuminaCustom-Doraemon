@@ -45,6 +45,15 @@ export function formatBytes(n: number | undefined | null): string {
   return `${trimFixed(v, dec)} ${UNITS[idx]}`;
 }
 
+// v1.0.5：内存/硬盘无数据（总量 0，离线/未上报）显示「--」，不显示 0 B/0 B。
+export function formatCapacityPair(
+  used: number | undefined | null,
+  total: number | undefined | null,
+): string {
+  if (!total || total <= 0 || !Number.isFinite(total)) return "--";
+  return `${formatBytes(used)} / ${formatBytes(total)}`;
+}
+
 function formatRateValue(value: number): string {
   if (value >= 100) return Math.round(value).toString();
   if (value >= 10) return trimFixed(value, 1);
@@ -164,6 +173,14 @@ export function formatExpireDays(
   const tone = resolveExpireTone(days);
   if (days == null) return { value: "—", unit: "", tone };
   if (tone === "long") return { value: "长期", unit: "", tone };
+  // v1.0.5：超 365 天折算「X年Y天」，不再显示四位天数。
+  if (days > 365) {
+    const years = Math.floor(days / 365);
+    const rest = days % 365;
+    return rest > 0
+      ? { value: `${years}年${rest}`, unit: "天", tone }
+      : { value: `${years}`, unit: "年", tone };
+  }
   if (tone === "ok" || tone === "warn") return { value: days.toString(), unit: "天", tone };
   if (days > 0) return { value: days.toString(), unit: "天", tone };
   if (days === 0) return { value: "今日", unit: "", tone };

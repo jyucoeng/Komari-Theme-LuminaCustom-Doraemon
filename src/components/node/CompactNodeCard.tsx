@@ -21,7 +21,7 @@ import { useNodeCardModel, type NodePingSeries } from "@/hooks/useNodeCardModel"
 import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
-import { formatBytes } from "@/utils/format";
+import { formatBytes, formatCapacityPair } from "@/utils/format";
 import {
   // Doraemon 定制：柱子用渐变色（数字五档色在模型层）。
   latencyBarColor,
@@ -449,7 +449,7 @@ function CompactNodeVitals({
   node: CompactNode;
   traffic: TrafficDisplay;
 }) {
-  const unlimited = traffic.remainingLabel === "∞";
+  const unlimited = traffic.unlimited;
   return (
     <div className="compact-node-vitals">
       <CompactGauge
@@ -464,7 +464,7 @@ function CompactNodeVitals({
         icon={<MemoryStick size={12} />}
         label="内存"
         value={`${node.ramPct.toFixed(1)}%`}
-        detail={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`}
+        detail={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
         color="var(--progress-memory)"
       />
@@ -472,7 +472,7 @@ function CompactNodeVitals({
         icon={<HardDrive size={12} />}
         label="硬盘"
         value={`${node.diskPct.toFixed(1)}%`}
-        detail={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`}
+        detail={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
         color="var(--progress-disk)"
       />
@@ -481,7 +481,7 @@ function CompactNodeVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        value={unlimited ? "∞" : `${(traffic.fraction * 100).toFixed(1)}%`}
+        value={unlimited ? "不限" : `${(traffic.fraction * 100).toFixed(1)}%`}
         detail={traffic.detail}
         fraction={traffic.fraction}
         color="var(--status-success)"
@@ -648,7 +648,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
             <CompactHealthItem
               icon={<Unplug size={12} />}
               label="丢包率"
-              value={ping.loss != null ? ping.loss.toFixed(1) : emptyText}
+              value={ping.loss != null ? ping.loss.toFixed(1) : hasHomepagePingBinding ? "-- 无样本" : emptyText}
               unit={ping.loss != null ? "%" : undefined}
               color={lossColor}
             >

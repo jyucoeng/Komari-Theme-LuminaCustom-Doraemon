@@ -117,7 +117,26 @@
     </script>
   </head>
   <body>
-    <div id="root" class="relative z-30"></div>
+    <div id="root" class="relative z-30">
+      <!-- Doraemon 定制 v1.0.4：JS 包未到先画标题栏骨架（头像+缓存站名），
+           React 挂载后整体替换；非首页不显示。 -->
+      <div id="brand-shell" style="display:none;align-items:center;gap:10px;padding:18px 20px;font-family:system-ui,sans-serif">
+        <img src="/images/brand-avatar.webp" alt="" width="30" height="30" fetchpriority="high" style="border-radius:50%;object-fit:cover;background:rgb(148 163 184 / 35%)" />
+        <strong id="brand-shell-name" style="font-size:20px">节点概览</strong>
+      </div>
+      <script>
+        (() => {
+          if (location.pathname !== "/") return;
+          const shell = document.getElementById("brand-shell");
+          if (!shell) return;
+          try {
+            const name = localStorage.getItem("komaritheme:sitename");
+            if (name) document.getElementById("brand-shell-name").textContent = name;
+          } catch {}
+          shell.style.display = "flex";
+        })();
+      </script>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

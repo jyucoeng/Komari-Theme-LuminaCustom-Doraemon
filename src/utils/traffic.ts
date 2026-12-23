@@ -3,6 +3,8 @@ export interface TrafficDisplay {
   fraction: number;
   color: string;
   remainingLabel: string;
+  /** v1.0.5：无上限标记，百分比位显示「不限」不显示 ∞。 */
+  unlimited: boolean;
   detail: string;
   typeLabel: string;
   /** Doraemon 定制：卡片「流量」旁的口径标签，直接显示后台原始英文短词（sum/max/min/up/down），无口径数据为空串不显示；中文全称在 typeLabel（title/aria 用）。 */

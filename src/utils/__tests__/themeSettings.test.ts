@@ -255,7 +255,7 @@ describe("normalizeThemeSettings", () => {
     expect(normalizeThemeSettings({ brandAvatarUrl: "" }).brandAvatarUrl).toBe("/images/brand-avatar.webp");
     expect(base.brandAvatarSize).toBe(30);
     expect(base.showBrandSlogan).toBe(true);
-    expect(base.brandSlogan).toBe("我们的口号是:努力薅免费🐔，尽量不花钱.");
+    expect(base.brandSlogan).toBe("我们的口号是：努力薅免费🐔，尽量不花钱。");
     expect(base.brandSloganShort).toBe("努力薅免费🐔");
     expect(base.brandSloganFontSize).toBe(14);
     expect(base.showBrandVersion).toBe(true);
@@ -280,6 +280,10 @@ describe("normalizeThemeSettings", () => {
     expect(custom.showBrandVersion).toBe(false);
     expect(custom.tabTitle).toBe("我的标签");
     expect(custom.tabFaviconUrl).toBe("/favicon.ico"); // URL 清空回落默认
+    // v1.0.4：背景默认自带同源小图，旧外链默认迁移，自定义保留。
+    expect(base.backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    expect(normalizeThemeSettings({ backgroundImage: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg", backgroundImageMobile: "https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/light.webp|https://raw.githubusercontent.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon/main/assets/bg/dark.jpg" }).backgroundImage).toBe("/images/bg-light.webp|/images/bg-dark.webp");
+    expect(normalizeThemeSettings({ backgroundImage: "https://example.com/bg.jpg" }).backgroundImage).toBe("https://example.com/bg.jpg");
   });
 
   it("defaults latency bar stops and offline card to current look, honors overrides", () => {

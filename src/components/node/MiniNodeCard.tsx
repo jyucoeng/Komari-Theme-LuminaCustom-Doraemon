@@ -42,7 +42,7 @@ import {
   PING_BAR_RADIUS,
 } from "./nodeCardShared";
 import { formatPingHourStatsTitle } from "./pingBucketText";
-import { formatBytes, type ByteRateDisplay } from "@/utils/format";
+import { formatBytes, formatCapacityPair, type ByteRateDisplay } from "@/utils/format";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/komari";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
@@ -236,12 +236,13 @@ function MiniVitals({
     fraction: number;
     detail: string;
     remainingLabel: string;
+    unlimited: boolean;
     typeShortLabel?: string;
     /** Doraemon 定制：口径中文全称（title 用），与英文原始值标签配套。 */
     typeLabel?: string;
   };
 }) {
-  const unlimited = traffic.remainingLabel === "∞";
+  const unlimited = traffic.unlimited;
   return (
     <div className="mini-node-vitals">
       <MiniMetricBar
@@ -258,7 +259,7 @@ function MiniVitals({
         label="内存"
         valueText={node.ramPct.toFixed(1)}
         unit="%"
-        detailText={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`}
+        detailText={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
         paint="var(--progress-memory)"
       />
@@ -267,7 +268,7 @@ function MiniVitals({
         label="硬盘"
         valueText={node.diskPct.toFixed(1)}
         unit="%"
-        detailText={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`}
+        detailText={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
         paint="var(--progress-disk)"
       />
@@ -276,7 +277,7 @@ function MiniVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "∞" : (traffic.fraction * 100).toFixed(1)}
+        valueText={unlimited ? "不限" : (traffic.fraction * 100).toFixed(1)}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
         fraction={traffic.fraction}
@@ -567,7 +568,7 @@ const MiniHealth = memo(function MiniHealth({
                   <small>%</small>
                 </>
               ) : (
-                <span className="mini-node-health-empty">{emptyText}</span>
+                <span className="mini-node-health-empty">{hasHomepagePingBinding ? "-- 无样本" : emptyText}</span>
               )}
             </strong>
           </div>

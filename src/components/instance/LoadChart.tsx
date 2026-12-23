@@ -34,7 +34,7 @@ import {
   fillMissingMetricPoints,
   interpolateMetricGaps,
 } from "./chartData";
-import { formatByteRateLabel, formatBytes, formatTrafficRateLabel } from "@/utils/format";
+import { formatByteRateLabel, formatBytes, formatCapacityPair, formatTrafficRateLabel } from "@/utils/format";
 import { getReportedGpuLabel } from "@/utils/gpu";
 import { historyChartRangeSeconds, historyCoverageLabel } from "@/utils/historyRange";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -962,9 +962,9 @@ export function LoadChart({
           title="内存"
           value={
             isRealtime && node
-              ? `${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`
+              ? formatCapacityPair(node.ramUsed, node.ramTotal)
               : lastRecord
-                ? `${formatBytes(lastRecord.ram)} / ${formatBytes(lastRamTotal)}`
+                ? formatCapacityPair(lastRecord.ram, lastRamTotal)
                 : "—"
           }
           note={
@@ -987,9 +987,9 @@ export function LoadChart({
           title="磁盘"
           value={
             isRealtime && node
-              ? `${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`
+              ? formatCapacityPair(node.diskUsed, node.diskTotal)
               : lastRecord
-                ? `${formatBytes(lastRecord.disk)} / ${formatBytes(lastDiskTotal)}`
+                ? formatCapacityPair(lastRecord.disk, lastDiskTotal)
                 : "—"
           }
           note="已用空间"

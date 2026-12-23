@@ -139,10 +139,10 @@
           "en": "Header slogan (full)"
         },
         "type": "string",
-        "default": "我们的口号是:努力薅免费🐔，尽量不花钱.",
+        "default": "我们的口号是：努力薅免费🐔，尽量不花钱。",
         "help": {
-          "zh-CN": "宽屏显示的口号全文，清空则不显示全文。 默认：「我们的口号是:努力薅免费🐔，尽量不花钱.」。",
-          "en": "Full slogan on wide screens; clear to hide it. Default: \"我们的口号是:努力薅免费🐔，尽量不花钱.\"."
+          "zh-CN": "宽屏显示的口号全文，清空则不显示全文。 默认：「我们的口号是：努力薅免费🐔，尽量不花钱。」。",
+          "en": "Full slogan on wide screens; clear to hide it. Default: \"我们的口号是：努力薅免费🐔，尽量不花钱。\"."
         }
       },
       {
@@ -271,10 +271,10 @@
           "en": "Desktop background URL"
         },
         "type": "string",
-        "default": "https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php",
+        "default": "/images/bg-light.webp|/images/bg-dark.webp",
         "help": {
-          "zh-CN": "留空不显示，可用 浅色图|深色图 分别设置，建议 ≤200KB。默认：「https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php」。",
-          "en": "Empty = none. Use light|dark for per-appearance URLs. Default: \"https://v2.api.yunbai.icu/api/acg/api.php|https://v2.api.yunbai.icu/api/acg/api.php\"."
+          "zh-CN": "留空不显示，可用 浅色图|深色图 分别设置，建议 ≤200KB；旧外链默认会自动换主题自带小图，自定义地址保留。默认：「/images/bg-light.webp|/images/bg-dark.webp」。",
+          "en": "Empty = none. Use light|dark for per-appearance URLs, ≤200KB recommended; legacy external defaults migrate to the bundled images, custom URLs are kept. Default: \"/images/bg-light.webp|/images/bg-dark.webp\"."
         }
       },
       {

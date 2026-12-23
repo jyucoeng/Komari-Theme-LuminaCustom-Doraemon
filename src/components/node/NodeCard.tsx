@@ -18,7 +18,7 @@ import { useNodeCardModel, type NodePingSeries } from "@/hooks/useNodeCardModel"
 import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
-import { formatBytes } from "@/utils/format";
+import { formatBytes, formatCapacityPair } from "@/utils/format";
 import { Flag } from "@/components/ui/Flag";
 import { OsLogo } from "@/components/ui/OsLogo";
 import { MetricBar } from "./MetricBar";
@@ -287,7 +287,7 @@ function NodeMetricSection({
   // CPU 下的 load 三值不用负载配色，与其它副信息一样走普通文字色；
   // 进度条达到变红阈值（默认 ≥90%，主题设置「配色」可改）统一红色（metricBarPaint）。Swap 大卡没有
   // 单独一行，其配色在列表视图 Swap 列生效。
-  const unlimited = traffic.remainingLabel === "∞";
+  const unlimited = traffic.unlimited;
   return (
     <div className="card-metric-section server-metric-grid">
       <MetricBar
@@ -304,7 +304,7 @@ function NodeMetricSection({
         label="内存"
         valueText={node.ramPct.toFixed(1)}
         unit="%"
-        detailText={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`}
+        detailText={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
         paint="var(--progress-memory)"
       />
@@ -313,7 +313,7 @@ function NodeMetricSection({
         label="硬盘"
         valueText={node.diskPct.toFixed(1)}
         unit="%"
-        detailText={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`}
+        detailText={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
         paint="var(--progress-disk)"
       />
@@ -322,7 +322,7 @@ function NodeMetricSection({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "∞" : (traffic.fraction * 100).toFixed(1)}
+        valueText={unlimited ? "不限" : (traffic.fraction * 100).toFixed(1)}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
         fraction={traffic.fraction}
@@ -539,7 +539,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
                 </>
               ) : (
                 <span className="server-health-empty" title={emptyTitle}>
-                  {emptyText}
+                  {hasHomepagePingBinding ? "-- 无样本" : emptyText}
                 </span>
               )}
             </span>

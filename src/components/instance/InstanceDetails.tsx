@@ -185,12 +185,12 @@ export function InstanceDetails({
             <SpecItem label="CPU" value={cpuLine} primary />
             <SpecItem
               label="内存"
-              value={<CapacityPair used={ramUsed} total={ramTotal} />}
+              value={metrics.ramTotal > 0 ? <CapacityPair used={ramUsed} total={ramTotal} /> : "--"}
               primary
             />
             <SpecItem
               label="磁盘"
-              value={<CapacityPair used={diskUsed} total={diskTotal} />}
+              value={metrics.diskTotal > 0 ? <CapacityPair used={diskUsed} total={diskTotal} /> : "--"}
               primary
             />
             <SpecItem
