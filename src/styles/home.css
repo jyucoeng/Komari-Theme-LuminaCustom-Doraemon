@@ -1861,6 +1861,12 @@
    outline 已关，不画包围盒蓝框），键盘 Tab 到哪个点一眼可见。 */
 .world-map-point:focus-visible .world-map-ring { stroke: #3053d6; stroke-width: 2.4; }
 .world-map-point:focus-visible .world-map-dot { stroke: #3053d6; stroke-width: 2.5; }
+/* v1.0.32 第七轮：悬停/选中/聚焦点的置顶描边层不接指针（点击/悬停
+   仍落到下方节点点与国家轮廓），键盘聚焦环走 is-focused 深蓝描边，
+   与 :focus-visible 同色——overlay 盖在原点之上，焦点环才不被邻点压住。 */
+.world-map-point-overlay { pointer-events: none; }
+.world-map-point-overlay.is-focused .world-map-ring { stroke: #3053d6; stroke-width: 2.4; }
+.world-map-point-overlay.is-focused .world-map-dot { stroke: #3053d6; stroke-width: 2.5; }
 @keyframes world-map-pulse { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 /* v1.0.30 第五轮：系统减少动态时国家/圆点/按钮过渡一并停（此前只停光晕）。 */
 @media (prefers-reduced-motion: reduce) {

@@ -347,6 +347,28 @@ const REGION_ALIASES: Record<string, string> = {
   南韓: "KR",
 };
 
+// v1.0.32 第七轮：常见 ISO alpha-3 代码——地区写「JPN/HKG/DEU」或
+// 机房命名「sgp-1」此前认不出，地图不点亮、胶囊归 UN。只收常见
+// VPS 国家/地区，大写嵌入串或小写整串/带分隔符时才认，不扫普通英文词。
+const ISO_ALPHA3: Record<string, string> = {
+  USA: "US", GBR: "GB", DEU: "DE", FRA: "FR", JPN: "JP", KOR: "KR", PRK: "KP",
+  HKG: "HK", TWN: "TW", MAC: "MO", SGP: "SG", AUS: "AU", NZL: "NZ", CAN: "CA",
+  NLD: "NL", CHE: "CH", SWE: "SE", NOR: "NO", DNK: "DK", FIN: "FI", POL: "PL",
+  ESP: "ES", ITA: "IT", PRT: "PT", IRL: "IE", BEL: "BE", AUT: "AT", CZE: "CZ",
+  SVK: "SK", HUN: "HU", ROU: "RO", BGR: "BG", HRV: "HR", SRB: "RS", SVN: "SI",
+  EST: "EE", LVA: "LV", LTU: "LT", LUX: "LU", ISL: "IS", GRC: "GR", UKR: "UA",
+  RUS: "RU", TUR: "TR", ISR: "IL", ARE: "AE", SAU: "SA", QAT: "QA", BHR: "BH",
+  KWT: "KW", OMN: "OM", JOR: "JO", LBN: "LB", EGY: "EG", ZAF: "ZA", NGA: "NG",
+  KEN: "KE", MAR: "MA", DZA: "DZ", TUN: "TN", IND: "IN", IDN: "ID", MYS: "MY",
+  THA: "TH", VNM: "VN", PHL: "PH", CHN: "CN", BRA: "BR", MEX: "MX", ARG: "AR",
+  CHL: "CL", PER: "PE", COL: "CO", ECU: "EC", URY: "UY", PRY: "PY", BOL: "BO",
+  VEN: "VE", PAN: "PA", CRI: "CR", GTM: "GT", DOM: "DO", PRI: "PR", JAM: "JM",
+  CUB: "CU", KAZ: "KZ", UZB: "UZ", GEO: "GE", ARM: "AM", AZE: "AZ", MNG: "MN",
+  NPL: "NP", BGD: "BD", LKA: "LK", PAK: "PK", MMR: "MM", KHM: "KH", LAO: "LA",
+  BRN: "BN", MUS: "MU", SYC: "SC", MDV: "MV", BTN: "BT", FJI: "FJ", GUM: "GU",
+  ALB: "AL", MNE: "ME", MKD: "MK", BIH: "BA", MLT: "MT", CYP: "CY",
+};
+
 function countryCodeFromFlagEmoji(input: string): string | null {
   const chars = Array.from(input);
   if (chars.length !== 2) return null;
@@ -448,6 +470,22 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
     .match(/(?:^|[\s/_-])([a-z]{2})[-_](?:\d|west|east|central|north|south|northeast|northwest|southeast|southwest)\b/)?.[1]
     ?.toUpperCase();
   if (lowerToken && isValidToken(lowerToken)) return resolveToken(lowerToken);
+
+  // v1.0.32 第七轮：alpha-3 代码（JPN/HKG/DEU 大写嵌入、jpn 整串、
+  // sgp-1 带分隔符）与两字母代码直接带编号（SG1/hk01/node-us2）——
+  // 都是常见机房命名，此前全归 UN。编号式要求代码后紧跟数字且
+  // 前后是串首/分隔符，不误判普通英文词（my-server 仍为 null）。
+  const alpha3Upper = raw.match(/\b[A-Z]{3}\b/g)?.find((token) => ISO_ALPHA3[token]);
+  if (alpha3Upper) return ISO_ALPHA3[alpha3Upper];
+  const alpha3Lower = raw
+    .toLowerCase()
+    .match(/(?:^|[\s/_-])([a-z]{3})(?=$|[\s/_-]\d|[-_]\d)/)?.[1]
+    ?.toUpperCase();
+  if (alpha3Lower && ISO_ALPHA3[alpha3Lower]) return ISO_ALPHA3[alpha3Lower];
+  const digitToken = raw
+    .match(/(?:^|[\s/_-])([A-Za-z]{2})\d+(?=$|[\s/_-])/)?.[1]
+    ?.toUpperCase();
+  if (digitToken && isValidToken(digitToken)) return resolveToken(digitToken);
 
   return null;
 }

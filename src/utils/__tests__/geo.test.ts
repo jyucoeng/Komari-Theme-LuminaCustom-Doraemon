@@ -90,4 +90,20 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("my-server")).toBeNull();
     expect(getCountryCodeFromRegion("in frankfurt")).toBeNull();
   });
+
+  it("v1.0.32 第七轮：alpha-3 与代码带编号可认，普通词不误判", () => {
+    expect(getCountryCodeFromRegion("JPN")).toBe("JP");
+    expect(getCountryCodeFromRegion("HKG")).toBe("HK");
+    expect(getCountryCodeFromRegion("DEU Frankfurt")).toBe("DE");
+    expect(getCountryCodeFromRegion("jpn")).toBe("JP");
+    expect(getCountryCodeFromRegion("sgp-1")).toBe("SG");
+    expect(getCountryCodeFromRegion("SG1")).toBe("SG");
+    expect(getCountryCodeFromRegion("hk01")).toBe("HK");
+    expect(getCountryCodeFromRegion("node-us2")).toBe("US");
+    expect(getCountryCodeFromRegion("CN2")).toBe("CN");
+    // 普通英文词/串不被 alpha-3 与编号式误判。
+    expect(getCountryCodeFromRegion("server in Frankfurt")).toBeNull();
+    expect(getCountryCodeFromRegion("totally-unknown-place")).toBeNull();
+    expect(getCountryCodeFromRegion("ipv6")).toBeNull();
+  });
 });

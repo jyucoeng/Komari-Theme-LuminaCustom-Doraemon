@@ -233,6 +233,19 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).not.toContain('aria-live="polite"');
     expect(worldMapSource).toContain('regionCount === 1 ? "region" : "regions"');
     expect(homeCss).toContain(".world-map-point:focus-visible .world-map-ring { stroke: #3053d6;");
+    // v1.0.32 第七轮：未点亮点按显示信息、待定筛选外部取消/连点替换、
+    // 旧鼠标坐标不复活悬停、节点点 DOM 顺序稳定+overlay 置顶描边、
+    // 键盘即时筛选不重复触发、缩放按钮上滚轮转发缩放地图。
+    expect(worldMapSource).toContain("else { cancelPendingToggle(); updateHovered(code); }");
+    expect(worldMapSource).toContain("baseSelected: selectedRegion, baseGroup: groupFilterActive");
+    expect(worldMapSource).toContain("if (!el || !svgRef.current?.contains(el))");
+    expect(worldMapSource).toContain("lastMouseRef.current = null; updateHovered(null);");
+    expect(worldMapSource).toContain("world-map-point-overlay");
+    expect(worldMapSource).not.toContain("rank(a.code) - rank(b.code) || b.total - a.total");
+    expect(worldMapSource).toContain("if (!event.repeat) toggleRegion(r.code, undefined, true);");
+    expect(worldMapSource).toContain('controls?.addEventListener("wheel", onWheel, { passive: false });');
+    expect(homeCss).toContain(".world-map-point-overlay { pointer-events: none; }");
+    expect(homeCss).toContain(".world-map-point-overlay.is-focused .world-map-ring { stroke: #3053d6;");
     expect(homeCss).not.toContain("width: 132px;");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");
