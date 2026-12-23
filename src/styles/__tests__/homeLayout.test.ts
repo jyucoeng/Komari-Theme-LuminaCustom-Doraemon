@@ -48,16 +48,13 @@ describe("home responsive layout contracts", () => {
     expect(brandRule).not.toContain("--glass-");
   });
 
-  it("keeps the back button frameless with only the arrow", () => {
-    // Doraemon 定制：返回按钮去掉四方外框——无边框、透明底、圆形 hover。
+  it("keeps the back button a round frosted-glass arrow button", () => {
+    // Doraemon 定制 v1.0.8：返回圆形毛玻璃圆钮+左箭头，不要文字胶囊。
     const backRule = surfaceCss.match(/:root \.instance-page-back \{([^}]*)\}/)?.[1] ?? "";
-    expect(backRule).toContain("border: none");
+    expect(backRule).toContain("width: 36px");
+    expect(backRule).toContain("height: 36px");
     expect(backRule).toContain("border-radius: 999px");
-    expect(backRule).toContain("background: transparent");
-    expect(backRule).toContain("box-shadow: none");
-    expect(backRule).toContain("backdrop-filter: none");
-    expect(backRule).not.toContain("--glass-");
-    expect(surfaceCss).not.toContain(":root .instance-page-back { border-radius: 8px; }");
+    expect(backRule).toContain("backdrop-filter: blur(10px) saturate(1.4)");
   });
 
   it("dark glass ultra-transparent floors 32/26, defaults 35/30", () => {

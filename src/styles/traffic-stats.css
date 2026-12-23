@@ -718,17 +718,8 @@
   cursor: default;
 }
 
-/* 返回按钮在本页也给玻璃胶囊底（详情页的无框样式不动），压背景图可读。 */
-:root .traffic-page .instance-page-back {
-  border: 1px solid var(--glass-border);
-  background: var(--traffic-panel-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
-  color: var(--text-primary);
-  font-weight: 650;
-  padding: 6px 12px 6px 8px;
-}
+/* Doraemon 定制 v1.0.8：本页返回同详情页圆形毛玻璃圆钮+左箭头，
+   样式走 surface.css 的 .instance-page-back，此处不另设胶囊。 */
 
 /* 小字提色：日期/实时/统计至、峰值节点与时刻、表头、台数、采样说明、
    明细次说明、图例、详情头、空说明，统一由三级灰提到 muted/soft 并加重。 */

@@ -304,9 +304,8 @@ export function TodayMetricPage({ config }: { config: TodayMetricConfig }) {
   return (
     <div className="traffic-page flex flex-col gap-4 py-2">
       <div className="flex items-center justify-between gap-3">
-        <Link to="/" className="instance-page-back">
-          <ChevronLeft size={14} />
-          返回
+        <Link to="/" className="instance-page-back" aria-label="返回" title="返回">
+          <ChevronLeft size={18} aria-hidden />
         </Link>
         <button
           type="button"

@@ -171,7 +171,7 @@ export function Instance() {
       return (
         <div className="flex flex-col gap-5 py-2">
           <Link to="/" className="instance-page-back" aria-label="返回">
-            <ChevronLeft size={14} aria-hidden />
+            <ChevronLeft size={18} aria-hidden />
           </Link>
           <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
             <div className="text-[15px] font-semibold text-[var(--text-primary)]">
@@ -200,7 +200,7 @@ export function Instance() {
         <div className="instance-page-main">
           <div className="instance-page-sticky-bar">
             <Link to="/" className="instance-page-back" aria-label="返回">
-              <ChevronLeft size={14} aria-hidden />
+              <ChevronLeft size={18} aria-hidden />
             </Link>
             <div className="instance-skeleton-title" aria-hidden="true" />
             <Spinner size={16} label="正在加载实例" />
@@ -223,7 +223,7 @@ export function Instance() {
           桌面分栏模式下切换器由 CSS 隐藏（侧栏已提供切换）。 */}
       <div className="instance-page-sticky-bar">
         <Link to="/" className="instance-page-back" aria-label="返回">
-          <ChevronLeft size={14} aria-hidden />
+          <ChevronLeft size={18} aria-hidden />
         </Link>
         <h1 className="instance-page-title">{pageTitle}</h1>
         {/* Doraemon 定制：标题旁带国旗、分组和标签，与首页卡片同一套胶囊样式。 */}
