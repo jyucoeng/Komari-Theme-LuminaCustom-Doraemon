@@ -120,7 +120,28 @@ export const WorldMapCard = memo(function WorldMapCard({
   }, [updateHovered]);
   // v1.0.32 第七轮：键盘聚焦的节点点单独记一份，置顶描边层画蓝色
   // 焦点环（见下方 overlay），不靠重排 DOM 置顶。
+  // v1.0.32 第八轮：ref 同步一份供窗口失焦/跨断点/鼠标离开时恢复
+  // 焦点信息；聚焦地区节点被删后清掉，不留幽灵焦点环在重现时冒出。
   const [focusedCode, setFocusedCode] = useState<string | null>(null);
+  const focusedCodeRef = useRef<string | null>(null);
+  const updateFocused = useCallback((code: string | null) => {
+    focusedCodeRef.current = code;
+    setFocusedCode(code);
+  }, []);
+  // v1.0.32 第八轮：滚轮/双击缩放后的悬停刷新 rAF 合并——快速滚轮
+  // 此前每事件排一个 rAF 逐个 elementFromPoint，卸载后还会 setState；
+  // 只保留最后一个，卸载时取消。
+  const hoverRefreshRafRef = useRef(0);
+  const scheduleHoverRefresh = useCallback((clientX: number, clientY: number) => {
+    if (hoverRefreshRafRef.current) cancelAnimationFrame(hoverRefreshRafRef.current);
+    hoverRefreshRafRef.current = requestAnimationFrame(() => {
+      hoverRefreshRafRef.current = 0;
+      refreshHoveredAt(clientX, clientY);
+    });
+  }, [refreshHoveredAt]);
+  useEffect(() => () => {
+    if (hoverRefreshRafRef.current) cancelAnimationFrame(hoverRefreshRafRef.current);
+  }, []);
   const hovered: WorldMapRegion | undefined = regions.find((r) => r.code === hoveredCode);
   // Doraemon 定制 v1.0.11：没点亮国家悬停也显示国家名（左下角信息块，
   // 不跟随鼠标），淡蓝灰高亮与点亮绿色区分；点击不筛选。
@@ -130,6 +151,11 @@ export const WorldMapCard = memo(function WorldMapCard({
     ? { code: hoveredCode, name: countryDisplayName(hoveredCode), englishName: countryEnglishName(hoveredCode) }
     : undefined;
   const regionByCode = useMemo(() => new Map(regions.map((r) => [r.code, r])), [regions]);
+  // v1.0.32 第八轮：聚焦地区的节点全被删/隐藏时点已卸载、blur 不一定
+  // 触发，focusedCode 残留会在该地区日后重现时冒出幽灵焦点环；清掉。
+  useEffect(() => {
+    if (focusedCode && !regionByCode.has(focusedCode)) updateFocused(null);
+  }, [focusedCode, regionByCode, updateFocused]);
   // Doraemon 定制：地图自由缩放——按钮 +/−/重置、滚轮、双指捏合、拖动平移；
   // 默认 k=1 完整显示（手机整宽不裁左右），放大后平移范围钳制在地图内不露空。
   const [zoom, setZoom] = useState({ k: 1, x: 0, y: 0 });
@@ -166,11 +192,31 @@ export const WorldMapCard = memo(function WorldMapCard({
     };
   };
   // 以 viewBox 坐标 fx/fy 为焦点缩放，焦点下的地图点保持不动。
-  const zoomAt = (factor: number, fx = 500, fy = viewH / 2) =>
+  // v1.0.32 第八轮：缩放（按钮/滚轮/双击）取消待定的延迟筛选——
+  // 分组筛选时点国家后 280ms 内改去缩放地图，旧筛选仍会落地重置
+  // 分组、列表在手势中途跳一下。
+  const zoomAt = (factor: number, fx = 500, fy = viewH / 2) => {
+    cancelPendingToggle();
     setZoom((z) => {
       const k = Math.min(4, Math.max(1, z.k * factor));
       const ratio = k / z.k;
       return clampZoom(k, fx - ratio * (fx - z.x), fy - ratio * (fy - z.y));
+    });
+  };
+  // v1.0.32 第八轮：键盘 Tab 聚焦的节点点若在当前缩放视口外（放大
+  // 美洲时 Tab 到日本点），焦点环与点全被裁掉、只剩信息块不知焦点
+  // 在哪；最小量平移把点带回视口内（鼠标点击聚焦不走这里，不跳图）。
+  const ensureRegionVisible = (r: WorldMapRegion) =>
+    setZoom((z) => {
+      const sx = z.x + z.k * r.x;
+      const sy = z.y + z.k * r.y * stretchY;
+      const margin = 16;
+      let { x, y } = z;
+      if (sx < margin) x += margin - sx;
+      else if (sx > 1000 - margin) x -= sx - (1000 - margin);
+      if (sy < margin) y += margin - sy;
+      else if (sy > viewH - margin) y -= sy - (viewH - margin);
+      return x === z.x && y === z.y ? z : clampZoom(z.k, x, y);
     });
   // 屏幕坐标转 viewBox 坐标（meet 留边也算准）。
   const toViewBox = (clientX: number, clientY: number) => {
@@ -205,7 +251,8 @@ export const WorldMapCard = memo(function WorldMapCard({
       if (targetK === zoomRef.current.k) {
         // v1.0.30 第四轮：触控板捏合(ctrl+wheel)到缩放上下限也要拦截，
         // 否则浏览器接管成整页缩放；普通滚轮到限仍放行滚页面。
-        if (event.ctrlKey) event.preventDefault();
+        // v1.0.32 第八轮：捏合到限也是缩放意图，同样取消待定筛选。
+        if (event.ctrlKey) { event.preventDefault(); cancelPendingToggle(); }
         return;
       }
       event.preventDefault();
@@ -214,8 +261,7 @@ export const WorldMapCard = memo(function WorldMapCard({
         : { x: 500, y: viewH / 2 };
       zoomAt(factor, focal.x, focal.y);
       // 缩放渲染后按静止光标位置刷新悬停国家（见 refreshHoveredAt）。
-      const { clientX, clientY } = event;
-      requestAnimationFrame(() => refreshHoveredAt(clientX, clientY));
+      scheduleHoverRefresh(event.clientX, event.clientY);
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
     controls?.addEventListener("wheel", onWheel, { passive: false });
@@ -237,6 +283,10 @@ export const WorldMapCard = memo(function WorldMapCard({
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
     // 右键/中键不参与拖动与选中。
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    // v1.0.32 第八轮：新一次按下（拖动/捏合/改点别处）取消待定的
+    // 延迟筛选，旧筛选不在手势中途落地；本次点击的筛选在 click
+    // 时重新调度，不受影响。
+    cancelPendingToggle();
     if (pointersRef.current.size === 0) dragMovedRef.current = false;
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     pointerStartsRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -327,12 +377,13 @@ export const WorldMapCard = memo(function WorldMapCard({
   };
   // v1.0.30 第四轮：跨手机/桌面断点（旋转/改窗口宽）缩放已重置，
   // 悬停与指针状态同步清掉，不残留旧国家信息或半截拖动。
+  // v1.0.32 第八轮：键盘焦点还在节点点上时恢复其信息，不清成空白。
   useEffect(() => {
     pointersRef.current.clear();
     pointerStartsRef.current.clear();
     pinchRef.current = null;
     dragMovedRef.current = false;
-    updateHovered(null);
+    updateHovered(focusedCodeRef.current);
   }, [isMobileMap, updateHovered]);
   const endPointer = (event: React.PointerEvent<SVGSVGElement>) => {
     endPointerById(event.pointerId);
@@ -358,6 +409,11 @@ export const WorldMapCard = memo(function WorldMapCard({
       dragMovedRef.current = false;
       updateHovered(null);
     };
+    // v1.0.32 第八轮：切回窗口时键盘焦点仍在节点点上（DOM 焦点没丢），
+    // 恢复其信息块；此前失焦清掉后回焦只剩焦点环、信息一直空白。
+    const onFocus = () => {
+      if (focusedCodeRef.current) updateHovered(focusedCodeRef.current);
+    };
     // v1.0.30 第五轮：页面滚动/窗口缩放后地图在静止光标下移动，
     // mousemove 不重发，悬停信息停留在旧国家；按最后鼠标位置刷新一次
     // （rAF 节流）。只在真鼠标设备上做，触摸滚动不凭旧坐标乱设信息。
@@ -374,12 +430,14 @@ export const WorldMapCard = memo(function WorldMapCard({
     window.addEventListener("pointerup", onWindowEnd);
     window.addEventListener("pointercancel", onWindowEnd);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
     window.addEventListener("scroll", onScrollOrResize, { passive: true });
     window.addEventListener("resize", onScrollOrResize);
     return () => {
       window.removeEventListener("pointerup", onWindowEnd);
       window.removeEventListener("pointercancel", onWindowEnd);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
       if (refreshRaf) cancelAnimationFrame(refreshRaf);
@@ -473,11 +531,13 @@ export const WorldMapCard = memo(function WorldMapCard({
       </div>
       {/* v1.0.32 第七轮：wrap 层跟踪鼠标位置（含缩放按钮上方），离开
           时清掉旧坐标——此前只在 SVG 内记位置，鼠标移出后滚动页面
-          会按旧坐标把悬停信息复活在没人指的国家上。 */}
+          会按旧坐标把悬停信息复活在没人指的国家上。
+          v1.0.32 第八轮：键盘焦点在节点点上时鼠标离开恢复焦点国家
+          信息，不清成空白（焦点环还在、信息却没了对不上）。 */}
       <div
         className="world-map-wrap"
         onMouseMove={(event) => { lastMouseRef.current = { x: event.clientX, y: event.clientY }; }}
-        onMouseLeave={() => { lastMouseRef.current = null; updateHovered(null); }}
+        onMouseLeave={() => { lastMouseRef.current = null; updateHovered(focusedCodeRef.current); }}
       >
         {/* viewBox 与 worldLandPath / worldMap 投影一致：1000x395，纬度 84~-58 */}
         <svg
@@ -516,8 +576,7 @@ export const WorldMapCard = memo(function WorldMapCard({
             cancelPendingToggle();
             const focal = toViewBox(event.clientX, event.clientY);
             zoomAt(event.shiftKey ? 1 / 1.4 : 1.4, focal.x, focal.y);
-            const { clientX, clientY } = event;
-            requestAnimationFrame(() => refreshHoveredAt(clientX, clientY));
+            scheduleHoverRefresh(event.clientX, event.clientY);
           }}
           onClick={(event) => {
             // 点海洋/空白处清除悬停信息（触摸点按后信息块不残留）；
@@ -579,9 +638,16 @@ export const WorldMapCard = memo(function WorldMapCard({
               aria-pressed={selectedRegion === r.code}
               aria-label={`${r.name} ${countryEnglishName(r.code)}, ${r.code}，${r.online}/${r.total} online`}
               onMouseEnter={() => updateHovered(r.code)}
-              onFocus={() => { lastMouseRef.current = null; setFocusedCode(r.code); updateHovered(r.code); }}
+              onFocus={(event) => {
+                lastMouseRef.current = null;
+                updateFocused(r.code);
+                updateHovered(r.code);
+                // v1.0.32 第八轮：仅键盘聚焦（focus-visible）时把视口外
+                // 的点平移进来；鼠标点击聚焦的点本就可见，不跳图。
+                if (event.currentTarget.matches(":focus-visible")) ensureRegionVisible(r);
+              }}
               onBlur={() => {
-                setFocusedCode((prev) => (prev === r.code ? null : prev));
+                if (focusedCodeRef.current === r.code) updateFocused(null);
                 if (hoveredCodeRef.current === r.code) updateHovered(null);
               }}
               onKeyDown={(event) => {
@@ -640,7 +706,7 @@ export const WorldMapCard = memo(function WorldMapCard({
         <div className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)} onFocus={() => updateHovered(null)} ref={zoomControlsRef}>
           <button type="button" aria-label="放大地图" aria-disabled={zoom.k >= 4} onClick={() => zoomAt(1.4)}>+</button>
           <button type="button" aria-label="缩小地图" aria-disabled={zoom.k <= 1} onClick={() => zoomAt(1 / 1.4)}>−</button>
-          <button type="button" aria-label="重置地图" aria-disabled={zoom.k <= 1} onClick={() => setZoom({ k: 1, x: 0, y: 0 })}>⟲</button>
+          <button type="button" aria-label="重置地图" aria-disabled={zoom.k <= 1} onClick={() => { cancelPendingToggle(); setZoom({ k: 1, x: 0, y: 0 }); }}>⟲</button>
         </div>
         {/* Doraemon 定制 v1.0.20：悬停弹层加长——首行「中文 英文全名, 代码」
             （如 俄罗斯 Russia, RU），次行节点数（暂无节点/在线统计）。 */}

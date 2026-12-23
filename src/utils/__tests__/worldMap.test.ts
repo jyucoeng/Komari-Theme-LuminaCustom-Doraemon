@@ -118,6 +118,14 @@ describe("worldMap", () => {
     }
   });
 
+  it("v1.0.32 第八轮：微型地区坐标不完全重合，两颗点不互相整颗盖住", () => {
+    for (const [a, b] of [["IT", "VA"], ["AG", "MS"], ["AI", "BL"], ["AI", "MF"], ["MF", "SX"], ["DM", "MQ"], ["VG", "VI"]] as const) {
+      const [ra] = aggregateWorldMapRegions([{ region: a, online: true }]);
+      const [rb] = aggregateWorldMapRegions([{ region: b, online: true }]);
+      expect([ra.x, ra.y], `${a}/${b}`).not.toEqual([rb.x, rb.y]);
+    }
+  });
+
   it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {
     expect(countryEnglishName("RU")).toBe("Russia");
     expect(countryEnglishName("US")).toBe("United States");

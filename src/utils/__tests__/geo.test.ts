@@ -106,4 +106,16 @@ describe("getCountryCodeFromRegion", () => {
     expect(getCountryCodeFromRegion("totally-unknown-place")).toBeNull();
     expect(getCountryCodeFromRegion("ipv6")).toBeNull();
   });
+
+  it("v1.0.32 第八轮：无效旗帜不短路、alpha-3 带编号可认", () => {
+    // 无效旗帜后面的国家名照常解析，多旗帜取第一个有效的。
+    expect(getCountryCodeFromRegion("🇺🇳 日本")).toBe("JP");
+    expect(getCountryCodeFromRegion("🇺🇳🇯🇵")).toBe("JP");
+    expect(getCountryCodeFromRegion("🇺🇳")).toBeNull();
+    // alpha-3 直接带编号（机房命名）。
+    expect(getCountryCodeFromRegion("SGP1")).toBe("SG");
+    expect(getCountryCodeFromRegion("sgp01")).toBe("SG");
+    expect(getCountryCodeFromRegion("node-jpn2")).toBe("JP");
+    expect(getCountryCodeFromRegion("server1")).toBeNull();
+  });
 });

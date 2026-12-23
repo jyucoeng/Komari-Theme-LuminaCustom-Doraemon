@@ -1800,7 +1800,11 @@
    v1.0.30 追加：长国名换两行时信息块高约 82px，86px 仍会压住最下按钮，再上移到 94px。
    v1.0.30 第五轮：94px 时信息块顶（12+82）与最下按钮底正好相贴，再上移 4px 到 98px 留缝。 */
 .world-map-zoom-controls { position: absolute; left: 12px; bottom: 98px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; } /* v1.0.30 追加：电脑版三钮间距 5→10px 散开一点（手机横排保持 4px 不变）；第三轮：容器不接指针，按钮间空隙的滚轮/点击穿透到地图。散开后栈高 26×3+10×2=98px、顶距底 196px，贴左缘南太平洋空区，不遮陆地（最窄桌面地图约 640px 宽时栈顶在阿留申群岛以南） */
-.world-map-zoom-controls button { pointer-events: auto; }
+.world-map-zoom-controls button { pointer-events: auto; position: relative; }
+/* v1.0.32 第八轮：缩放按钮视觉尺寸不变（桌面 26px/手机 22px，用户
+   已定），伪元素把触摸热区外扩 6px——手机 22px 圆钮手指很难点准，
+   热区约 34px 且不遮地图（透明，只接指针）。 */
+.world-map-zoom-controls button::after { content: ""; position: absolute; inset: -6px; border-radius: 999px; }
 /* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
    半透明底+细描边，浅色深图标、深色白图标，尺寸 30→26px 略收；
    hover 底色加深可辨，手机横排同一样式（触摸尺寸在 audit-fixes）。 */
@@ -1828,6 +1832,9 @@
 .world-map-point.is-hovered .world-map-dot { r: 8; filter: drop-shadow(0 0 6px rgb(245 158 11 / 95%)); }
 .world-map-point.is-hovered .world-map-ring { r: 14; stroke-width: 2.2; }
 .world-map-point.is-hovered.is-offline .world-map-dot { filter: drop-shadow(0 0 6px rgb(220 38 38 / 95%)); }
+/* v1.0.32 第八轮：未知状态悬停光晕走灰——此前只有离线改了色，
+   未知灰点悬停冒橙光，与在线橙点混淆。 */
+.world-map-point.is-hovered.is-unknown .world-map-dot { filter: drop-shadow(0 0 6px rgb(148 163 184 / 95%)); }
 /* Doraemon 定制：信息块加大内边距与行距，统计串词距放宽（数字/online/分隔点/node 之间留呼吸感），不再挤成一团。
    v1.0.14：深色海洋压深后信息块深底无边框与海洋糊成一片看不清——
    改与缩放按钮同风格毛玻璃：深色半透明白底+白边+白字，在线绿提亮；
@@ -1962,4 +1969,8 @@
      毛玻璃样式同桌面，尺寸见 audit-fixes。 */
   .world-map-zoom-controls { left: 6px; right: auto; top: auto; bottom: 6px; flex-direction: row; gap: 4px; }
   .world-map-zoom-controls button { width: 22px; height: 22px; font-size: 12px; }
+  /* v1.0.32 第八轮：手机命中圈放大——360px 宽地图缩放比约 0.33，
+     r8.5 命中直径只有约 6px，港/新等小地区点根本点不中；r20
+     直径约 13px（桌面保持 8.5 不抢邻国悬停，手机无悬停只接点按）。 */
+  .world-map-point .world-map-hit { r: 20; }
 }

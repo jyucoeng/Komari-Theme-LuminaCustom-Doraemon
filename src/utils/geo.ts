@@ -1,7 +1,7 @@
 const REGIONAL_INDICATOR_MIN = 0x1f1e6;
 const REGIONAL_INDICATOR_MAX = 0x1f1ff;
 const ASCII_ALPHA_START = 0x41;
-const FLAG_EMOJI_RE = /[\u{1F1E6}-\u{1F1FF}]{2}/u;
+const FLAG_EMOJI_RE = /[\u{1F1E6}-\u{1F1FF}]{2}/gu;
 // v1.0.30 第五轮：英格兰/苏格兰/威尔士旗是黑旗+标签字符序列
 // （U+1F3F4 + gbeng/gbsct/gbwls 标签 + U+E007F 取消符），没有区域
 // 指示符，此前解析不出、节点归 UN 桶地图不点亮；统一归 GB。
@@ -425,12 +425,14 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
     if (tag === "gbeng" || tag === "gbsct" || tag === "gbwls") return "GB";
   }
 
-  const emoji = raw.match(FLAG_EMOJI_RE)?.[0];
-  if (emoji) {
-    // Doraemon 定制 v1.0.30 追加：旗帜代码也要校验——🇺🇳/🇽🇽 等非 ISO
-    // 组合此前原样返回，地区胶囊多出 UN/XX 怪桶、地图也不点亮；无效归 UN。
-    const code = countryCodeFromFlagEmoji(emoji);
-    return code && ISO_3166_ALPHA2.has(code) ? code : null;
+  // Doraemon 定制 v1.0.30 追加：旗帜代码也要校验——🇺🇳/🇽🇽 等非 ISO
+  // 组合此前原样返回，地区胶囊多出 UN/XX 怪桶、地图也不点亮；无效归 UN。
+  // v1.0.32 第八轮：无效旗帜不再短路——「🇺🇳 日本」此前直接归 UN，
+  // 后面的国家名根本没机会解析；多个旗帜取第一个有效的，无效的
+  // 跳过继续走别名/代码解析（🇺🇳 单独仍归 UN）。
+  for (const match of raw.matchAll(FLAG_EMOJI_RE)) {
+    const code = countryCodeFromFlagEmoji(match[0]);
+    if (code && ISO_3166_ALPHA2.has(code)) return code;
   }
 
   const normalized = raw
@@ -477,6 +479,12 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
   // 前后是串首/分隔符，不误判普通英文词（my-server 仍为 null）。
   const alpha3Upper = raw.match(/\b[A-Z]{3}\b/g)?.find((token) => ISO_ALPHA3[token]);
   if (alpha3Upper) return ISO_ALPHA3[alpha3Upper];
+  // v1.0.32 第八轮：alpha-3 直接带编号（SGP1/sgp01/node-jpn2）——
+  // 两字母带编号第七轮已认，三字母此前漏掉，机房命名 SGP1 归 UN。
+  const alpha3Digit = raw
+    .match(/(?:^|[\s/_-])([A-Za-z]{3})\d+(?=$|[\s/_-])/)?.[1]
+    ?.toUpperCase();
+  if (alpha3Digit && ISO_ALPHA3[alpha3Digit]) return ISO_ALPHA3[alpha3Digit];
   const alpha3Lower = raw
     .toLowerCase()
     .match(/(?:^|[\s/_-])([a-z]{3})(?=$|[\s/_-]\d|[-_]\d)/)?.[1]

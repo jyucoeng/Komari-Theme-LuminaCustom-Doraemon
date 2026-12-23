@@ -208,7 +208,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-hover-info.is-unknown .world-map-hover-count { color: #64748b; }");
     expect(homeCss).not.toContain("will-change: transform, opacity; animation: world-map-pulse");
     expect(worldMapSource).toContain("fine-unlit-");
-    expect(worldMapSource).toContain("if (event.ctrlKey) event.preventDefault();");
+    expect(worldMapSource).toContain("if (event.ctrlKey) { event.preventDefault(); cancelPendingToggle(); }"); // 第八轮捏合到限也取消待定筛选
     expect(worldMapSource).toContain('className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)}');
     expect(worldMapSource.match(/onMouseLeave/g)).toHaveLength(1); // 只剩 wrap 一处
     expect(worldMapSource).toContain('r={8.5} className="world-map-hit"');
@@ -239,13 +239,24 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain("else { cancelPendingToggle(); updateHovered(code); }");
     expect(worldMapSource).toContain("baseSelected: selectedRegion, baseGroup: groupFilterActive");
     expect(worldMapSource).toContain("if (!el || !svgRef.current?.contains(el))");
-    expect(worldMapSource).toContain("lastMouseRef.current = null; updateHovered(null);");
+    expect(worldMapSource).toContain("lastMouseRef.current = null; updateHovered(focusedCodeRef.current);"); // 第八轮：鼠标离开恢复键盘焦点信息
     expect(worldMapSource).toContain("world-map-point-overlay");
     expect(worldMapSource).not.toContain("rank(a.code) - rank(b.code) || b.total - a.total");
     expect(worldMapSource).toContain("if (!event.repeat) toggleRegion(r.code, undefined, true);");
     expect(worldMapSource).toContain('controls?.addEventListener("wheel", onWheel, { passive: false });');
     expect(homeCss).toContain(".world-map-point-overlay { pointer-events: none; }");
     expect(homeCss).toContain(".world-map-point-overlay.is-focused .world-map-ring { stroke: #3053d6;");
+    // v1.0.32 第八轮：键盘聚焦视口外点平移进来、聚焦地区消失清幽灵
+    // 焦点环、缩放/拖动取消待定筛选、窗口回焦恢复焦点信息、悬停
+    // 刷新 rAF 合并、未知悬停灰光晕、缩放钮热区外扩、手机命中圈放大。
+    expect(worldMapSource).toContain('event.currentTarget.matches(":focus-visible")) ensureRegionVisible(r);');
+    expect(worldMapSource).toContain("if (focusedCode && !regionByCode.has(focusedCode)) updateFocused(null);");
+    expect(worldMapSource).toContain("const zoomAt = (factor: number, fx = 500, fy = viewH / 2) => {\n    cancelPendingToggle();");
+    expect(worldMapSource).toContain('window.addEventListener("focus", onFocus);');
+    expect(worldMapSource).toContain("scheduleHoverRefresh(event.clientX, event.clientY);");
+    expect(homeCss).toContain(".world-map-point.is-hovered.is-unknown .world-map-dot { filter: drop-shadow(0 0 6px rgb(148 163 184 / 95%)); }");
+    expect(homeCss).toContain(".world-map-zoom-controls button::after { content: \"\"; position: absolute; inset: -6px;");
+    expect(homeCss).toContain(".world-map-point .world-map-hit { r: 20; }");
     expect(homeCss).not.toContain("width: 132px;");
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");
