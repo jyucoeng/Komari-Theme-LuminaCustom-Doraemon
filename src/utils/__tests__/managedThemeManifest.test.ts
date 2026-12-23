@@ -265,10 +265,39 @@ describe("komari-theme.json managed configuration", () => {
     }
   });
 
-  // Doraemon 定制：颜色默认值在分组 textbox 图例里用该颜色字体显示色号
-  // （面板 help 为纯文本转义渲染，只有 textbox 的 name 按 HTML 渲染）。
-  it("shows color defaults as colored hex chips in textbox legends", () => {
+  // Doraemon 定制：颜色默认值在分组 textbox 图例里以该颜色为底色的色块显示色号
+  // （面板 help 为纯文本转义渲染，只有 textbox 的 name 按 HTML 渲染；
+  //  色块带灰描边，浅色/白色在浅色后台也可见，文字黑白自动对比）。
+  it("shows every help/default color as a swatch chip in textbox legends", () => {
     const data = manifest.configuration?.data ?? [];
+    for (const lang of ["zh-CN", "en"] as const) {
+      const textboxHtml = data
+        .filter((item) => item.type === "textbox")
+        .map((item) => (item.name as Record<string, string>)[lang])
+        .join("\n");
+      // 全部字段 help 与字符串默认值里出现的每个色号都必须有色块。
+      const needed = new Set<string>();
+      for (const item of data) {
+        if (!item.key) continue;
+        const help = (item.help as Record<string, string> | undefined)?.[lang] ?? "";
+        for (const hex of help.match(/#[0-9a-f]{6}/gi) ?? []) needed.add(hex.toLowerCase());
+        if (typeof item.default === "string") {
+          for (const hex of item.default.match(/#[0-9a-f]{6}/gi) ?? []) {
+            needed.add(hex.toLowerCase());
+          }
+        }
+      }
+      expect(needed.size, lang).toBeGreaterThan(30);
+      for (const hex of needed) {
+        expect(textboxHtml, `${lang} ${hex}`).toContain(`background:${hex}`);
+        expect(textboxHtml, `${lang} ${hex}`).toContain(`>${hex}</span>`);
+      }
+      // 每个色块都带描边（浅色可见）。
+      for (const [, style] of textboxHtml.matchAll(/<span style="([^"]*)">#[0-9a-f]{6}<\/span>/g)) {
+        expect(style, lang).toContain("border:1px solid");
+      }
+    }
+    // 代码默认色同样在图例里。
     const textboxHtml = data
       .filter((item) => item.type === "textbox")
       .map((item) => (item.name as Record<string, string>)["zh-CN"])
@@ -282,16 +311,7 @@ describe("komari-theme.json managed configuration", () => {
       DEFAULT_THEME_SETTINGS.offlineCard.maskDarkColor,
     ];
     for (const hex of colorDefaults) {
-      expect(textboxHtml, hex).toContain(`color:${hex}`);
-      expect(textboxHtml, hex).toContain(`>${hex}</span>`);
-    }
-    // 配色分组浅/深默认色同样以彩色色号出现。
-    for (const item of data) {
-      if (!item.key?.startsWith("metricColor")) continue;
-      const help = (item.help as Record<string, string>)["zh-CN"];
-      for (const hex of help.match(/#[0-9a-f]{6}/g) ?? []) {
-        expect(textboxHtml, `${item.key} ${hex}`).toContain(`color:${hex}`);
-      }
+      expect(textboxHtml, hex).toContain(`background:${hex}`);
     }
   });
 
