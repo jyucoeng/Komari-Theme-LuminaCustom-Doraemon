@@ -130,7 +130,10 @@ export function aggregateWorldMapRegions(
     const [lon, lat] = COORDS[code];
     let entry = byCode.get(code);
     if (!entry) {
-      entry = { code, name: countryDisplayName(code), x: ((lon + 180) / 360) * 1000, y: ((84 - lat) / 142) * 395, total: 0, online: 0, offline: 0, state: "unknown" };
+      // Doraemon 定制 v1.0.30 第三轮：靠近日界线/地图边缘的地区（图瓦卢
+      // 179°E、南极等）投影点贴边，圆点会被 SVG 边缘裁掉大半；显示坐标
+      // 钳进图内 8 单位（圆点半径 6+描边），位置仍贴近真实经纬度。
+      entry = { code, name: countryDisplayName(code), x: Math.min(992, Math.max(8, ((lon + 180) / 360) * 1000)), y: Math.min(387, Math.max(8, ((84 - lat) / 142) * 395)), total: 0, online: 0, offline: 0, state: "unknown" };
       byCode.set(code, entry);
     }
     entry.total += 1;

@@ -84,6 +84,16 @@ describe("worldMap", () => {
     expect(hasWorldMapCoords(null)).toBe(false);
   });
 
+  it("v1.0.30 第三轮：日界线/边缘地区圆点钳进图内不被裁", () => {
+    for (const code of ["TV", "FJ", "AQ", "TO"]) {
+      const [region] = aggregateWorldMapRegions([{ region: code, online: true }]);
+      expect(region.x, code).toBeGreaterThanOrEqual(8);
+      expect(region.x, code).toBeLessThanOrEqual(992);
+      expect(region.y, code).toBeGreaterThanOrEqual(8);
+      expect(region.y, code).toBeLessThanOrEqual(387);
+    }
+  });
+
   it("v1.0.20 英文全名：俄/美/英/中 + 全部悬停国家都有全名", () => {
     expect(countryEnglishName("RU")).toBe("Russia");
     expect(countryEnglishName("US")).toBe("United States");

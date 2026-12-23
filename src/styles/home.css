@@ -1775,7 +1775,11 @@
 :root[data-appearance="dark"] .world-map-country-all.is-region.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
 .world-map-country-all.is-region.is-selected { stroke: #3053d6; stroke-width: 1.6; }
 /* Doraemon 定制：悬停发光点放大发光；左下角信息块显示国家与总节点数。 */
-.world-map-wrap { position: relative; }
+.world-map-wrap { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* v1.0.30 第三轮：拖地图不选中标题文字、手机长按不弹系统菜单 */
+/* v1.0.30 第三轮：国界/选中描边不随缩放膨胀（放大 4 倍描边仍细线，
+   手机纵向拉伸也不把横线描边拉粗）。 */
+.world-map-land, .world-map-country, .world-map-country-all { vector-effect: non-scaling-stroke; }
+.world-map-point .world-map-hit { fill: transparent; }
 /* Doraemon 定制 v1.0.13：地图自由缩放——SVG 接管触摸手势（捏合/拖动）。
    v1.0.17：桌面缩放按钮改竖排小钮放左下南太平洋空区、国家信息块上方
    （信息块保持左下不挪；信息块高约 60px+底距 12px，按钮 bottom 82px
@@ -1794,7 +1798,8 @@
 .world-map-svg g:focus-visible { outline: none; }
 /* Doraemon 定制 v1.0.20：弹层加长首行可能换行变高，缩放按钮微上移到 86px 仍在信息块上方不重叠。
    v1.0.30 追加：长国名换两行时信息块高约 82px，86px 仍会压住最下按钮，再上移到 94px。 */
-.world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column; gap: 10px; z-index: 2; } /* v1.0.30 追加：电脑版三钮间距 5→10px 散开一点（手机横排保持 4px 不变） */
+.world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; } /* v1.0.30 追加：电脑版三钮间距 5→10px 散开一点（手机横排保持 4px 不变）；第三轮：容器不接指针，按钮间空隙的滚轮/点击穿透到地图。散开后栈高 26×3+10×2=98px、顶距底 192px，贴左缘南太平洋空区，不遮陆地（最窄桌面地图约 640px 宽时栈顶在阿留申群岛以南） */
+.world-map-zoom-controls button { pointer-events: auto; }
 /* Doraemon 定制 v1.0.4：缩放/重置三按钮原深灰实底圆太突兀，改毛玻璃
    半透明底+细描边，浅色深图标、深色白图标，尺寸 30→26px 略收；
    hover 底色加深可辨，手机横排同一样式（触摸尺寸在 audit-fixes）。 */
@@ -1803,9 +1808,9 @@
 .world-map-zoom-controls button:active { background: rgb(226 232 240 / 90%); }
 .world-map-zoom-controls button:focus-visible { outline: 2px solid #3053d6; outline-offset: 2px; }
 /* Doraemon 定制 v1.0.30：缩放按钮到上下限时禁用置灰，不再点了没反应。 */
-.world-map-zoom-controls button:disabled { opacity: 0.45; cursor: default; }
-.world-map-zoom-controls button:disabled:hover { background: rgb(255 255 255 / 55%); border-color: rgb(100 116 139 / 35%); color: #334155; }
-:root[data-appearance="dark"] .world-map-zoom-controls button:disabled:hover { background: rgb(255 255 255 / 12%); border-color: rgb(255 255 255 / 22%); color: #f1f5f9; }
+.world-map-zoom-controls button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.world-map-zoom-controls button[aria-disabled="true"]:hover { background: rgb(255 255 255 / 55%); border-color: rgb(100 116 139 / 35%); color: #334155; }
+:root[data-appearance="dark"] .world-map-zoom-controls button[aria-disabled="true"]:hover { background: rgb(255 255 255 / 12%); border-color: rgb(255 255 255 / 22%); color: #f1f5f9; }
 :root[data-appearance="dark"] .world-map-zoom-controls button { border-color: rgb(255 255 255 / 22%); background: rgb(255 255 255 / 12%); color: #f1f5f9; box-shadow: 0 2px 8px rgb(0 0 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 18%); }
 :root[data-appearance="dark"] .world-map-zoom-controls button:hover { background: rgb(255 255 255 / 24%); border-color: rgb(255 255 255 / 40%); color: #ffffff; }
 :root[data-appearance="dark"] .world-map-zoom-controls button:active { background: rgb(255 255 255 / 32%); }
@@ -1885,7 +1890,7 @@
   /* Doraemon 定制：手机地图整宽在九卡下方（此前被总览卡 132px 固定宽误伤成左半窄条）；
      标题/统计完整显示，放不下时统计换到下一行。 */
   .world-map-card { width: 100%; margin-top: 10px; min-height: 0; padding: 12px; }
-  .world-map-card .overview-card-head { flex-wrap: wrap; gap: 2px 10px; }
+  .world-map-card .overview-card-head { flex-wrap: wrap; gap: 2px 10px; min-height: 38px; } /* v1.0.30 第三轮：预留两行高——无信息时标题+统计两行、出国家信息时一行，高度不一会让地图上下跳 */
   /* Doraemon 定制：手机地图标题不跟九卡标签一起放大，保 12.5px 给右侧国家小块让位。 */
   .world-map-card .overview-card-label { font-size: 12.5px; white-space: normal; }
   .world-map-count { white-space: nowrap; }

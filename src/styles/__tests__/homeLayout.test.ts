@@ -172,7 +172,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-svg.is-zoomed { touch-action: none; cursor: grab; }");
     // v1.0.17：桌面缩放按钮竖排放在左下信息块上方（南太平洋空区），
     // 信息块保持左下不挪，两者错开不重叠。
-    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column;");
+    expect(homeCss).toContain(".world-map-zoom-controls { position: absolute; left: 12px; bottom: 94px; display: flex; flex-direction: column; gap: 10px; z-index: 2; pointer-events: none; }"); // v1.0.30 追加电脑版按钮散开 gap 10，第三轮容器穿透不遮地图
     expect(homeCss).toContain(".world-map-hover-info { position: absolute; left: 12px; bottom: 12px; min-width: 216px; max-width: min(340px, calc(100% - 24px)); box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start;");
     expect(homeCss).not.toContain(".world-map-zoom-controls { position: absolute; right: 10px;");
     expect(homeCss).not.toContain(".world-map-hover-info { position: absolute; right: 12px;");
@@ -190,6 +190,11 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain(".world-map-hover-info { display: none; }");
     // v1.0.30 追加：光晕/外环不抢邻国点击；手机出标题信息时隐藏统计串防跳动。
     expect(homeCss).toContain(".world-map-point .world-map-halo, .world-map-point .world-map-ring { pointer-events: none; }");
+    // v1.0.30 第三轮：描边不随缩放膨胀、拖地图不选字、手机标题预留两行防跳。
+    expect(homeCss).toContain(".world-map-land, .world-map-country, .world-map-country-all { vector-effect: non-scaling-stroke; }");
+    expect(homeCss).toContain(".world-map-wrap { position: relative; user-select: none;");
+    expect(homeCss).toContain(".world-map-card .overview-card-head { flex-wrap: wrap; gap: 2px 10px; min-height: 38px; }");
+    expect(homeCss).toContain('.world-map-zoom-controls button[aria-disabled="true"] { opacity: 0.45;');
     expect(homeCss).toContain(".world-map-card.has-head-info .world-map-count { display: none; }");
     expect(homeCss).toContain(".world-map-head-info { display: inline-flex; max-width: 68%; margin-left: auto; text-align: right; padding: 0; border: 0; background: transparent;"); // v1.0.17 手机在线数去毛玻璃框只留文字
     expect(homeCss).not.toContain("width: 132px;");
