@@ -941,13 +941,15 @@ body::after {
 }
 .instance-network-ip-row .instance-spec-item { flex: 1 1 0; }
 .instance-network-ip-row:only-child { margin-top: 0; }
-/* Doraemon 定制 v1.0.45：IP 蓝色等宽文本 + 眼睛图标按钮（点击切换
-   显示/隐藏），图标与文字同行对齐，点击区 28px 深浅色通用。 */
+/* Doraemon 定制 v1.0.45：IP 等宽文本（v1.0.46 起正常文本色，不用蓝色）
+   + 眼睛图标按钮（点击切换显示/隐藏），图标与文字同行对齐，
+   点击区 28px 深浅色通用。 */
 .instance-ip-label { display: inline-flex; align-items: center; gap: 2px; }
 .instance-ip-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
-  color: var(--accent-strong, #2563eb);
+  /* v1.0.46：不设 color，继承 .instance-spec-value 的正常文本色，
+     深/浅色自动跟随，不用蓝色。 */
 }
 .instance-ip-eye {
   flex: 0 0 auto;
@@ -966,6 +968,11 @@ body::after {
 }
 .instance-ip-eye:hover { color: var(--accent-strong, #2563eb); background: rgb(100 116 139 / 12%); }
 .instance-ip-eye:focus-visible { outline: 2px solid var(--accent-strong, #2563eb); outline-offset: 1px; }
+/* v1.0.46：眼睛图标不用蓝色，常态继承标签文本色、hover 主文本色、
+   焦点框中性色；复制图标保持现状（hover 蓝、复制成功绿）。 */
+.instance-ip-toggle { color: inherit; }
+.instance-ip-toggle:hover { color: var(--text-primary, inherit); }
+.instance-ip-toggle:focus-visible { outline-color: var(--text-secondary, #64748b); }
 .instance-ip-copy[aria-label="已复制 IP"] { color: var(--status-success, #16a34a); }
 @media (max-width: 560px) {
   .instance-network-ip-row { flex-wrap: wrap; gap: 10px; margin-top: 10px; }

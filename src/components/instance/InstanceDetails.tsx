@@ -385,7 +385,7 @@ function IpLabel({ text, ip, maskOn, onToggle }: { text: string; ip: string; mas
       {text}
       <button
         type="button"
-        className="instance-ip-eye"
+        className="instance-ip-eye instance-ip-toggle"
         aria-label={maskOn ? "显示 IP（价格同步显示）" : "隐藏 IP（价格同步打码）"}
         aria-pressed={maskOn}
         title={maskOn ? "点击显示 IP，价格同步显示。单节点独立，未单独设置时跟随主题设置。" : "点击隐藏 IP，价格同步打码。单节点独立，未单独设置时跟随主题设置。"}
