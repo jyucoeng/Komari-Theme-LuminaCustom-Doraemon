@@ -940,13 +940,33 @@ body::after {
   margin-top: 12px;
 }
 .instance-network-ip-row .instance-spec-item { flex: 1 1 0; }
-/* Doraemon 定制：打码开关在 IP 行内右侧，不占 IP 的并列宽度。 */
-.instance-ip-mask-toggle { flex: 0 0 auto; align-self: center; }
 .instance-network-ip-row:only-child { margin-top: 0; }
+/* Doraemon 定制 v1.0.45：IP 蓝色等宽文本 + 眼睛图标按钮（点击切换
+   显示/隐藏），图标与文字同行对齐，点击区 28px 深浅色通用。 */
+.instance-ip-wrap { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
 .instance-ip-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
+  color: var(--accent-strong, #2563eb);
 }
+.instance-ip-eye {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #64748b);
+  cursor: pointer;
+}
+.instance-ip-eye:hover { color: var(--accent-strong, #2563eb); background: rgb(100 116 139 / 12%); }
+.instance-ip-eye:focus-visible { outline: 2px solid var(--accent-strong, #2563eb); outline-offset: 1px; }
+.instance-ip-copy[aria-label="已复制 IP"] { color: var(--status-success, #16a34a); }
 @media (max-width: 560px) {
   .instance-network-ip-row { flex-wrap: wrap; gap: 10px; margin-top: 10px; }
   .instance-network-ip-row .instance-spec-item { flex-basis: 100%; }

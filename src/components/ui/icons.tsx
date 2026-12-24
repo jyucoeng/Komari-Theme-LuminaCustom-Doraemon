@@ -254,6 +254,7 @@ export const Clock3 = createIcon(iconData.Clock3, "Clock3");
 export const Copy = createIcon(iconData.Copy, "Copy");
 export const Cpu = createIcon(iconData.Cpu, "Cpu");
 export const Database = createIcon(iconData.Database, "Database");
+export const Eye = createIcon(iconData.Eye, "Eye");
 export const EyeOff = createIcon(iconData.EyeOff, "EyeOff");
 export const Gauge = createIcon(iconData.Gauge, "Gauge");
 export const Globe = createIcon(iconData.Globe, "Globe");

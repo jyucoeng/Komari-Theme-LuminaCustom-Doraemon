@@ -13,12 +13,10 @@ import { formatRenewalPrice } from "@/utils/billing";
 import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/components/node/IpStackBadges";
 import { InstancePanel } from "./InstancePanel";
-// Doraemon 定制：打码开关复用图表区「断点连线」的滑动开关组件，样式统一。
-import { SwitchToggle } from "./ChartParts";
 import { AnimatedValue } from "@/components/ui/AnimatedValue";
 import { MetricGroup, MetricValue } from "@/components/ui/MetricValue";
 // Doraemon 定制 v1.0.6：详情块标题图标（状态/硬件/系统/网络）。
-import { Activity, Cpu, Monitor, Network } from "@/components/ui/icons";
+import { Activity, Check, Copy, Cpu, Eye, EyeOff, Monitor, Network } from "@/components/ui/icons";
 
 // Intl.DateTimeFormat 构造开销大，复用一个实例，别每次 metrics 更新都重建。
 // Doraemon 定制：最近更新/最后上报显示年月日时分秒，不只时分秒。
@@ -344,23 +342,66 @@ export function InstanceDetails({
               只有一个时占满整行，手机端 CSS 收成一列上下排。 */}
           {showIp && (
             <div className="instance-network-ip-row">
-              {meta.ipv4 && <SpecItem label="IPv4" value={<span className="instance-ip-value">{displayIp(meta.ipv4, maskOn)}</span>} />}
-              {meta.ipv6 && <SpecItem label="IPv6" value={<span className="instance-ip-value">{displayIp(meta.ipv6, maskOn)}</span>} />}
-              {/* Doraemon 定制：打码开关放 IP 行里面，价格/IP 同步打码，单节点独立；
-                  样式与「断点连线」一致，用滑动开关（轨道+滑块+开启/关闭）。 */}
-              <SwitchToggle
-                label="打码"
-                active={maskOn}
-                className="instance-ip-mask-toggle"
-                title="开启：价格与 IP 打码显示；关闭：明文显示。单节点独立，未单独设置时跟随主题设置。"
-                onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }}
-              />
+              {/* Doraemon 定制 v1.0.45：IP 显示/隐藏改眼睛图标按钮（睁眼=显示中、
+                  闭眼斜杠=已打码），IPv4/IPv6 两行各一个、共用同一 maskOn，
+                  价格/IP 同步打码、单节点独立、跟随主题设置默认，逻辑不变。 */}
+              {meta.ipv4 && <SpecItem label="IPv4" value={<IpEyeValue ip={meta.ipv4} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} />}
+              {meta.ipv6 && <SpecItem label="IPv6" value={<IpEyeValue ip={meta.ipv6} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} />}
             </div>
           )}
         </section>
         )}
       </div>
     </InstancePanel>
+  );
+}
+
+// Doraemon 定制 v1.0.45：IP 文本（蓝色等宽）+ 眼睛图标按钮，点击切换
+// 显示/隐藏；掩码状态与价格同步（同一 maskOn），按钮点击区 28px。
+function IpEyeValue({ ip, maskOn, onToggle }: { ip: string; maskOn: boolean; onToggle: () => void }) {
+  const EyeIcon = maskOn ? EyeOff : Eye;
+  const [copied, setCopied] = useState(false);
+  // Doraemon 定制 v1.0.45：复制按钮复制真实完整 IP（掩码状态下也一样），
+  // 成功后图标变对勾 1.5 秒反馈；剪贴板 API 不可用时走 textarea 兜底。
+  const copyIp = async () => {
+    try {
+      await navigator.clipboard.writeText(ip);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = ip;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <span className="instance-ip-wrap">
+      <span className="instance-ip-value">{displayIp(ip, maskOn)}</span>
+      <button
+        type="button"
+        className="instance-ip-eye"
+        aria-label={maskOn ? "显示 IP（价格同步显示）" : "隐藏 IP（价格同步打码）"}
+        aria-pressed={maskOn}
+        title={maskOn ? "点击显示 IP，价格同步显示。单节点独立，未单独设置时跟随主题设置。" : "点击隐藏 IP，价格同步打码。单节点独立，未单独设置时跟随主题设置。"}
+        onClick={onToggle}
+      >
+        <EyeIcon size={16} strokeWidth={2} aria-hidden />
+      </button>
+      <button
+        type="button"
+        className="instance-ip-eye instance-ip-copy"
+        aria-label={copied ? "已复制 IP" : "复制 IP"}
+        title={copied ? "已复制" : "复制完整 IP"}
+        onClick={() => void copyIp()}
+      >
+        {copied ? <Check size={16} strokeWidth={2.4} aria-hidden /> : <Copy size={15} strokeWidth={2} aria-hidden />}
+      </button>
+    </span>
   );
 }
 
