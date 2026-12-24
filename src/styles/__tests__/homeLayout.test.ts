@@ -67,7 +67,7 @@ describe("home responsive layout contracts", () => {
     expect(indexCss).toContain("max(var(--glass-overview-alpha), 26)");
     expect(indexCss).toContain("--surface-alpha: 35");
     expect(indexCss).toContain("--glass-overview-alpha: 30");
-    expect(indexCss).toContain("--glass-filter: blur(min(var(--glass-blur), 14px)) saturate(160%)");
+    expect(indexCss).toContain("--glass-filter: blur(min(var(--glass-blur), 10px)) saturate(140%)");
     expect(surfaceCss).toMatch(/data-appearance="dark"\] \.server-card,[\s\S]*?font-weight: 600/);
   });
 

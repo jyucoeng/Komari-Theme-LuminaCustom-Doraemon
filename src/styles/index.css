@@ -145,9 +145,9 @@
   /* Doraemon 定制：子块嵌在已模糊的卡内，再叠 backdrop 是重复合成（33 卡×多块），关掉只留底色描边成块。 */
   --glass-sub-filter: none;
   --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  /* v1.0.40 性能：桌面 blur 封顶 14px、饱和 160%——20px/180% 在 32 卡同屏滚动时
-     backdrop 重模糊成本陡增，14px over 背景图与 20px 肉眼几乎无差。设置值更小仍以设置为准。 */
-  --glass-filter: blur(min(var(--glass-blur), 14px)) saturate(160%);
+  /* v1.0.43 性能：桌面 blur 封顶 14→10px、饱和 160%→140%——32 卡 backdrop
+     合成是滚动长任务构成，10px over 背景图与 14px 差异很小。设置值更小仍以设置为准。 */
+  --glass-filter: blur(min(var(--glass-blur), 10px)) saturate(140%);
 
   font-family: var(--font-sans);
   font-synthesis: none;

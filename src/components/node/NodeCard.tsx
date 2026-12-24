@@ -204,7 +204,7 @@ export const NodeCard = memo(function NodeCard({
   );
 });
 
-function NodeCardHeader({
+const NodeCardHeader = memo(function NodeCardHeader({
   node,
   subtitle,
   osName,
@@ -283,7 +283,22 @@ function NodeCardHeader({
       </div>
     </header>
   );
-}
+}, (prev, next) =>
+  // v1.0.43 性能：头部只显示静态信息+在线天数，node 对象每 tick 换引用
+  // 不应带动整头重渲染；按实际显示字段比较。
+  prev.subtitle === next.subtitle &&
+  prev.osName === next.osName &&
+  prev.isOffline === next.isOffline &&
+  prev.lastSeen === next.lastSeen &&
+  prev.renewalPrice === next.renewalPrice &&
+  prev.uptime.value === next.uptime.value &&
+  prev.uptime.unit === next.uptime.unit &&
+  prev.node.uuid === next.node.uuid &&
+  prev.node.name === next.node.name &&
+  prev.node.region === next.node.region &&
+  prev.node.os === next.node.os &&
+  prev.node.ipv4 === next.node.ipv4 &&
+  prev.node.ipv6 === next.node.ipv6);
 
 function NodeMetricSection({
   node,
@@ -612,7 +627,7 @@ function PriceBadge({ renewalPrice }: { renewalPrice: string }) {
   );
 }
 
-function NodeCardFooter({ footerTags }: { footerTags: DisplayTag[] }) {
+const NodeCardFooter = memo(function NodeCardFooter({ footerTags }: { footerTags: DisplayTag[] }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [visibleTagCount, setVisibleTagCount] = useState(footerTags.length);
@@ -691,5 +706,8 @@ function NodeCardFooter({ footerTags }: { footerTags: DisplayTag[] }) {
       </div>
     </div>
   );
-}
-
+}, (prev, next) =>
+  // v1.0.43 性能：标签内容不变时跳过——否则每 tick 重渲染且
+  // useLayoutEffect 重新测量全部 chip 宽度（强制布局）。
+  prev.footerTags.length === next.footerTags.length &&
+  prev.footerTags.every((tag, i) => tag.label === next.footerTags[i].label && tag.color === next.footerTags[i].color));

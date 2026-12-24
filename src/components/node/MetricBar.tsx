@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import { clamp01, metricBarPaint } from "./nodeCardShared";
 import { AnimatedValue } from "@/components/ui/AnimatedValue";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
@@ -26,7 +26,7 @@ type MetricTrackStyle = CSSProperties & {
  * 大卡指标条：CSS 分段轨代替 canvas。
  * 视觉对齐小卡 CompactGauge（18 段 + hard-stop 填充），避免每卡再挂 4 块 canvas。
  */
-export function MetricBar({
+export const MetricBar = memo(function MetricBar({
   icon,
   label,
   labelNote,
@@ -89,4 +89,15 @@ export function MetricBar({
       />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.43 性能：按显示值比较——icon 元素每 tick 新建不参与比较，
+  // fraction 按 18 段量化后相同且文本/颜色不变时跳过重渲染。
+  prev.label === next.label &&
+  prev.labelNote === next.labelNote &&
+  prev.labelNoteTitle === next.labelNoteTitle &&
+  prev.valueText === next.valueText &&
+  prev.unit === next.unit &&
+  prev.detailText === next.detailText &&
+  prev.paint === next.paint &&
+  Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
+  (prev.fraction >= 0.9) === (next.fraction >= 0.9));

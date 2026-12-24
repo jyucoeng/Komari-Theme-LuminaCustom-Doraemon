@@ -309,8 +309,23 @@ export function fillRoundedRect(
 const pendingRedraws = new Map<() => void, number>();
 let redrawFrame: number | null = null;
 
+// v1.0.43 性能：滚动中暂停 canvas 重绘，停稳 150ms 后再画。柱条数据
+// ≥30s 才变，滚动时重绘纯属与 backdrop 合成抢主线程；位图本身
+// 滚动中照常显示，停稳后补画最新数据，视觉无差。
+let lastScrollAt = 0;
+let scrollListenerBound = false;
+function bindScrollListener() {
+  if (scrollListenerBound || typeof window === "undefined") return;
+  scrollListenerBound = true;
+  window.addEventListener("scroll", () => { lastScrollAt = performance.now(); }, { passive: true, capture: true });
+}
+
 function flushRedraws() {
   redrawFrame = null;
+  if (performance.now() - lastScrollAt < 150) {
+    redrawFrame = requestAnimationFrame(flushRedraws);
+    return;
+  }
   const deadline = performance.now() + 6;
   const draws = [...pendingRedraws.entries()]
     .sort((a, b) => a[1] - b[1])
@@ -326,6 +341,7 @@ function flushRedraws() {
 }
 
 function scheduleRedraw(fn: () => void, priority: number): () => void {
+  bindScrollListener();
   pendingRedraws.set(fn, priority);
   if (redrawFrame == null) {
     redrawFrame = requestAnimationFrame(flushRedraws);

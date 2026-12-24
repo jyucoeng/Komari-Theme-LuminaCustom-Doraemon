@@ -161,9 +161,10 @@ describe("motion tokens stay aligned with the JS constants", () => {
 
 describe("motion ownership and forbidden regressions", () => {
   it("keeps data motion consumption confined to AnimatedValue", () => {
-    expect(animatedValueSource).toMatch(
-      /const\s*\{\s*dataAnimations\s*\}\s*=\s*useMotionSettings\(\)/,
-    );
+    // v1.0.43 性能：数字滚动动画取消，AnimatedValue 不再消费 dataAnimations，
+    // 全仓不应再有组件订阅它（开关合并后只管图标动效）。
+    expect(animatedValueSource).not.toMatch(/useMotionSettings/);
+    expect(animatedValueSource).not.toMatch(/useState|useEffect|setTimeout/);
     expect(statusFlashHookSource).toMatch(
       /const\s*\{\s*iconAnimations\s*\}\s*=\s*useMotionSettings\(\)/,
     );
@@ -175,7 +176,7 @@ describe("motion ownership and forbidden regressions", () => {
     const directDataConsumers = productionSource.match(
       /\{\s*dataAnimations\s*\}\s*=\s*useMotionSettings\(\)/g,
     );
-    expect(directDataConsumers).toHaveLength(1);
+    expect(directDataConsumers).toBeNull();
   });
 
   it("keeps the route wrapper keyed only by pathname/search around all non-checking outcomes", () => {

@@ -546,14 +546,14 @@ export const WorldMapCard = memo(function WorldMapCard({
         // Doraemon 定制 v1.0.30：无精细轮廓的有节点国家（新补坐标的
         // 卢森堡/冰岛等）由本层承担整块高亮，不再只有发光点（选中不描边，靠点标记）。
         const regionClass = region && !WORLD_COUNTRY_PATHS[code]
-          ? ` is-region is-${region.state}${hoveredCode === code ? " is-hovered" : ""}${selectedRegion === code ? " is-selected" : ""}`
+          ? ` is-region is-${region.state}${selectedRegion === code ? " is-selected" : ""}`
           : "";
         return (
           <path
             key={`all-${code}`}
             data-map-code={code}
             d={d}
-            className={`world-map-country-all${hoveredCode === code && !region ? " is-hovered-unlit" : ""}${regionClass}`}
+            className={`world-map-country-all${regionClass}`}
             focusable="false"
             onMouseEnter={() => updateHovered(code)}
             onClick={(event) => {
@@ -565,7 +565,7 @@ export const WorldMapCard = memo(function WorldMapCard({
           </path>
         );
       }),
-    [regionByCode, hoveredCode, selectedRegion, toggleRegion, updateHovered, cancelPendingToggle],
+    [regionByCode, selectedRegion, toggleRegion, updateHovered, cancelPendingToggle],
   );
   // v1.0.32 第七轮：未点亮国家补 onClick 只显示信息不筛选——手机没有
   // 悬停，此前点按未点亮国家（全部国家层与港/澳/新补层）毫无反应，
@@ -580,7 +580,7 @@ export const WorldMapCard = memo(function WorldMapCard({
             key={`fine-unlit-${code}`}
             data-map-code={code}
             d={d}
-            className={`world-map-country-all${hoveredCode === code ? " is-hovered-unlit" : ""}`}
+            className="world-map-country-all"
             focusable="false"
             onMouseEnter={() => updateHovered(code)}
             onClick={(event) => { if (!isModifiedClick(event)) { cancelPendingToggle(); updateHovered(code); } }}
@@ -588,7 +588,7 @@ export const WorldMapCard = memo(function WorldMapCard({
             <title>{unlitTitle(code)}</title>
           </path>
         )),
-    [regionByCode, hoveredCode, updateHovered, cancelPendingToggle],
+    [regionByCode, updateHovered, cancelPendingToggle],
   );
   const regionCountryLayer = useMemo(
     () =>
@@ -598,7 +598,7 @@ export const WorldMapCard = memo(function WorldMapCard({
             key={`country-${r.code}`}
             data-map-code={r.code}
             d={WORLD_COUNTRY_PATHS[r.code]}
-            className={`world-map-country is-${r.state}${hoveredCode === r.code ? " is-hovered" : ""}${selectedRegion === r.code ? " is-selected" : ""}`}
+            className={`world-map-country is-${r.state}${selectedRegion === r.code ? " is-selected" : ""}`}
             focusable="false"
             onMouseEnter={() => updateHovered(r.code)}
             onClick={(event) => toggleRegion(r.code, event)}
@@ -607,8 +607,19 @@ export const WorldMapCard = memo(function WorldMapCard({
           </path>
         ) : null,
       ),
-    [regions, hoveredCode, selectedRegion, toggleRegion, updateHovered],
+    [regions, selectedRegion, toggleRegion, updateHovered],
   );
+  // v1.0.43 性能：国家 hover 高亮改直接切 DOM class，不再让 hoveredCode
+  // 进入三层路径 memo 的依赖——此前鼠标每跨一个国家就重建 173 条 path
+  // JSX 并整层 diff。信息块仍走 hoveredCode state（只重渲染小块）。
+  useEffect(() => {
+    const root = cardRef.current;
+    if (!root || !hoveredCode) return;
+    const cls = regionByCode.has(hoveredCode) ? "is-hovered" : "is-hovered-unlit";
+    const els = root.querySelectorAll(`path[data-map-code="${hoveredCode}"]`);
+    els.forEach((el) => el.classList.add(cls));
+    return () => els.forEach((el) => el.classList.remove(cls));
+  }, [hoveredCode, regionByCode, allCountryLayer, fineUnlitLayer, regionCountryLayer]);
   return (
     <article ref={cardRef} className={`overview-card world-map-card${hovered || hoveredUnlit ? " has-head-info" : ""}${mapVisible ? "" : " is-map-offscreen"}`} data-metric="world-map" aria-label="World Map">
       <div className="overview-card-head">
