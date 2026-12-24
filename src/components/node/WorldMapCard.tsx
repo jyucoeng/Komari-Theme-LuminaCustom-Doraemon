@@ -715,11 +715,11 @@ export const WorldMapCard = memo(function WorldMapCard({
               （高只有宽的 395/510）。位置仍按 y*stretchY 对齐拉高后的陆地。
               Doraemon 定制 v1.0.3：中国北京五角星（红星金边），在缩放组内
               随拖动/缩放变换；pointer-events none 不拦截国家点击筛选，
-              画在节点点之下不抢节点。 */}
+              画在节点点之下不抢节点。v1.0.45 星标外径 9→5.5（约六成），位置不变。 */}
           <g transform={`translate(${BEIJING_STAR.x} ${BEIJING_STAR.y * stretchY}) scale(${1 / zoom.k})`}>
             <polygon
               className="world-map-beijing-star"
-              points={starPoints(0, 0, 9, 3.6)}
+              points={starPoints(0, 0, 5.5, 2.2)}
               aria-hidden="true"
             />
           </g>

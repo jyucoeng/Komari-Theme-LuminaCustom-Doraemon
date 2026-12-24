@@ -1846,7 +1846,7 @@
 .world-map-point .world-map-halo, .world-map-point .world-map-ring { pointer-events: none; }
 /* Doraemon 定制 v1.0.3：北京五角星红星金边，浅色淡蓝陆地/深色藏青
    陆地都清晰；不拦截点击，国家筛选照常。 */
-.world-map-beijing-star { fill: #dc2626; stroke: #fbbf24; stroke-width: 1.2; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgb(220 38 38 / 55%)); }
+.world-map-beijing-star { fill: #dc2626; stroke: #fbbf24; stroke-width: 0.8; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 2px rgb(220 38 38 / 55%)); }
 :root[data-appearance="dark"] .world-map-beijing-star { fill: #ef4444; }
 .world-map-point .world-map-dot, .world-map-point .world-map-ring { transition: r 160ms ease; }
 .world-map-point.is-hovered .world-map-dot { filter: drop-shadow(0 0 6px rgb(245 158 11 / 95%)); } /* v1.0.33 第九轮：悬停半径改 JSX r 属性，CSS r 几何属性 Safari 不支持 */
