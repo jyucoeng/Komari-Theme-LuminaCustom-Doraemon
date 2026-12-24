@@ -461,11 +461,15 @@ describe("总览卡 参考站 加粗", () => {
     expect(gridSource).not.toContain("占累计");
     expect(gridSource).toContain('simpleCard("trafficUp", upValue, upUnit)');
     expect(gridSource).toContain('simpleCard("trafficDown", downValue, downUnit)');
-    // hover 照亮：总览卡与节点卡提亮+光晕+边框发光。
+    // hover 发光保留总览卡与详情块；只去掉节点卡整块照亮。
     expect(surfaceCss).toContain(":root .overview-card:hover");
-    expect(surfaceCss).toContain(":root .server-card:hover");
-    expect(surfaceCss).not.toContain("brightness(1.14)"); // hover 不改 backdrop，防长任务
+    expect(surfaceCss).toContain(":root .instance-bento-card:hover");
     expect(surfaceCss).toContain("0 0 24px rgba(255, 255, 255, 0.45)");
+    expect(surfaceCss).not.toContain(":root .server-card:hover");
+    expect(surfaceCss).not.toContain(":root .compact-node-card:hover");
+    expect(surfaceCss).not.toContain(":root .mini-node-card:hover");
+    expect(surfaceCss).not.toContain("brightness(1.14)");
+    expect(cardCss).not.toContain("0 0 24px rgba(255, 255, 255, 0.4)");
   });
 });
 

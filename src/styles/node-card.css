@@ -1134,35 +1134,17 @@ html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
     inset 0 0 0 1px color-mix(in srgb, var(--card-status-online-border) 45%, transparent),
     0 0 0 1px color-mix(in srgb, var(--card-status-online-border) 22%, transparent);
 }
-/* Doraemon 定制：在线卡 hover 边框略加深（仍是柔和绿），并保留 surface.css
-   的 hover 光晕；选择器权重高于 surface 的 hover 规则（含深色白框），
-   深色 hover 光晕单独换深色版。 */
+/* Doraemon 定制：在线卡 hover 边框略加深（仍是柔和绿），无整块发光。 */
 :root .server-card:not(.is-offline):hover,
 :root .compact-node-card:not(.is-offline):hover,
 :root .mini-node-card:not(.is-offline):hover {
   border-color: var(--card-status-online-border-hover);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 45%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 22%, transparent),
-    0 14px 42px rgba(31, 38, 135, 0.2),
-    0 0 24px rgba(255, 255, 255, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 22%, transparent);
 }
-:root[data-appearance="dark"] .server-card:not(.is-offline):hover,
-:root[data-appearance="dark"] .compact-node-card:not(.is-offline):hover,
-:root[data-appearance="dark"] .mini-node-card:not(.is-offline):hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 45%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--card-status-online-border-hover) 22%, transparent),
-    0 14px 42px rgba(0, 0, 0, 0.45),
-    0 0 24px rgba(255, 255, 255, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-/* Doraemon 定制：离线卡边框必须红色、不带绿——surface.css 的 hover 规则
-   （:root .server-card:hover，权重更高）会把边框染成在线绿，鼠标停在离线卡上
-   就出现绿框；这里选择器加 :root 并覆盖 hover（含深色 hover 的白框），
-   权重压过 hover 规则，离线卡任何状态都是柔和红框+红内描边，
-   柔和程度与在线绿一致，hover 略加深但不比在线更扎眼。 */
+/* Doraemon 定制：离线卡边框必须红色、不带绿，离线卡任何状态都是柔和红框
+   +红内描边，柔和程度与在线绿一致，hover 略加深但不比在线更扎眼，无整块发光。 */
 :root .server-card.is-offline,
 :root .compact-node-card.is-offline,
 :root .mini-node-card.is-offline {
@@ -1180,20 +1162,7 @@ html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
   border-color: var(--card-status-offline-border-hover);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 45%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 22%, transparent),
-    0 14px 42px rgba(31, 38, 135, 0.2),
-    0 0 24px rgba(255, 255, 255, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-:root[data-appearance="dark"] .server-card.is-offline:hover,
-:root[data-appearance="dark"] .compact-node-card.is-offline:hover,
-:root[data-appearance="dark"] .mini-node-card.is-offline:hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 45%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 22%, transparent),
-    0 14px 42px rgba(0, 0, 0, 0.45),
-    0 0 24px rgba(255, 255, 255, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 0 0 1px color-mix(in srgb, var(--card-status-offline-border-hover) 22%, transparent);
 }
 
 .offline-overlay {

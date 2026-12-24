@@ -1974,12 +1974,9 @@ body::after {
   font-weight: 600;
 }
 
-/* Doraemon 定制：总览卡/节点卡 hover 照亮（参考 参考站 鼠标放上去块被照亮）——
-   提亮背景 + backdrop brightness 光晕 + 边框发光，平滑过渡，不位移。 */
-:root .overview-card,
-:root .server-card,
-:root .compact-node-card,
-:root .mini-node-card {
+/* Doraemon 定制：总览卡 hover 照亮——提亮背景 + 光晕 + 边框发光，
+   平滑过渡，不位移。节点卡不做整块发光。 */
+:root .overview-card {
   transition:
     background 240ms ease,
     border-color 240ms ease,
@@ -1998,22 +1995,8 @@ body::after {
     0 14px 42px rgba(31, 38, 135, 0.2),
     0 0 24px rgba(255, 255, 255, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  /* Doraemon 定制：hover 不再改 backdrop-filter（整卡重新模糊是长任务来源），只提亮底色边框。 */
 }
-:root .server-card:hover,
-:root .compact-node-card:hover,
-:root .mini-node-card:hover {
-  background: color-mix(in srgb, white 16%, var(--glass-bg));
-  border-color: color-mix(in srgb, var(--status-success) 55%, rgba(255, 255, 255, 0.8));
-  box-shadow:
-    0 14px 42px rgba(31, 38, 135, 0.2),
-    0 0 24px rgba(255, 255, 255, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-:root[data-appearance="dark"] .overview-card:hover,
-:root[data-appearance="dark"] .server-card:hover,
-:root[data-appearance="dark"] .compact-node-card:hover,
-:root[data-appearance="dark"] .mini-node-card:hover {
+:root[data-appearance="dark"] .overview-card:hover {
   border-color: rgba(255, 255, 255, 0.38);
   box-shadow:
     0 14px 42px rgba(0, 0, 0, 0.45),
@@ -2114,8 +2097,7 @@ body::after {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  :root .overview-card:hover, :root .server-card:hover,
-  :root .compact-node-card:hover, :root .mini-node-card:hover {
+  :root .overview-card:hover {
     backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
   }
@@ -2271,7 +2253,7 @@ body::after {
   backdrop-filter: var(--glass-sub-filter);
   -webkit-backdrop-filter: var(--glass-sub-filter);
 }
-/* hover 照亮与首页卡一致：提亮+边框发光，不位移（去掉图表卡原抬升）。 */
+/* hover 照亮与总览卡一致：提亮+边框发光，不位移（去掉图表卡原抬升）。 */
 :root .instance-bento-card,
 :root .instance-chart-card {
   transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
