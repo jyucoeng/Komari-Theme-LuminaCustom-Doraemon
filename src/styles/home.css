@@ -1784,7 +1784,8 @@
 .world-map-country-all.is-region.is-hovered.is-unknown { fill: rgb(148 163 184 / 68%); }
 :root[data-appearance="dark"] .world-map-country-all.is-region.is-hovered.is-online { fill: rgb(34 197 94 / 85%); stroke: rgb(74 222 128 / 95%); }
 /* v1.0.36：选中国家不要深蓝描边——国家轮廓保持原配色，选中态
-   只靠节点点外环/圆点深蓝标记（见 .world-map-point.is-selected）。 */
+   只靠节点点外环/圆点标记（见 .world-map-point.is-selected，
+   v1.0.48 起外环改与节点同色系，不再深蓝）。 */
 /* Doraemon 定制：悬停发光点放大发光；左下角信息块显示国家与总节点数。 */
 .world-map-wrap { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* v1.0.30 第三轮：拖地图不选中标题文字、手机长按不弹系统菜单 */
 /* v1.0.30 第三轮：国界描边不随缩放膨胀（放大 4 倍描边仍细线，
@@ -1883,19 +1884,27 @@
 .world-map-point.is-offline .world-map-halo { fill: rgba(220, 38, 38, 0.32); }
 .world-map-point.is-unknown .world-map-dot { fill: #94a3b8; }
 .world-map-point.is-unknown .world-map-halo { fill: rgba(148, 163, 184, 0.3); animation: none; opacity: 0.35; } /* v1.0.33 第九轮：未知光晕不呼吸是静态实心盘，同停动画时降透明，不糊住邻国 */
-/* v1.0.30 第五轮：选中点外环也走深蓝——无国家轮廓的地区（欧盟/科索沃/
-   马耳他等）选中时只有圆点描边一圈，看不出选了谁；外环深蓝与胶囊选中态呼应。 */
-.world-map-point.is-selected .world-map-ring { stroke: #3053d6; stroke-width: 2.2; }
-/* v1.0.31 第六轮：节点点键盘焦点环——外环+圆点深蓝描边（SVG g 本身
-   outline 已关，不画包围盒蓝框），键盘 Tab 到哪个点一眼可见。 */
-.world-map-point:focus-visible .world-map-ring { stroke: #3053d6; stroke-width: 2.4; }
-.world-map-point:focus-visible .world-map-dot { stroke: #3053d6; stroke-width: 2.5; }
+/* v1.0.48：选中点外环不用深蓝（深色地图上太突兀）——改与节点
+   同色系：在线琥珀实色加粗发光、离线红、未知灰，圆点白描边
+   加粗（audit-fixes.css），无国家轮廓的地区也看得出选了谁。 */
+.world-map-point.is-selected .world-map-ring { stroke: #f59e0b; stroke-width: 2.6; filter: drop-shadow(0 0 5px rgb(245 158 11 / 80%)); }
+.world-map-point.is-selected.is-offline .world-map-ring { stroke: #ef4444; filter: drop-shadow(0 0 5px rgb(220 38 38 / 80%)); }
+.world-map-point.is-selected.is-unknown .world-map-ring { stroke: #94a3b8; filter: drop-shadow(0 0 5px rgb(148 163 184 / 80%)); }
+/* v1.0.31 第六轮：节点点键盘焦点环——外环+圆点描边（SVG g 本身
+   outline 已关，不画包围盒蓝框），键盘 Tab 到哪个点一眼可见；
+   v1.0.48 同选中态改同色系加粗发光，不再深蓝。 */
+.world-map-point:focus-visible .world-map-ring { stroke: #f59e0b; stroke-width: 2.8; filter: drop-shadow(0 0 5px rgb(245 158 11 / 85%)); }
+.world-map-point:focus-visible.is-offline .world-map-ring { stroke: #ef4444; filter: drop-shadow(0 0 5px rgb(220 38 38 / 85%)); }
+.world-map-point:focus-visible.is-unknown .world-map-ring { stroke: #94a3b8; filter: drop-shadow(0 0 5px rgb(148 163 184 / 85%)); }
+.world-map-point:focus-visible .world-map-dot { stroke: #ffffff; stroke-width: 2.5; }
 /* v1.0.32 第七轮：悬停/选中/聚焦点的置顶描边层不接指针（点击/悬停
-   仍落到下方节点点与国家轮廓），键盘聚焦环走 is-focused 深蓝描边，
+   仍落到下方节点点与国家轮廓），键盘聚焦环走 is-focused 描边，
    与 :focus-visible 同色——overlay 盖在原点之上，焦点环才不被邻点压住。 */
 .world-map-point-overlay { pointer-events: none; }
-.world-map-point-overlay.is-focused .world-map-ring { stroke: #3053d6; stroke-width: 2.4; }
-.world-map-point-overlay.is-focused .world-map-dot { stroke: #3053d6; stroke-width: 2.5; }
+.world-map-point-overlay.is-focused .world-map-ring { stroke: #f59e0b; stroke-width: 2.8; filter: drop-shadow(0 0 5px rgb(245 158 11 / 85%)); }
+.world-map-point-overlay.is-focused.is-offline .world-map-ring { stroke: #ef4444; filter: drop-shadow(0 0 5px rgb(220 38 38 / 85%)); }
+.world-map-point-overlay.is-focused.is-unknown .world-map-ring { stroke: #94a3b8; filter: drop-shadow(0 0 5px rgb(148 163 184 / 85%)); }
+.world-map-point-overlay.is-focused .world-map-dot { stroke: #ffffff; stroke-width: 2.5; }
 @keyframes world-map-pulse { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
 /* v1.0.30 第五轮：系统减少动态时国家/圆点/按钮过渡一并停（此前只停光晕）。 */
 @media (prefers-reduced-motion: reduce) {

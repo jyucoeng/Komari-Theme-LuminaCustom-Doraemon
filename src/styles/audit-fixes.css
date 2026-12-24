@@ -414,9 +414,10 @@
 /* ── 第三轮审计 ── */
 /* 2 地图选中国家：v1.0.36 起国家轮廓不要深蓝描边（此前选中整块
    深蓝描边 1.6，浅/深两套规则一并去掉），选中态只靠节点点外环/
-   圆点深蓝标记；拖动跟手靠 CTM 换算（代码）。 */
+   圆点标记；v1.0.48 外环改同色系（home.css）、圆点改白描边
+   加粗，不再深蓝；拖动跟手靠 CTM 换算（代码）。 */
 :root .world-map-point.is-selected .world-map-dot {
-  stroke: #3053d6;
+  stroke: #ffffff;
   stroke-width: 2.5;
 }
 :root .world-map-svg {

@@ -166,10 +166,11 @@ describe("v1.0.1 第三轮审计修", () => {
     expect(mapSource).toContain("toggleRegion");
     expect(mapSource).toContain('selectedRegion === code ? "__all__" : code');
     expect(mapSource).toContain("getScreenCTM");
-    // v1.0.36：选中国家不要深蓝描边，只靠节点点深蓝标记。
+    // v1.0.36：选中国家不要深蓝描边；v1.0.48 节点点标记也去深蓝（外环同色系、圆点白描边）。
     expect(auditCss).not.toContain(".world-map-country.is-selected");
     expect(homeCss).not.toContain(".world-map-country-all.is-region.is-selected {");
     expect(auditCss).toContain(":root .world-map-point.is-selected .world-map-dot");
+    expect(auditCss).not.toMatch(/world-map-point\.is-selected \.world-map-dot \{[^}]*#3053d6/);
   });
 
   it("详情图表悬停不联动（无 cursor.sync）", () => {

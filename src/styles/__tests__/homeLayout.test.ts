@@ -215,10 +215,13 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain('className="world-map-zoom-controls" onMouseEnter={() => updateHovered(null)}');
     expect(worldMapSource.match(/onMouseLeave/g)).toHaveLength(1); // 只剩 wrap 一处
     expect(worldMapSource).toContain('r={isMobileMap ? 20 : 8.5} className="world-map-hit"');
-    // v1.0.30 第五轮：窄桌面按钮横排不压阿拉斯加、选中外环深蓝、
+    // v1.0.30 第五轮：窄桌面按钮横排不压阿拉斯加、选中外环同色系（v1.0.48）、
     // 减少动态停过渡、双击缩放、双指都 capture、滚动刷新悬停、轮廓层 memo。
     expect(homeCss).toContain("@media (min-width: 561px) and (max-width: 860px)"); // v1.0.31 第六轮横排档扩到 860，681–860 竖排栈顶压阿拉斯加
-    expect(homeCss).toContain(".world-map-point.is-selected .world-map-ring { stroke: #3053d6;");
+    expect(homeCss).toContain(".world-map-point.is-selected .world-map-ring { stroke: #f59e0b;"); // v1.0.48 选中外环同色系，不再深蓝
+    expect(homeCss).toContain(".world-map-point.is-selected.is-offline .world-map-ring { stroke: #ef4444;");
+    expect(homeCss).toContain(".world-map-point.is-selected.is-unknown .world-map-ring { stroke: #94a3b8;");
+    expect(homeCss).not.toContain(".world-map-point.is-selected .world-map-ring { stroke: #3053d6;");
     expect(homeCss).toContain("@media (prefers-reduced-motion: reduce)");
     expect(worldMapSource).toContain("onDoubleClick");
     expect(worldMapSource).toContain("for (const pointerId of pointersRef.current.keys())");
@@ -235,7 +238,8 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain("Math.min(1.5, Math.max(1 / 1.5,");
     expect(worldMapSource).not.toContain('aria-live="polite"');
     expect(worldMapSource).toContain('regionCount === 1 ? "region" : "regions"');
-    expect(homeCss).toContain(".world-map-point:focus-visible .world-map-ring { stroke: #3053d6;");
+    expect(homeCss).toContain(".world-map-point:focus-visible .world-map-ring { stroke: #f59e0b;"); // v1.0.48 焦点环同色系
+    expect(homeCss).not.toContain(".world-map-point:focus-visible .world-map-ring { stroke: #3053d6;");
     // v1.0.32 第七轮：未点亮点按显示信息、待定筛选外部取消/连点替换、
     // 旧鼠标坐标不复活悬停、节点点 DOM 顺序稳定+overlay 置顶描边、
     // 键盘即时筛选不重复触发、缩放按钮上滚轮转发缩放地图。
@@ -248,7 +252,8 @@ describe("home responsive layout contracts", () => {
     expect(worldMapSource).toContain("if (!event.repeat) toggleRegion(r.code, undefined, true);");
     expect(worldMapSource).toContain('controls?.addEventListener("wheel", onWheel, { passive: false });');
     expect(homeCss).toContain(".world-map-point-overlay { pointer-events: none; }");
-    expect(homeCss).toContain(".world-map-point-overlay.is-focused .world-map-ring { stroke: #3053d6;");
+    expect(homeCss).toContain(".world-map-point-overlay.is-focused .world-map-ring { stroke: #f59e0b;"); // v1.0.48 overlay 焦点环同色系
+    expect(homeCss).not.toContain(".world-map-point-overlay.is-focused .world-map-ring { stroke: #3053d6;");
     // v1.0.32 第八轮：键盘聚焦视口外点平移进来、聚焦地区消失清幽灵
     // 焦点环、缩放/拖动取消待定筛选、窗口回焦恢复焦点信息、悬停
     // 刷新 rAF 合并、未知悬停灰光晕、缩放钮热区外扩、手机命中圈放大。
