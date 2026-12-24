@@ -54,8 +54,10 @@ type DisplayTag = { label: string; color: string };
 
 export const NodeCard = memo(function NodeCard({
   uuid,
+  live = true,
 }: {
   uuid: string;
+  live?: boolean;
 }) {
   // 外观或自定义配色变化时重绘 canvas 进度条（含离线静态卡）。
   const redrawKey = useCanvasRedrawKey();
@@ -68,6 +70,7 @@ export const NodeCard = memo(function NodeCard({
     isMobileCard
       ? Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_COMPACT_MAX)
       : themeSettings.pingBarBucketCount,
+    live,
   );
   const [hoveredLatencyIndex, setHoveredLatencyIndex] = useState<number | null>(null);
   const [hoveredLossIndex, setHoveredLossIndex] = useState<number | null>(null);

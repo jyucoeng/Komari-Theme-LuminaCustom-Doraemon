@@ -77,8 +77,27 @@ function applyRealtimePing(
   };
 }
 
-export function useNodeCardModel(uuid: string, pingBucketCount?: number) {
-  const { meta, metrics, trafficTrend } = useNodeCardSnapshots(uuid);
+// Doraemon 定制 v1.0.40 性能：桶只取决于 overview 样本（~60s 刷新），
+// 不随每 2s 实时数值变化。按原始 item 引用缓存桶数组，避免每 tick
+// 32 卡 × 最多 3 条序列全量重建桶（样本遍历+聚合）。
+const bucketCache = new WeakMap<PingOverviewItem, Map<number, PingOverviewBucket[]>>();
+function cachedBuckets(item: PingOverviewItem, count?: number): PingOverviewBucket[] {
+  const key = count ?? -1;
+  let byCount = bucketCache.get(item);
+  if (!byCount) {
+    byCount = new Map();
+    bucketCache.set(item, byCount);
+  }
+  let buckets = byCount.get(key);
+  if (!buckets) {
+    buckets = buildPingBuckets(item, count);
+    byCount.set(key, buckets);
+  }
+  return buckets;
+}
+
+export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = true) {
+  const { meta, metrics, trafficTrend } = useNodeCardSnapshots(uuid, live);
   const pingList = useNodePingOverviewList(uuid);
   const { showCardGroup, maskPriceIp } = useThemeSettings();
   // Doraemon 定制：价格打码跟随设置/页面开关同步。
@@ -131,21 +150,31 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number) {
     // Doraemon 定制：候选任务可达 9 条（ICMP/TCP/TCPv6 三网），先合并
     // 实时数据，再按运营商选有有效样本的最多 3 条展示——不能 ICMP 的
     // 节点靠 TCP 任务出数，纯 IPv6 靠 TCPv6，全丢的保留一条空着。
-    const candidates = pingList.map((item) => applyRealtimePing(item, metrics));
+    const candidates = pingList.map((item) => ({
+      source: item,
+      item: applyRealtimePing(item, metrics),
+    }));
     // 无任何绑定任务时保留一条空壳序列，卡片解构 pingSeries[0] 不崩。
-    const selected =
-      candidates.length > 0 ? selectDisplayPingItems(candidates) : [EMPTY_PING];
+    const selectedItems =
+      candidates.length > 0
+        ? selectDisplayPingItems(candidates.map((c) => c.item))
+        : [EMPTY_PING];
+    const sourceByItem = new Map(candidates.map((c) => [c.item, c.source]));
+    const selected = selectedItems.map((item) => ({
+      item,
+      source: sourceByItem.get(item) ?? item,
+    }));
 
     // 绑了任务但后端那个任务没覆盖这个节点时只会拿到空壳，卡片上就是个「--ms」噪声标签。
     // 整条丢掉；判据见 hasPingSeriesData（是「没有数据」而不是「值为 0」）。
-    const withData = selected.filter((item) => hasPingSeriesData(item));
+    const withData = selected.filter(({ item }) => hasPingSeriesData(item));
     // 全空时保留主任务：卡片仍要有 延迟/丢包 块可画（显示「无样本」），与单任务档一致。
     const visible = withData.length > 0 ? withData : selected.slice(0, 1);
     const multi = visible.length > 1;
 
-    return visible.map((item) => {
+    return visible.map(({ item, source }) => {
       const carrier = classifyPingCarrier(item.taskName, item.taskTarget);
-      const buckets = buildPingBuckets(item, pingBucketCount);
+      const buckets = cachedBuckets(source, pingBucketCount);
       // v1.0.5：窗口内无样本时后端可能给 loss=100，不能当真丢包显示，
       // 置空走「-- 无样本」；有样本全失败仍是真 100%。
       const hasSamples = buckets.some((bucket) => bucket.total > 0);

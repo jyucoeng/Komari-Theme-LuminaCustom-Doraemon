@@ -581,14 +581,14 @@ const MiniHealth = memo(function MiniHealth({
   );
 });
 
-export const MiniNodeCard = memo(function MiniNodeCard({ uuid }: { uuid: string }) {
+export const MiniNodeCard = memo(function MiniNodeCard({ uuid, live = true }: { uuid: string; live?: boolean }) {
   const { resolvedAppearance } = usePreferences();
   const themeSettings = useThemeSettings();
   // Doraemon 定制：TCP/UDP 连接行与大卡统一，同一开关控制，放在延迟区上方。
   const showConnections = themeSettings.isReady && themeSettings.showConnections;
   const redrawKey = useCanvasRedrawKey();
   // 桶数跟随设置，mini 上限 12 保柱宽真 7px。
-  const model = useNodeCardModel(uuid, Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_MINI_MAX));
+  const model = useNodeCardModel(uuid, Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_MINI_MAX), live);
   // 多任务时选中的任务序号。任务数变化(改绑定)后可能越界,取用处再夹一次。
   const [activePingIndex, setActivePingIndex] = useState(0);
   // 骨架分支之前调用(hook 数量恒定):数据未就位时传 null,不会播闪烁。

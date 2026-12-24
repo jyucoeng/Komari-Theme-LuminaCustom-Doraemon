@@ -62,12 +62,12 @@ describe("home responsive layout contracts", () => {
   });
 
   it("dark glass ultra-transparent floors 32/26, defaults 35/30", () => {
-    // Doraemon 定制 v1.0.6：深色下限 32/26，默认 35/30，blur20 saturate180。
+    // Doraemon 定制 v1.0.6：深色下限 32/26，默认 35/30；v1.0.40 性能封顶 blur14 saturate160。
     expect(indexCss).toContain("max(var(--surface-alpha), 32)");
     expect(indexCss).toContain("max(var(--glass-overview-alpha), 26)");
     expect(indexCss).toContain("--surface-alpha: 35");
     expect(indexCss).toContain("--glass-overview-alpha: 30");
-    expect(indexCss).toContain("--glass-filter: blur(var(--glass-blur)) saturate(180%)");
+    expect(indexCss).toContain("--glass-filter: blur(min(var(--glass-blur), 14px)) saturate(160%)");
     expect(surfaceCss).toMatch(/data-appearance="dark"\] \.server-card,[\s\S]*?font-weight: 600/);
   });
 

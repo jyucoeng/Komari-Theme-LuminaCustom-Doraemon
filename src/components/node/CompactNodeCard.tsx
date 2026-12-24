@@ -667,12 +667,14 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
 
 export const CompactNodeCard = memo(function CompactNodeCard({
   uuid,
+  live = true,
 }: {
   uuid: string;
+  live?: boolean;
 }) {
   const themeSettings = useThemeSettings();
   // 桶数跟随设置，小视图上限 16 保柱宽真 7px。
-  const model = useNodeCardModel(uuid, Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_COMPACT_MAX));
+  const model = useNodeCardModel(uuid, Math.min(themeSettings.pingBarBucketCount, PING_BAR_COUNT_COMPACT_MAX), live);
   const redrawKey = useCanvasRedrawKey();
   // 多任务时选中的任务序号。任务数变化(改绑定)后可能越界,取用处再夹一次。
   const [activePingIndex, setActivePingIndex] = useState(0);

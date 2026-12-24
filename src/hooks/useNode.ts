@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import {
   retainStore,
   getAllNodeMetaSnapshot,
@@ -71,21 +71,42 @@ export function useNodeTrafficTrend(
 
 function useNodeTrafficTrendSnapshot(
   uuid: string,
+  enabled = true,
 ): { up: TrafficTrendSample[]; down: TrafficTrendSample[] } {
   const subscribe = useCallback(
-    (callback: () => void) => subscribeToNodeTrafficTrend(uuid, callback),
-    [uuid],
+    (callback: () => void) =>
+      enabled ? subscribeToNodeTrafficTrend(uuid, callback) : noopUnsubscribe,
+    [uuid, enabled],
   );
-  const getSnapshot = useCallback(() => getNodeTrafficTrendSnapshot(uuid), [uuid]);
+  const getSnapshot = useCallback(
+    () => (enabled ? getNodeTrafficTrendSnapshot(uuid) : EMPTY_TREND),
+    [uuid, enabled],
+  );
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-export function useNodeCardSnapshots(uuid: string) {
+const EMPTY_TREND: { up: TrafficTrendSample[]; down: TrafficTrendSample[] } = {
+  up: [],
+  down: [],
+};
+
+export function useNodeCardSnapshots(uuid: string, live = true) {
   useEnsured();
+  // Doraemon 定制 v1.0.40 性能：屏外卡 live=false 时暂停 metrics/trend 订阅，
+  // 返回冻结的最后快照（不闪骨架）；滚近恢复订阅即拿最新值。
+  const metricsLive = useNodeMetricsSnapshot(uuid, live);
+  const trendLive = useNodeTrafficTrendSnapshot(uuid, live);
+  const frozenRef = useRef<{ metrics: NodeMetrics | undefined; trend: { up: TrafficTrendSample[]; down: TrafficTrendSample[] } }>({
+    metrics: undefined,
+    trend: trendLive,
+  });
+  if (live) {
+    frozenRef.current = { metrics: metricsLive, trend: trendLive };
+  }
   return {
     meta: useNodeMetaSnapshot(uuid),
-    metrics: useNodeMetricsSnapshot(uuid),
-    trafficTrend: useNodeTrafficTrendSnapshot(uuid),
+    metrics: live ? metricsLive : frozenRef.current.metrics,
+    trafficTrend: live ? trendLive : frozenRef.current.trend,
   };
 }
 

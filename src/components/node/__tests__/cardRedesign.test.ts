@@ -134,6 +134,10 @@ describe("参考站 卡片重做", () => {
     expect(canvasStripSource).toContain(".slice(0, 8)");
     expect(canvasStripSource).toContain("Math.min(devicePixelRatio, 1.5)");
     expect(indexCss).toContain("--glass-sub-filter: none;");
+    // v1.0.40 性能：时钟隔离小组件、屏外卡冻结订阅、ping 桶缓存、玻璃封顶。
+    expect(gridSource).toContain("function OverviewClockCard");
+    expect(gridSource).toContain('rootMargin: "800px 0px"');
+    expect(gridSource).toContain("live={live}");
     expect(cardCss).toMatch(/\.server-connections-line \{[^}]*border-top: 1px solid var\(--hairline\)/);
     // TCP 行上方只一条横线：大卡分区通用分隔线不得再叠一条（权重压过），
     // mini 三网胶囊上方也不重复画线。

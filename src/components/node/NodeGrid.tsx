@@ -1,11 +1,13 @@
 import {
   lazy,
+  memo,
   Suspense,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type ComponentType,
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
@@ -392,6 +394,38 @@ function HomeOverviewLive({
   );
 }
 
+// Doraemon 定制 v1.0.40 性能：时钟独立成小组件每秒自刷，避免 HomeOverviewCards
+// 每秒整区重渲染（九卡 JSX 重建 + 地图 props 比对）。视觉不变。
+function OverviewClockCard({
+  title,
+  valueColor,
+}: {
+  title: string;
+  valueColor?: string;
+}) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const clockText = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const dateText = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} 星期${"日一二三四五六"[now.getDay()]}`;
+  const TimeIcon = OVERVIEW_CARD_ICONS.time;
+  return (
+    <article className="overview-card" data-metric="time">
+      <div className="overview-card-head">
+        <span className="overview-card-label">{title}</span>
+        <span className="overview-card-icon" aria-hidden><TimeIcon size={18} /></span>
+      </div>
+      <div className="overview-card-main">
+        <p className="overview-card-value tabular" style={valueColor ? { color: valueColor } : undefined}>{clockText}</p>
+      </div>
+      <div className="overview-card-footer"><p className="overview-card-sub">{dateText}</p></div>
+    </article>
+  );
+}
+
 function HomeOverviewCards({
   overview,
   dense,
@@ -447,23 +481,12 @@ function HomeOverviewCards({
     [hoveredCard, nodes, nameByUuid],
   );
 
-  // Doraemon 定制：当前时间卡实时时钟，每秒刷新。
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const clockText = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  const dateText = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} 星期${"日一二三四五六"[now.getDay()]}`;
-
   // Doraemon 定制：9 小卡里数值型卡共用同一骨架（标题/图标/数值/副行），
   // 显隐、顺序、标题读 overviewCards 设置，数值颜色九卡共用。
   const simpleCard = (
     key: "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes",
     value: string,
     unit: string,
-    // Doraemon 定制：第二行上传/下载不带第三行小字，sub 可省略。
     sub?: string,
   ) => {
     const CardIcon = OVERVIEW_CARD_ICONS[key];
@@ -486,22 +509,10 @@ function HomeOverviewCards({
   const [upValue, upUnit] = formatOverviewBytes(overview.trafficUp).split(" ");
   const [downValue, downUnit] = formatOverviewBytes(overview.trafficDown).split(" ");
 
-  const TimeIcon = OVERVIEW_CARD_ICONS.time;
   const OnlineIcon = OVERVIEW_CARD_ICONS.online;
   const TrafficIcon = OVERVIEW_CARD_ICONS.traffic;
   const cards = {
-    time: (
-      <article className="overview-card" data-metric="time">
-        <div className="overview-card-head">
-          <span className="overview-card-label">{overviewCards.time.title}</span>
-          <span className="overview-card-icon" aria-hidden><TimeIcon size={18} /></span>
-        </div>
-        <div className="overview-card-main">
-          <p className="overview-card-value tabular" style={overviewValueColor ? { color: overviewValueColor } : undefined}>{clockText}</p>
-        </div>
-        <div className="overview-card-footer"><p className="overview-card-sub">{dateText}</p></div>
-      </article>
-    ),
+    time: <OverviewClockCard title={overviewCards.time.title} valueColor={overviewValueColor} />,
     online: (
       <article className="overview-card" data-metric="online">
         <div className="overview-card-head">
@@ -674,12 +685,28 @@ function BackToTopButton() {
   const [atTop, setAtTop] = useState(true);
   const [scrollable, setScrollable] = useState(false);
   useEffect(() => {
-    const onScroll = () => {
+    // v1.0.40 性能：scroll/RO 高频触发，rAF 合并且只在状态翻转时 setState，
+    // 避免滚动中反复读 scrollHeight 强制布局。
+    let frame: number | null = null;
+    let lastScrollable = false;
+    let lastAtTop = true;
+    const measure = () => {
+      frame = null;
       const scroller = document.scrollingElement ?? document.documentElement;
       const max = scroller.scrollHeight - window.innerHeight;
-      setScrollable(max > window.innerHeight * 0.5);
-      // 顶部附近（含平滑滚动途中未过半屏）朝下，过半屏朝上。
-      setAtTop(scroller.scrollTop < window.innerHeight * 0.5);
+      const nextScrollable = max > window.innerHeight * 0.5;
+      const nextAtTop = scroller.scrollTop < window.innerHeight * 0.5;
+      if (nextScrollable !== lastScrollable) {
+        lastScrollable = nextScrollable;
+        setScrollable(nextScrollable);
+      }
+      if (nextAtTop !== lastAtTop) {
+        lastAtTop = nextAtTop;
+        setAtTop(nextAtTop);
+      }
+    };
+    const onScroll = () => {
+      if (frame == null) frame = requestAnimationFrame(measure);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -691,6 +718,7 @@ function BackToTopButton() {
     ro?.observe(document.documentElement);
     ro?.observe(document.body);
     return () => {
+      if (frame != null) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", onScroll);
@@ -848,6 +876,54 @@ function HomeLoadingSkeleton({ siteName }: { siteName: string }) {
     </div>
   );
 }
+
+// Doraemon 定制 v1.0.40 性能：屏外卡冻结实时订阅。32 张卡每 2s 全量重渲染
+// 是长任务主源之一；离视口 800px 外的卡暂停 metrics 订阅、保留最后快照，
+// 滚近再恢复（rootMargin 预热，滚到时已是最新数据）。共享一个 IO。
+type LiveListener = (live: boolean) => void;
+const liveListeners = new Map<Element, LiveListener>();
+let sharedLiveObserver: IntersectionObserver | null = null;
+function subscribeCardLive(element: HTMLElement, listener: LiveListener) {
+  if (typeof IntersectionObserver === "undefined") {
+    listener(true);
+    return () => undefined;
+  }
+  sharedLiveObserver ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) liveListeners.get(entry.target)?.(entry.isIntersecting);
+    },
+    { rootMargin: "800px 0px" },
+  );
+  liveListeners.set(element, listener);
+  sharedLiveObserver.observe(element);
+  return () => {
+    liveListeners.delete(element);
+    sharedLiveObserver?.unobserve(element);
+  };
+}
+
+const CardSlot = memo(function CardSlot({
+  uuid,
+  Card,
+}: {
+  uuid: string;
+  Card: ComponentType<{ uuid: string; live?: boolean }>;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(true);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    return subscribeCardLive(element, setLive);
+  }, []);
+  return (
+    <div ref={ref} className="min-w-0" data-flip-id={uuid}>
+      <Suspense fallback={<NodeCardSkeleton />}>
+        <Card uuid={uuid} live={live} />
+      </Suspense>
+    </div>
+  );
+});
 
 export function NodeGrid() {
   const queryClient = useQueryClient();
@@ -1094,13 +1170,7 @@ export function NodeGrid() {
   const cards = useMemo(() => {
     if (mode === "list") return null;
     const Card = mode === "mini" ? MiniNodeCard : mode === "compact" ? CompactNodeCard : NodeCard;
-    return orderedUuids.map((uuid) => (
-      <div key={uuid} className="min-w-0" data-flip-id={uuid}>
-        <Suspense fallback={<NodeCardSkeleton />}>
-          <Card uuid={uuid} />
-        </Suspense>
-      </div>
-    ));
+    return orderedUuids.map((uuid) => <CardSlot key={uuid} uuid={uuid} Card={Card} />);
   }, [orderedUuids, mode]);
   const contentRevision = `${selectedGroup}${UUID_KEY_SEPARATOR}${selectedRegion}`;
   // Doraemon 定制：清空全部筛选 = 分组+地区+状态+搜索+快速/字段条件全清。
