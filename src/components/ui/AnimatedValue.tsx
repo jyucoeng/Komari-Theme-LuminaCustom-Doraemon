@@ -78,6 +78,12 @@ function canAnimate(node: Element | null) {
 
 const ROLL_ANIMATION_FALLBACK_MS = 420;
 
+// v1.0.41 性能：同屏数字滚动动画并发上限。32 卡每 tick 数十个数值同时滚动，
+// 每帧数十层 transform/opacity 合成是长任务来源之一；超限的直接显示新值，
+// 视觉上只是少几个数字在滚，数值本身始终准确。
+const MAX_CONCURRENT_ROLLS = 24;
+let activeRolls = 0;
+
 /** A direction-aware, interruption-friendly rolling transition for changed text only. */
 export const AnimatedValue = memo(function AnimatedValue({
   text,
@@ -92,6 +98,8 @@ export const AnimatedValue = memo(function AnimatedValue({
   const hostRef = useRef<HTMLSpanElement | null>(null);
   const renderedTextRef = useRef(text);
   const timerRef = useRef<number | null>(null);
+  const countedRef = useRef(false);
+  const releaseRoll = () => { if (countedRef.current) { countedRef.current = false; activeRolls = Math.max(0, activeRolls - 1); } };
   const [transition, setTransition] = useState<Transition | null>(null);
 
   useEffect(() => {
@@ -108,13 +116,16 @@ export const AnimatedValue = memo(function AnimatedValue({
     const previous = renderedTextRef.current;
     renderedTextRef.current = text;
     if (timerRef.current != null) window.clearTimeout(timerRef.current);
+    releaseRoll();
 
-    if (previous === text || !dataAnimations || !canAnimate(hostRef.current)) {
+    if (previous === text || !dataAnimations || !canAnimate(hostRef.current) || activeRolls >= MAX_CONCURRENT_ROLLS) {
       timerRef.current = null;
       setTransition(null);
       return;
     }
 
+    activeRolls += 1;
+    countedRef.current = true;
     const diff = diffText(previous, text);
     setTransition((current) => ({
       ...diff,
@@ -123,6 +134,7 @@ export const AnimatedValue = memo(function AnimatedValue({
     }));
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
+      releaseRoll();
       setTransition(null);
     }, ROLL_ANIMATION_FALLBACK_MS);
   }, [dataAnimations, text]);
@@ -130,6 +142,7 @@ export const AnimatedValue = memo(function AnimatedValue({
   useEffect(
     () => () => {
       if (timerRef.current != null) window.clearTimeout(timerRef.current);
+      releaseRoll();
     },
     [],
   );
@@ -146,6 +159,7 @@ export const AnimatedValue = memo(function AnimatedValue({
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    releaseRoll();
     setTransition((current) => current?.revision === revision ? null : current);
   };
 

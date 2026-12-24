@@ -2,11 +2,14 @@
    色块形状与真实卡片各区块一一对应,避免数据到达时布局跳动。 */
 
 @keyframes skeleton-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
+  /* v1.0.41 性能：原 background-position 扫光每帧重绘渐变（数百块骨架时
+     长任务主源）；改 opacity 脉冲走合成层，视觉仍是呼吸式加载暗示。 */
+  0%,
   100% {
-    background-position: 200% 0;
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

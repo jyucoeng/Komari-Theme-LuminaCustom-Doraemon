@@ -31,6 +31,13 @@ async function bootstrap() {
     installDevMockApi();
   }
 
+  // TEMP-PERF-PROBE 临时探针：仅 ?perf=1 时动态加载，优化验证后连同
+  // src/dev/perfProbe.ts 一起删除。不带参数完全不运行。
+  if (new URLSearchParams(window.location.search).get("perf") === "1") {
+    const { startPerfProbe } = await import("./dev/perfProbe");
+    startPerfProbe();
+  }
+
   createRoot(root).render(
     <StrictMode>
       <App />

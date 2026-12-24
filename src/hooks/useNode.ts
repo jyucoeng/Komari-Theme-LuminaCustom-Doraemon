@@ -103,10 +103,14 @@ export function useNodeCardSnapshots(uuid: string, live = true) {
   if (live) {
     frozenRef.current = { metrics: metricsLive, trend: trendLive };
   }
+  // v1.0.41 性能修复：屏外卡若从未 live 过（首屏外），冻结快照为空会让卡片
+  // 一直停在骨架屏——32 卡 × ~17 块 shimmer 无限动画常驻绘制，是 v1.0.40
+  // 长任务不降反升的主因。冻结时无快照就直读 store 当前值（只读不订阅），
+  // 卡片渲染真实数据静止展示，滚近恢复订阅。
   return {
     meta: useNodeMetaSnapshot(uuid),
-    metrics: live ? metricsLive : frozenRef.current.metrics,
-    trafficTrend: live ? trendLive : frozenRef.current.trend,
+    metrics: live ? metricsLive : (frozenRef.current.metrics ?? getNodeMetricsSnapshot(uuid)),
+    trafficTrend: live ? trendLive : (frozenRef.current.metrics ? frozenRef.current.trend : getNodeTrafficTrendSnapshot(uuid)),
   };
 }
 
