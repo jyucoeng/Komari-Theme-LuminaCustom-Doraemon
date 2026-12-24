@@ -27,11 +27,26 @@ export function maskPrice(price: string | null, on: boolean): string | null {
   if (!price || !on || price === "免费") return price;
   return price.replace(/\d/g, "*");
 }
-// IP 打码：IPv4 保留前两段，IPv6 保留前两组。
+// IP 打码：IPv4 保留前两段（1.2.*.*）；IPv6 保留前两组和最后一组，
+// 中间五组 ****，展开成完整八组形态（2001:db8:****:****:****:****:****:1），
+// 一眼看出是完整 IPv6（此前只显前两组+**** 太短，看着怪）。
 export function maskIp(ip: string, on: boolean): string {
   if (!on) return ip;
   if (ip.includes(".")) { const p = ip.split("."); return p.length === 4 ? `${p[0]}.${p[1]}.*.*` : "***"; }
-  const p = ip.split(":"); return p.length > 2 ? `${p[0]}:${p[1]}:****` : "****";
+  // 展开 :: 压缩到八组再打码；展开不了的异常串整体打码。
+  const halves = ip.split("::");
+  let groups: string[] | null = null;
+  if (halves.length === 1) {
+    const p = ip.split(":");
+    if (p.length === 8) groups = p;
+  } else if (halves.length === 2) {
+    const head = halves[0] ? halves[0].split(":") : [];
+    const tail = halves[1] ? halves[1].split(":") : [];
+    const fill = 8 - head.length - tail.length;
+    if (fill >= 1) groups = [...head, ...Array(fill).fill("0"), ...tail];
+  }
+  if (!groups) return "****";
+  return `${groups[0]}:${groups[1]}:****:****:****:****:****:${groups[7]}`;
 }
 // Doraemon 定制：三大 CDN（Cloudflare/Akamai/Fastly）主要网段，命中视为 CDN/隧道 IP 不显示真实值。
 const CDN_V4: Array<[string, number]> = [

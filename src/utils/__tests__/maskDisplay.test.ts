@@ -7,7 +7,11 @@ describe("maskDisplay", () => {
     expect(maskPrice("免费", true)).toBe("免费");
     expect(maskPrice("$1/月", false)).toBe("$1/月");
     expect(maskIp("1.2.3.4", true)).toBe("1.2.*.*");
-    expect(maskIp("2603:c021:1:2::1", true)).toBe("2603:c021:****");
+    // IPv6 保留首尾完整八组形态，含 :: 压缩展开
+    expect(maskIp("2001:db8:1:2:3:4:5:6", true)).toBe("2001:db8:****:****:****:****:****:6");
+    expect(maskIp("2001:db8::1", true)).toBe("2001:db8:****:****:****:****:****:1");
+    expect(maskIp("fe80::abcd", true)).toBe("fe80:0:****:****:****:****:****:abcd");
+    expect(maskIp("::1", true)).toBe("0:0:****:****:****:****:****:1");
   });
   it("hides CDN IPs (Cloudflare/Akamai/Fastly)", () => {
     expect(isCdnIp("104.16.1.1")).toBe(true);
