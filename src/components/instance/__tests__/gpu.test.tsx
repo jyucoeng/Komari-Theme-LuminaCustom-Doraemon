@@ -206,13 +206,13 @@ describe("GPU details and management entry", () => {
     const system = html.slice(html.indexOf("instance-bento-system"), html.indexOf("instance-bento-network"));
     expect(system).not.toContain("203.0.113.8");
     expect(html.indexOf("203.0.113.8")).toBeGreaterThan(html.indexOf("instance-bento-network"));
-    // Doraemon 定制：打码开关在 IP 行里面，且是与「断点连线」同款的滑动开关。
+    // Doraemon 定制 v1.0.45：眼睛+复制图标在 IPv4/IPv6 标签后面，替代滑动开关。
     const ipRow = html.slice(html.indexOf("instance-network-ip-row"));
     expect(ipRow).toContain("打码");
     expect(ipRow).toContain("instance-ip-eye");
     expect(ipRow).toContain("instance-ip-copy");
     expect(ipRow).toContain("instance-ip-label");
-    expect(ipRow).toContain("关闭");
+    expect(ipRow).toContain("隐藏 IP");
     // 未登录不显示真实 IP。
     expect(renderToStaticMarkup(<InstanceDetails uuid="node-1" />)).not.toContain("203.0.113.8");
   });
