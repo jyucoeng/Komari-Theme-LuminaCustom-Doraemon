@@ -42,7 +42,7 @@ export function MetricBar({
   const { metricBarRedThresholdPct } = useThemeSettings();
   const style: MetricTrackStyle = {
     "--metric-track-color": metricBarPaint(paint, clamped, metricBarRedThresholdPct),
-    "--metric-track-fill": `${clamped * 100}%`,
+    "--metric-track-fill": `${(Math.round(clamped * 18) / 18) * 100}%`, // v1.0.42：填充按 18 段量化，段内变化不改样式不重绘（视觉本就是分段）
   };
   const valueLabel = `${valueText}${unit ?? ""}`;
   // Doraemon 定制：可见标签是英文原始值，aria 读中文全称。

@@ -1874,6 +1874,8 @@
 .world-map-point .world-map-dot { fill: #f59e0b; stroke: #fff7ed; stroke-width: 1.5; }
 /* Doraemon 定制：光晕只动 transform/opacity 并提示合成层，周期放慢减少整图重绘。 */
 .world-map-point .world-map-halo { fill: rgba(245, 158, 11, 0.35); transform-origin: center; transform-box: fill-box; animation: world-map-pulse 2.8s ease-out infinite; }
+/* v1.0.42 性能：地图屏外暂停光晕呼吸（WorldMapCard IO 切 class）。 */
+.world-map-card.is-map-offscreen .world-map-halo { animation-play-state: paused; }
 .world-map-point .world-map-ring { fill: none; stroke: rgba(245, 158, 11, 0.75); stroke-width: 1.6; }
 .world-map-point.is-offline .world-map-ring { stroke: rgba(220, 38, 38, 0.75); }
 .world-map-point.is-unknown .world-map-ring { stroke: rgba(148, 163, 184, 0.6); }

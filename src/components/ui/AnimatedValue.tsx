@@ -51,37 +51,23 @@ function numericDirection(previous: string, next: string): 1 | -1 {
   return 1;
 }
 
-const visibility = new WeakMap<Element, boolean>();
-let observer: IntersectionObserver | null = null;
+// v1.0.42 性能：去掉逐数值 IntersectionObserver——每卡多个数值各观察一个
+// 元素，全页数百个观察目标让 IO computeIntersections 成为长任务构成
+// （本地 trace 840ms/20s）。屏外卡已由 NodeGrid live 冻结不重渲染，
+// 这里只剩 document.hidden + reduced-motion 两道门。
 let reducedMotionQuery: MediaQueryList | null = null;
-
-function observe(node: Element) {
-  if (typeof IntersectionObserver === "undefined") {
-    visibility.set(node, true);
-    return;
-  }
-  observer ??= new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) visibility.set(entry.target, entry.isIntersecting);
-    },
-    { rootMargin: "80px" },
-  );
-  visibility.set(node, true);
-  observer.observe(node);
-}
-
 function canAnimate(node: Element | null) {
-  if (!node || document.hidden || visibility.get(node) === false) return false;
+  if (!node || document.hidden) return false;
   reducedMotionQuery ??= window.matchMedia("(prefers-reduced-motion: reduce)");
   return !reducedMotionQuery.matches;
 }
 
 const ROLL_ANIMATION_FALLBACK_MS = 420;
 
-// v1.0.41 性能：同屏数字滚动动画并发上限。32 卡每 tick 数十个数值同时滚动，
-// 每帧数十层 transform/opacity 合成是长任务来源之一；超限的直接显示新值，
-// 视觉上只是少几个数字在滚，数值本身始终准确。
-const MAX_CONCURRENT_ROLLS = 24;
+// v1.0.42 性能：同屏数字滚动动画并发上限 24→6。本地二分实测（4x 节流、
+// 自动滚动）关掉滚动动画平均帧 31.2→25.5ms、p95 100→67ms，是单项最大
+// 贡献；保留 6 个滚动保留动效感，其余直接显示新值，数值始终准确。
+const MAX_CONCURRENT_ROLLS = 6;
 let activeRolls = 0;
 
 /** A direction-aware, interruption-friendly rolling transition for changed text only. */
@@ -101,16 +87,6 @@ export const AnimatedValue = memo(function AnimatedValue({
   const countedRef = useRef(false);
   const releaseRoll = () => { if (countedRef.current) { countedRef.current = false; activeRolls = Math.max(0, activeRolls - 1); } };
   const [transition, setTransition] = useState<Transition | null>(null);
-
-  useEffect(() => {
-    const node = hostRef.current;
-    if (!node) return;
-    observe(node);
-    return () => {
-      observer?.unobserve(node);
-      visibility.delete(node);
-    };
-  }, []);
 
   useEffect(() => {
     const previous = renderedTextRef.current;

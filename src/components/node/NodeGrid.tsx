@@ -892,7 +892,7 @@ function subscribeCardLive(element: HTMLElement, listener: LiveListener) {
     (entries) => {
       for (const entry of entries) liveListeners.get(entry.target)?.(entry.isIntersecting);
     },
-    { rootMargin: "800px 0px" },
+    { rootMargin: "300px 0px" },
   );
   liveListeners.set(element, listener);
   sharedLiveObserver.observe(element);

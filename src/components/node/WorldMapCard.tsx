@@ -50,6 +50,17 @@ export const WorldMapCard = memo(function WorldMapCard({
   const regionCount = regions.length + (nodes.some((n) => !hasWorldMapCoords(getCountryCodeFromRegion(n.region))) ? 1 : 0);
   // Doraemon 定制：当前悬停的地区，左下角信息块与发光点放大共用。
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
+  // v1.0.42 性能：地图滚出视口时暂停光晕呼吸动画（12 个 SVG halo 无限
+  // transform/opacity 动画在屏外仍占合成）；滚回恢复，视觉不变。
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [mapVisible, setMapVisible] = useState(true);
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => setMapVisible(entries[0]?.isIntersecting ?? true));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   // Doraemon 定制 v1.0.30 第三轮：悬停值用 ref 守卫——mousemove 在同一
   // 国家内连续触发时不再反复 setState 整图重渲染（173 条路径 diff）。
   const hoveredCodeRef = useRef<string | null>(null);
@@ -599,7 +610,7 @@ export const WorldMapCard = memo(function WorldMapCard({
     [regions, hoveredCode, selectedRegion, toggleRegion, updateHovered],
   );
   return (
-    <article className={`overview-card world-map-card${hovered || hoveredUnlit ? " has-head-info" : ""}`} data-metric="world-map" aria-label="World Map">
+    <article ref={cardRef} className={`overview-card world-map-card${hovered || hoveredUnlit ? " has-head-info" : ""}${mapVisible ? "" : " is-map-offscreen"}`} data-metric="world-map" aria-label="World Map">
       <div className="overview-card-head">
         <span className="overview-card-label">World Map<span className="world-map-label-sub"> · Node Distribution</span></span>
         {/* Doraemon 定制：手机点按国家后信息显示在标题行右侧小块，不弹窗遮地图；桌面隐藏，仍用左下角弹窗。 */}

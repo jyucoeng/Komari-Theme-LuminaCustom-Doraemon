@@ -344,6 +344,10 @@ export function CanvasStrip({
   onHoverIndex,
 }: CanvasStripProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // v1.0.42 性能：已绘制签名。canvas 位图在滚出/滚回时不消失，visible
+  // 翻转触发 effect 时若 draw/尺寸/redrawKey 都没变就跳过重绘——此前
+  // 滚动中每张卡进出视口都要把延迟/历史柱条整条重画一遍。
+  const drawnRef = useRef<{ draw: CanvasStripProps["draw"]; width: number; height: number; redrawKey?: string | number } | null>(null);
   const lastHoverIndexRef = useRef<number | null>(null);
   const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
@@ -369,11 +373,14 @@ export function CanvasStrip({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !visible || width <= 0) return;
+    const drawn = drawnRef.current;
+    if (drawn && drawn.draw === draw && drawn.width === width && drawn.height === height && drawn.redrawKey === redrawKey) return;
 
     const devicePixelRatio = window.devicePixelRatio;
-    // Doraemon 定制：柱条 DPR 封顶 1.5，高分屏位图面积少约 44%，肉眼无差。
+    // v1.0.42 性能：柱条 DPR 封顶 1.25（原 1.5）——92 块 canvas 位图合成是
+    // 长任务构成之一，柱条本身只有几 px 宽，1.25 与 1.5 肉眼无差。
     const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0
-      ? Math.min(devicePixelRatio, 1.5)
+      ? Math.min(devicePixelRatio, 1.25)
       : 1;
     const pixelWidth = Math.max(1, Math.round(width * dpr));
     const pixelHeight = Math.max(1, Math.round(height * dpr));
@@ -386,12 +393,15 @@ export function CanvasStrip({
     if (!ctx) return;
 
     // 合并到同一帧执行，避免同一 tick 内数百张 canvas 逐个触发 layout。
+    // 优先级不再读 getBoundingClientRect（强制布局，trace 里是 top 原生
+    // 调用）；队列本身已按入队顺序+帧预算摊开，第一屏卡先入队先画。
     return scheduleRedraw(() => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
       draw(ctx, width, height);
-    }, Math.abs(canvas.getBoundingClientRect().top));
+      drawnRef.current = { draw, width, height, redrawKey };
+    }, 0);
   }, [draw, height, redrawKey, visible, width]);
 
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
