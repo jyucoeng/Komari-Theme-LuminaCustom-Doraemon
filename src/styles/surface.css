@@ -943,7 +943,7 @@ body::after {
 .instance-network-ip-row:only-child { margin-top: 0; }
 /* Doraemon 定制 v1.0.45：IP 蓝色等宽文本 + 眼睛图标按钮（点击切换
    显示/隐藏），图标与文字同行对齐，点击区 28px 深浅色通用。 */
-.instance-ip-wrap { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.instance-ip-label { display: inline-flex; align-items: center; gap: 2px; }
 .instance-ip-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
@@ -955,8 +955,8 @@ body::after {
   align-items: center;
   justify-content: center;
   width: 28px;
-  height: 28px;
-  margin: -4px 0;
+  height: 24px;
+  margin: -3px 0;
   padding: 0;
   border: 0;
   border-radius: 8px;

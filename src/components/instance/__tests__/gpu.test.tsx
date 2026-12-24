@@ -209,9 +209,9 @@ describe("GPU details and management entry", () => {
     // Doraemon 定制：打码开关在 IP 行里面，且是与「断点连线」同款的滑动开关。
     const ipRow = html.slice(html.indexOf("instance-network-ip-row"));
     expect(ipRow).toContain("打码");
-    expect(ipRow).toContain("instance-switch-button");
-    expect(ipRow).toContain("instance-switch-track");
-    expect(ipRow).toContain("instance-switch-thumb");
+    expect(ipRow).toContain("instance-ip-eye");
+    expect(ipRow).toContain("instance-ip-copy");
+    expect(ipRow).toContain("instance-ip-label");
     expect(ipRow).toContain("关闭");
     // 未登录不显示真实 IP。
     expect(renderToStaticMarkup(<InstanceDetails uuid="node-1" />)).not.toContain("203.0.113.8");

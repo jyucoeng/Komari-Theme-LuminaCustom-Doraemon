@@ -345,8 +345,8 @@ export function InstanceDetails({
               {/* Doraemon 定制 v1.0.45：IP 显示/隐藏改眼睛图标按钮（睁眼=显示中、
                   闭眼斜杠=已打码），IPv4/IPv6 两行各一个、共用同一 maskOn，
                   价格/IP 同步打码、单节点独立、跟随主题设置默认，逻辑不变。 */}
-              {meta.ipv4 && <SpecItem label="IPv4" value={<IpEyeValue ip={meta.ipv4} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} />}
-              {meta.ipv6 && <SpecItem label="IPv6" value={<IpEyeValue ip={meta.ipv6} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} />}
+              {meta.ipv4 && <SpecItem label={<IpLabel text="IPv4" ip={meta.ipv4} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} value={<span className="instance-ip-value">{displayIp(meta.ipv4, maskOn)}</span>} />}
+              {meta.ipv6 && <SpecItem label={<IpLabel text="IPv6" ip={meta.ipv6} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} value={<span className="instance-ip-value">{displayIp(meta.ipv6, maskOn)}</span>} />}
             </div>
           )}
         </section>
@@ -356,9 +356,10 @@ export function InstanceDetails({
   );
 }
 
-// Doraemon 定制 v1.0.45：IP 文本（蓝色等宽）+ 眼睛图标按钮，点击切换
-// 显示/隐藏；掩码状态与价格同步（同一 maskOn），按钮点击区 28px。
-function IpEyeValue({ ip, maskOn, onToggle }: { ip: string; maskOn: boolean; onToggle: () => void }) {
+// Doraemon 定制 v1.0.45：眼睛+复制图标放在「IPv4/IPv6」标签文字后面
+// （标签行右侧紧跟标签，不在 IP 数值后面）；掩码状态与价格同步
+// （同一 maskOn），按钮点击区 28px。
+function IpLabel({ text, ip, maskOn, onToggle }: { text: string; ip: string; maskOn: boolean; onToggle: () => void }) {
   const EyeIcon = maskOn ? EyeOff : Eye;
   const [copied, setCopied] = useState(false);
   // Doraemon 定制 v1.0.45：复制按钮复制真实完整 IP（掩码状态下也一样），
@@ -380,8 +381,8 @@ function IpEyeValue({ ip, maskOn, onToggle }: { ip: string; maskOn: boolean; onT
     window.setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <span className="instance-ip-wrap">
-      <span className="instance-ip-value">{displayIp(ip, maskOn)}</span>
+    <span className="instance-ip-label">
+      {text}
       <button
         type="button"
         className="instance-ip-eye"
@@ -472,7 +473,7 @@ function SpecItem({
   wide,
   primary,
 }: {
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   wide?: boolean;
   // primary：硬件卡内放大，作为全信息区视觉落点，与其余次要信息拉开层级。
