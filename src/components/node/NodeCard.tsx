@@ -33,6 +33,8 @@ import {
   joinTagTitle,
   nodeDetailLinkLabels,
   pingEmptyLabels,
+  pingDisplayEqual,
+  pingSeriesDisplayEqual,
 } from "./nodeCardShared";
 import { IpStackBadges } from "./IpStackBadges";
 import { formatPingHourStatsTitle } from "./pingBucketText";
@@ -300,7 +302,7 @@ const NodeCardHeader = memo(function NodeCardHeader({
   prev.node.ipv4 === next.node.ipv4 &&
   prev.node.ipv6 === next.node.ipv6);
 
-function NodeMetricSection({
+const NodeMetricSection = memo(function NodeMetricSection({
   node,
   traffic,
 }: {
@@ -357,7 +359,23 @@ function NodeMetricSection({
       />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：整段按显示值比较（2 位小数/容量文本/18 段量化），
+  // node 对象每 tick 换引用不再带动四条指标重建 JSX。
+  prev.node.cpuPct.toFixed(2) === next.node.cpuPct.toFixed(2) &&
+  prev.node.load1.toFixed(2) === next.node.load1.toFixed(2) &&
+  prev.node.load5.toFixed(2) === next.node.load5.toFixed(2) &&
+  prev.node.load15.toFixed(2) === next.node.load15.toFixed(2) &&
+  prev.node.ramPct.toFixed(2) === next.node.ramPct.toFixed(2) &&
+  formatCapacityPair(prev.node.ramUsed, prev.node.ramTotal) ===
+    formatCapacityPair(next.node.ramUsed, next.node.ramTotal) &&
+  prev.node.diskPct.toFixed(2) === next.node.diskPct.toFixed(2) &&
+  formatCapacityPair(prev.node.diskUsed, prev.node.diskTotal) ===
+    formatCapacityPair(next.node.diskUsed, next.node.diskTotal) &&
+  prev.traffic.unlimited === next.traffic.unlimited &&
+  prev.traffic.detail === next.traffic.detail &&
+  prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
+  (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
 
 // Doraemon 定制：网速三列一段——上/下行、累计出/入、到期/剩余流量，
  // 三块均可在主题设置单独显隐（showSpeedBlock/showTrafficBlock/showBillingBlock），
@@ -366,7 +384,7 @@ function NodeMetricSection({
 // 去掉大字网速、点阵条与独立配额段。颜色接「配色」设置：速率数字按
 // 速度四档（超低速/低速/高速/急速，与紧凑/迷你/列表卡一致），方向箭头与
 // 出站/入站图标用上行/下行色（--traffic-up/down）。
-function NodeSpeedSection({
+const NodeSpeedSection = memo(function NodeSpeedSection({
   node,
   upRate,
   downRate,
@@ -451,7 +469,18 @@ function NodeSpeedSection({
       )}
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：整段按显示值比较（速率文本/累计流量文本/到期/剩余）。
+  prev.upRate.value === next.upRate.value &&
+  prev.upRate.unit === next.upRate.unit &&
+  prev.downRate.value === next.downRate.value &&
+  prev.downRate.unit === next.downRate.unit &&
+  formatBytes(prev.node.trafficUp) === formatBytes(next.node.trafficUp) &&
+  formatBytes(prev.node.trafficDown) === formatBytes(next.node.trafficDown) &&
+  prev.expire.value === next.expire.value &&
+  prev.expire.unit === next.expire.unit &&
+  prev.expireColor === next.expireColor &&
+  prev.traffic.remainingLabel === next.traffic.remainingLabel);
 
 // memo:父卡片每 ~1s 指标 tick 重渲染时,这里每个 prop 都是引用稳定的 —— ping 数据
 // ~60s 才刷新一次,hover 状态只在指针交互时变,onHover 是稳定的 setState 引用 ——
@@ -596,7 +625,20 @@ const NodeHealthSection = memo(function NodeHealthSection({
       </div>
     </div>
   );
-});
+}, (prev, next) =>
+  // v1.0.45 性能：ping 显示值不变时整区跳过（对象每 tick 换引用）。
+  pingDisplayEqual(prev.ping, next.ping) &&
+  prev.pingBuckets === next.pingBuckets &&
+  pingSeriesDisplayEqual(prev.pingSeries, next.pingSeries) &&
+  prev.activePingIndex === next.activePingIndex &&
+  prev.redrawKey === next.redrawKey &&
+  prev.hasHomepagePingBinding === next.hasHomepagePingBinding &&
+  prev.latencyColor === next.latencyColor &&
+  prev.lossColor === next.lossColor &&
+  prev.hoveredLatencyBucket === next.hoveredLatencyBucket &&
+  prev.hoveredLossBucket === next.hoveredLossBucket &&
+  prev.hoveredLatencyIndex === next.hoveredLatencyIndex &&
+  prev.hoveredLossIndex === next.hoveredLossIndex);
 
 // 可见 footer 行和屏外测量行共用,免得改样式时两边走样。本身不带 title:可见行的
 // title 已经挂了完整 tag 列表,chip 不带 title 时 hover 会穿透到那一行,于是 hover

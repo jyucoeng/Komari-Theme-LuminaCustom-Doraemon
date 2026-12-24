@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { AlertTriangle } from "@/components/ui/icons";
 import type { AttentionResult } from "@/utils/nodeAttention";
 
@@ -9,7 +10,8 @@ import type { AttentionResult } from "@/utils/nodeAttention";
  * 胶囊纵向压进卡片既有 gap 里、横向拉出卡片 padding 贴到边缘,不额外占高 ——
  * 详见 node-card.css 里 .attention-reasons 的注释。
  */
-export function AttentionReasons({ attention }: { attention: AttentionResult }) {
+// v1.0.45 性能：原因不变时跳过（attention 对象每 tick 可能换引用）。
+export const AttentionReasons = memo(function AttentionReasons({ attention }: { attention: AttentionResult }) {
   if (attention.level === "none") return null;
   return (
     <p className="attention-reasons" aria-label={`需要关注：${attention.reasons.join("，")}`}>
@@ -17,4 +19,6 @@ export function AttentionReasons({ attention }: { attention: AttentionResult }) 
       <span>{attention.reasons.join(" · ")}</span>
     </p>
   );
-}
+}, (prev, next) =>
+  prev.attention.level === next.attention.level &&
+  prev.attention.reasons.join("\u0000") === next.attention.reasons.join("\u0000"));

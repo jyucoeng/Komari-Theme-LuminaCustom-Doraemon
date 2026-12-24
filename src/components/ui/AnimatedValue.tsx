@@ -48,11 +48,11 @@ export const AnimatedValue = memo(function AnimatedValue({
   className?: string;
   ariaLabel?: string;
 }) {
+  // v1.0.45 性能：无 class/aria 时直接返回文本节点，不再每数值多一层 span
+  // （32 卡×多数值，DOM 少数百节点，tick 时少一层 reconcile）。视觉不变。
+  if (!className && !ariaLabel) return text;
   return (
-    <span
-      className={`native-roll-value${className ? ` ${className}` : ""}`}
-      aria-label={ariaLabel}
-    >
+    <span className={className} aria-label={ariaLabel}>
       {text}
     </span>
   );

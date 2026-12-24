@@ -426,7 +426,7 @@ function OverviewClockCard({
   );
 }
 
-function HomeOverviewCards({
+const HomeOverviewCards = memo(function HomeOverviewCards({
   overview,
   dense,
   onWarmTraffic,
@@ -671,7 +671,29 @@ function HomeOverviewCards({
           四卡保留不动。 */}
     </>
   );
-}
+}, (prev, next) => {
+  // v1.0.45 性能：总览九卡按显示值比较——聚合原始值每 tick 变，但
+  // 显示文本（2 位小数格式化后）不变时整区跳过重渲染；地图自带 memo。
+  // hover TOP3 用最近一次渲染的 nodes，带宽显示值变了就会重渲染刷新。
+  const a = prev.overview, b = next.overview;
+  return prev.dense === next.dense &&
+    prev.selectedRegion === next.selectedRegion &&
+    prev.groupFilterKey === next.groupFilterKey &&
+    prev.onSelectRegion === next.onSelectRegion &&
+    prev.onWarmTraffic === next.onWarmTraffic && prev.nameByUuid === next.nameByUuid &&
+    a.totalNodes === b.totalNodes && a.onlineNodes === b.onlineNodes &&
+    a.offlineNodes === b.offlineNodes &&
+    a.expiringCount === b.expiringCount && a.freeCount === b.freeCount &&
+    a.paidCount === b.paidCount &&
+    (a.nearestExpiring?.name ?? "") === (b.nearestExpiring?.name ?? "") &&
+    (a.nearestExpiring?.days ?? -1) === (b.nearestExpiring?.days ?? -1) &&
+    formatOverviewBytes(a.trafficUp + a.trafficDown) === formatOverviewBytes(b.trafficUp + b.trafficDown) &&
+    formatOverviewBytes(a.trafficUp) === formatOverviewBytes(b.trafficUp) &&
+    formatOverviewBytes(a.trafficDown) === formatOverviewBytes(b.trafficDown) &&
+    formatOverviewByteRateLabel(a.netUp + a.netDown) === formatOverviewByteRateLabel(b.netUp + b.netDown) &&
+    formatOverviewByteRateLabel(a.netUp) === formatOverviewByteRateLabel(b.netUp) &&
+    formatOverviewByteRateLabel(a.netDown) === formatOverviewByteRateLabel(b.netDown);
+});
 
 // Doraemon 定制 v1.0.6：双向滚动按钮——在顶部时箭头朝下点到最底，
 /// 滚下去后箭头朝上点回顶部；图标随滚动位置切换，右下角避开底部 IP 浮条。

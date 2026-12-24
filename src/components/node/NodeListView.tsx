@@ -102,7 +102,7 @@ function pctText(value: number) {
 }
 
 // 细 CSS 分段条 + 百分比,与大卡 MetricBar 同一视觉语言,但压成一格(数值在上、细条在下)。
-function ListGauge({
+const ListGauge = memo(function ListGauge({
   value,
   fraction,
   paint,
@@ -123,7 +123,7 @@ function ListGauge({
   const { metricBarRedThresholdPct } = useThemeSettings();
   const style: ListGaugeStyle = {
     "--list-gauge-color": metricBarPaint(paint, fraction, metricBarRedThresholdPct),
-    "--list-gauge-fill": `${clamp01(fraction) * 100}%`,
+    "--list-gauge-fill": `${(Math.round(clamp01(fraction) * 18) / 18) * 100}%`, // v1.0.45：18 段量化（与大卡一致）
   };
   return (
     <div className="node-list-gauge" title={note ? noteTitle : undefined} aria-label={note && noteTitle ? `流量口径 ${noteTitle}` : undefined}>
@@ -140,10 +140,18 @@ function ListGauge({
       <span className="node-list-gauge-track" style={style} aria-hidden />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：按显示值比较；填充 18 段量化。
+  prev.value === next.value &&
+  prev.paint === next.paint &&
+  prev.unit === next.unit &&
+  prev.note === next.note &&
+  prev.noteTitle === next.noteTitle &&
+  Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
+  (prev.fraction >= 0.9) === (next.fraction >= 0.9));
 
 // 一格两行的小堆叠(实时速率/在线到期共用):每行「值 + 可选单位」,可单独着色。
-function StackLine({
+const StackLine = memo(function StackLine({
   icon,
   value,
   unit,
@@ -163,7 +171,9 @@ function StackLine({
       </span>
     </span>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：按显示值比较，icon 每 tick 新建不参与。
+  prev.value === next.value && prev.unit === next.unit && prev.color === next.color);
 
 /**
  * Doraemon 定制：列表网络列延迟/丢包一行（标签+柱+当前值），hover 柱子出与

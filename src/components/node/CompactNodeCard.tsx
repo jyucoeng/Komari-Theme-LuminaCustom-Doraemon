@@ -38,6 +38,8 @@ import {
   nodeDetailLinkLabels,
   pingEmptyLabels,
   PING_BAR_COUNT_COMPACT_MAX,
+  pingDisplayEqual,
+  pingSeriesDisplayEqual,
 } from "./nodeCardShared";
 import { IpStackBadges } from "./IpStackBadges";
 import { PingTaskTabs } from "./PingTaskTabs";
@@ -60,7 +62,7 @@ type CompactNode = NodeInfo & NodeMetrics;
 type CompactTag = { label: string; color: string };
 type CompactExpire = { value: string; unit: string };
 
-function CompactGauge({
+const CompactGauge = memo(function CompactGauge({
   icon,
   label,
   labelNote,
@@ -88,7 +90,7 @@ function CompactGauge({
   const { metricBarRedThresholdPct } = useThemeSettings();
   const style = {
     "--compact-gauge-color": metricBarPaint(color, fraction, metricBarRedThresholdPct),
-    "--compact-gauge-fill": `${clamp01(fraction) * 100}%`,
+    "--compact-gauge-fill": `${(Math.round(clamp01(fraction) * 18) / 18) * 100}%`, // v1.0.45：18 段量化，段内变化不改样式（与大卡一致）
   } as CSSProperties;
 
   return (
@@ -114,7 +116,16 @@ function CompactGauge({
       <div className="compact-node-gauge-track" aria-hidden />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：按显示值比较，icon 每 tick 新建不参与；填充 18 段量化。
+  prev.label === next.label &&
+  prev.labelNote === next.labelNote &&
+  prev.labelNoteTitle === next.labelNoteTitle &&
+  prev.value === next.value &&
+  prev.detail === next.detail &&
+  prev.color === next.color &&
+  Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
+  (prev.fraction >= 0.9) === (next.fraction >= 0.9));
 
 function CompactInfoTile({
   label,
@@ -322,7 +333,7 @@ function CompactHealthItem({
   );
 }
 
-function CompactNodeHeader({
+const CompactNodeHeader = memo(function CompactNodeHeader({
   node,
   osName,
   isOffline,
@@ -372,9 +383,14 @@ function CompactNodeHeader({
       </div>
     </header>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：头部静态信息不变时跳过。
+  prev.osName === next.osName && prev.isOffline === next.isOffline &&
+  prev.lastSeen === next.lastSeen && prev.node.uuid === next.node.uuid &&
+  prev.node.name === next.node.name && prev.node.region === next.node.region &&
+  prev.node.os === next.node.os);
 
-function CompactNodeChips({
+const CompactNodeChips = memo(function CompactNodeChips({
   subtitle,
   tags,
   ipv4,
@@ -438,12 +454,16 @@ function CompactNodeChips({
       )}
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：胶囊行内容不变时跳过。
+  prev.subtitle === next.subtitle && prev.ipv4 === next.ipv4 && prev.ipv6 === next.ipv6 &&
+  prev.onlineBadge === next.onlineBadge && prev.renewalPrice === next.renewalPrice &&
+  prev.isOffline === next.isOffline && prev.tags.length === next.tags.length && prev.tags.every((t,i)=>t.label===next.tags[i].label && t.color===next.tags[i].color));
 
 // Doraemon 定制：紧凑卡指标跟大卡/mini 一样——CPU/内存/硬盘/流量 2×2，
 // 百分比一位小数，副信息分别为负载三值/容量/容量/已用上限，普通文字色；
 // 条色接同一套配色变量、达到变红阈值（默认 ≥90%，主题设置可改）统一红色（metricBarPaint）。
-function CompactNodeVitals({
+const CompactNodeVitals = memo(function CompactNodeVitals({
   node,
   traffic,
 }: {
@@ -489,9 +509,22 @@ function CompactNodeVitals({
       />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：整段按显示值比较，node 每 tick 换引用不带动四条重建。
+  prev.node.cpuPct.toFixed(2) === next.node.cpuPct.toFixed(2) &&
+  prev.node.load1.toFixed(2) === next.node.load1.toFixed(2) &&
+  prev.node.load5.toFixed(2) === next.node.load5.toFixed(2) &&
+  prev.node.load15.toFixed(2) === next.node.load15.toFixed(2) &&
+  prev.node.ramPct.toFixed(2) === next.node.ramPct.toFixed(2) &&
+  formatCapacityPair(prev.node.ramUsed, prev.node.ramTotal) === formatCapacityPair(next.node.ramUsed, next.node.ramTotal) &&
+  prev.node.diskPct.toFixed(2) === next.node.diskPct.toFixed(2) &&
+  formatCapacityPair(prev.node.diskUsed, prev.node.diskTotal) === formatCapacityPair(next.node.diskUsed, next.node.diskTotal) &&
+  prev.traffic.unlimited === next.traffic.unlimited &&
+  prev.traffic.detail === next.traffic.detail &&
+  prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
+  (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
 
-function CompactNodeInfoStrip({
+const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
   node,
   upRate,
   downRate,
@@ -589,7 +622,17 @@ function CompactNodeInfoStrip({
       )}
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：整段按显示值比较。
+  prev.upRate.value === next.upRate.value && prev.upRate.unit === next.upRate.unit &&
+  prev.downRate.value === next.downRate.value && prev.downRate.unit === next.downRate.unit &&
+  prev.showSpeed === next.showSpeed && prev.showTrafficTotal === next.showTrafficTotal &&
+  prev.showBilling === next.showBilling &&
+  formatBytes(prev.node.trafficUp) === formatBytes(next.node.trafficUp) &&
+  formatBytes(prev.node.trafficDown) === formatBytes(next.node.trafficDown) &&
+  prev.expire.value === next.expire.value && prev.expire.unit === next.expire.unit &&
+  prev.expireColor === next.expireColor &&
+  prev.traffic.remainingLabel === next.traffic.remainingLabel);
 
 // memo:每个 prop 都源自 ping,在父卡片每 ~1s 指标 tick 重渲染时引用稳定(ping 数据
 // ~60s 才刷新一次),所以在 ping 数据真正变化前,跳过重渲染 latency/loss HealthBars
@@ -663,7 +706,17 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
       <NodeHistoryStrip history={history} redrawKey={redrawKey} height={14} />
     </>
   );
-});
+}, (prev, next) =>
+  // v1.0.45 性能：ping 显示值不变时整区跳过（对象每 tick 换引用）。
+  pingDisplayEqual(prev.ping, next.ping) &&
+  prev.pingBuckets === next.pingBuckets &&
+  pingSeriesDisplayEqual(prev.pingSeries, next.pingSeries) &&
+  prev.activePingIndex === next.activePingIndex &&
+  prev.latencyColor === next.latencyColor &&
+  prev.lossColor === next.lossColor &&
+  prev.hasHomepagePingBinding === next.hasHomepagePingBinding &&
+  prev.history === next.history &&
+  prev.redrawKey === next.redrawKey);
 
 export const CompactNodeCard = memo(function CompactNodeCard({
   uuid,

@@ -41,6 +41,8 @@ import {
   pingEmptyLabels,
   PING_BAR_RADIUS,
   PING_BAR_COUNT_MINI_MAX,
+  pingDisplayEqual,
+  pingSeriesDisplayEqual,
 } from "./nodeCardShared";
 import { formatPingHourStatsTitle } from "./pingBucketText";
 import { formatBytes, formatCapacityPair, type ByteRateDisplay } from "@/utils/format";
@@ -52,7 +54,7 @@ import type { NodeHistory } from "@/utils/nodeHistory";
 type MiniNode = NodeInfo & NodeMetrics;
 type MiniTag = { label: string; color: string };
 
-function MiniHeader({
+const MiniHeader = memo(function MiniHeader({
   node,
   osName,
   isOffline,
@@ -96,13 +98,18 @@ function MiniHeader({
       </Link>
     </header>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：头部静态信息不变时跳过。
+  prev.osName === next.osName && prev.isOffline === next.isOffline &&
+  prev.lastSeen === next.lastSeen && prev.node.uuid === next.node.uuid &&
+  prev.node.name === next.node.name && prev.node.region === next.node.region &&
+  prev.node.os === next.node.os);
 
 // Doraemon 定制：mini 标签行与大卡/小视图统一——在线天数最前，然后
 // 分组、IPv4/IPv6、价格/免费、标签依次排；放不下整行换行，标签独占
 // 一行全显示。离线卡只留分组+标签：在线天数、IPv4/IPv6、价格/免费
 // 直接不渲染、不占位，分组+标签自动顶到行首；在线卡不动。
-function MiniChips({
+const MiniChips = memo(function MiniChips({
   subtitle,
   onlineBadge,
   tags,
@@ -155,14 +162,18 @@ function MiniChips({
       )}
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：胶囊行内容不变时跳过。
+  prev.subtitle === next.subtitle && prev.onlineBadge === next.onlineBadge &&
+  prev.renewalPrice === next.renewalPrice && prev.ipv4 === next.ipv4 &&
+  prev.ipv6 === next.ipv6 && prev.isOffline === next.isOffline && prev.tags.length === next.tags.length && prev.tags.every((t,i)=>t.label===next.tags[i].label && t.color===next.tags[i].color));
 
 type MiniMetricStyle = CSSProperties & {
   "--mini-metric-fill": string;
   "--mini-metric-color": string;
 };
 
-function MiniMetricBar({
+const MiniMetricBar = memo(function MiniMetricBar({
   icon,
   label,
   labelNote,
@@ -190,7 +201,7 @@ function MiniMetricBar({
   // Doraemon 定制：变红阈值读主题设置（默认 90%），四视图统一。
   const { metricBarRedThresholdPct } = useThemeSettings();
   const style: MiniMetricStyle = {
-    "--mini-metric-fill": `${clamped * 100}%`,
+    "--mini-metric-fill": `${(Math.round(clamped * 18) / 18) * 100}%`, // v1.0.45：18 段量化（与大卡一致）
     "--mini-metric-color": metricBarPaint(paint, clamped, metricBarRedThresholdPct),
   };
 
@@ -222,12 +233,22 @@ function MiniMetricBar({
       <span className="mini-metric-track" style={style} aria-hidden />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：按显示值比较，icon 每 tick 新建不参与；填充 18 段量化。
+  prev.label === next.label &&
+  prev.labelNote === next.labelNote &&
+  prev.labelNoteTitle === next.labelNoteTitle &&
+  prev.valueText === next.valueText &&
+  prev.unit === next.unit &&
+  prev.detailText === next.detailText &&
+  prev.paint === next.paint &&
+  Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
+  (prev.fraction >= 0.9) === (next.fraction >= 0.9));
 
 // Doraemon 定制：mini 指标跟大卡一样——CPU/内存/硬盘/流量 2×2，
 // 百分比一位小数，副信息分别为负载三值/容量/容量/已用上限，
 // 条色接同一套配色变量、达到变红阈值（默认 ≥90%，主题设置可改）统一红色（metricBarPaint）。
-function MiniVitals({
+const MiniVitals = memo(function MiniVitals({
   node,
   traffic,
 }: {
@@ -285,7 +306,20 @@ function MiniVitals({
       />
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：整段按显示值比较，node 每 tick 换引用不带动四条重建。
+  prev.node.cpuPct.toFixed(2) === next.node.cpuPct.toFixed(2) &&
+  prev.node.load1.toFixed(2) === next.node.load1.toFixed(2) &&
+  prev.node.load5.toFixed(2) === next.node.load5.toFixed(2) &&
+  prev.node.load15.toFixed(2) === next.node.load15.toFixed(2) &&
+  prev.node.ramPct.toFixed(2) === next.node.ramPct.toFixed(2) &&
+  formatCapacityPair(prev.node.ramUsed, prev.node.ramTotal) === formatCapacityPair(next.node.ramUsed, next.node.ramTotal) &&
+  prev.node.diskPct.toFixed(2) === next.node.diskPct.toFixed(2) &&
+  formatCapacityPair(prev.node.diskUsed, prev.node.diskTotal) === formatCapacityPair(next.node.diskUsed, next.node.diskTotal) &&
+  prev.traffic.unlimited === next.traffic.unlimited &&
+  prev.traffic.detail === next.traffic.detail &&
+  prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
+  (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
 
 function MiniFlowRow({
   icon,
@@ -328,7 +362,7 @@ function MiniFlowRow({
 // （showSpeedBlock/showTrafficBlock/showBillingBlock），隐藏后剩余块
 // 等分铺满整行（1 块整行、2 块各半、3 块各三分之一，data-block-count
 // 供 CSS 做块内弹性排布），三块全关整段不渲染。
-function MiniFlow({
+const MiniFlow = memo(function MiniFlow({
   node,
   upRate,
   downRate,
@@ -413,7 +447,14 @@ function MiniFlow({
       )}
     </div>
   );
-}
+}, (prev, next) =>
+  // v1.0.45 性能：整段按显示值比较。
+  prev.upRate.value === next.upRate.value && prev.upRate.unit === next.upRate.unit &&
+  prev.downRate.value === next.downRate.value && prev.downRate.unit === next.downRate.unit &&
+  formatBytes(prev.node.trafficUp) === formatBytes(next.node.trafficUp) &&
+  formatBytes(prev.node.trafficDown) === formatBytes(next.node.trafficDown) &&
+  prev.expire.value === next.expire.value && prev.expire.unit === next.expire.unit &&
+  prev.expireColor === next.expireColor && prev.remainingLabel === next.remainingLabel);
 
 function MiniHealthBars({
   buckets,
@@ -582,7 +623,17 @@ const MiniHealth = memo(function MiniHealth({
       <NodeHistoryStrip history={history} redrawKey={redrawKey} height={12} />
     </div>
   );
-});
+}, (prev, next) =>
+  // v1.0.45 性能：ping 显示值不变时整区跳过（对象每 tick 换引用）。
+  pingDisplayEqual(prev.ping, next.ping) &&
+  prev.pingBuckets === next.pingBuckets &&
+  pingSeriesDisplayEqual(prev.pingSeries, next.pingSeries) &&
+  prev.activePingIndex === next.activePingIndex &&
+  prev.latencyColor === next.latencyColor &&
+  prev.lossColor === next.lossColor &&
+  prev.hasHomepagePingBinding === next.hasHomepagePingBinding &&
+  prev.history === next.history &&
+  prev.redrawKey === next.redrawKey);
 
 export const MiniNodeCard = memo(function MiniNodeCard({ uuid, live = true }: { uuid: string; live?: boolean }) {
   const { resolvedAppearance } = usePreferences();

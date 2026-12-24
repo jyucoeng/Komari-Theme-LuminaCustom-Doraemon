@@ -131,3 +131,47 @@ export function getBarGeometry(
   const total = barWidth * n + gap * (n - 1);
   return { gap, barWidth, offset: Math.max(0, (width - total) / 2) };
 }
+
+// v1.0.45 性能：健康区 memo 显示值比较。ping 对象每 tick 由实时统计
+// spread 新建，默认浅比较每 tick 击穿 memo 整区重渲染；实际显示只有
+// 延迟/丢包数值、颜色、桶（引用稳定）、任务标签。数值不变时跳过。
+type PingDisplayItem = {
+  taskId?: number;
+  lastValue: number | null;
+  loss: number | null;
+  avg?: number | null;
+  min?: number | null;
+  peak?: number | null;
+  max?: number | null;
+};
+type PingDisplaySeries = {
+  taskId?: number;
+  label: string;
+  ping: PingDisplayItem;
+  buckets: unknown;
+  latencyColor: string;
+  lossColor: string;
+};
+export function pingDisplayEqual(a: PingDisplayItem, b: PingDisplayItem) {
+  return a === b || (
+    a.taskId === b.taskId &&
+    a.lastValue === b.lastValue &&
+    a.loss === b.loss &&
+    a.avg === b.avg &&
+    a.min === b.min &&
+    a.peak === b.peak &&
+    a.max === b.max
+  );
+}
+export function pingSeriesDisplayEqual(a: PingDisplaySeries[], b: PingDisplaySeries[]) {
+  return a === b || (
+    a.length === b.length &&
+    a.every((s, i) =>
+      s.taskId === b[i].taskId &&
+      s.label === b[i].label &&
+      s.buckets === b[i].buckets &&
+      s.latencyColor === b[i].latencyColor &&
+      s.lossColor === b[i].lossColor &&
+      pingDisplayEqual(s.ping, b[i].ping))
+  );
+}
