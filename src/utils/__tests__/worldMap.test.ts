@@ -42,9 +42,9 @@ describe("worldMap", () => {
     expect(nz.y).toBeLessThan(395);
   });
 
-  it("v1.0.3 北京五角星投影位置（116.4°E, 39.9°N）+ 星形点串", () => {
-    expect(BEIJING_STAR.x).toBeCloseTo(((116.4 + 180) / 360) * 1000);
-    expect(BEIJING_STAR.y).toBeCloseTo(((84 - 39.9) / 142) * 395);
+  it("v1.0.3 北京五角星投影位置（116.4°E, 39.9°N，v1.0.47 西移2/北移0.5校准）+ 星形点串", () => {
+    expect(BEIJING_STAR.x).toBeCloseTo(((116.4 + 180) / 360) * 1000 - 2);
+    expect(BEIJING_STAR.y).toBeCloseTo(((84 - 39.9) / 142) * 395 - 0.5);
     // 在中国境内、JP 点（863,131）以西、CN 中心（792,136）东北。
     expect(BEIJING_STAR.x).toBeGreaterThan(792);
     expect(BEIJING_STAR.x).toBeLessThan(863);

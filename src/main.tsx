@@ -31,12 +31,13 @@ async function bootstrap() {
     installDevMockApi();
   }
 
-  // TEMP-PERF-PROBE 临时探针：仅 ?perf=1 时动态加载，优化验证后连同
-  // src/dev/perfProbe.ts 一起删除。不带参数完全不运行。
-  if (new URLSearchParams(window.location.search).get("perf") === "1") {
-    const { startPerfProbe } = await import("./dev/perfProbe");
-    startPerfProbe();
-  }
+  // TEMP-PERF-PROBE 临时性能探针已停用（Voitenko 2026-12-24 决定性能就这样）：
+  // 入口注释掉后探针不运行、不进 dist；src/dev/perfProbe.ts 文件保留，
+  // 需要再测时取消下面注释即可恢复 ?perf=1 探针。
+  // if (new URLSearchParams(window.location.search).get("perf") === "1") {
+  //   const { startPerfProbe } = await import("./dev/perfProbe");
+  //   startPerfProbe();
+  // }
 
   createRoot(root).render(
     <StrictMode>
