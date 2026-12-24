@@ -46,7 +46,8 @@ describe("v1.0.1 审计修", () => {
     // v1.0.2：三网选中改毛玻璃盖层，不再深蓝实底；其他筛选深蓝仍在。
     const activeAt = auditCss.indexOf(":root .ping-task-tab.is-active {");
     const activeBlock = auditCss.slice(activeAt, auditCss.indexOf("}", activeAt));
-    expect(activeBlock).toContain("backdrop-filter: blur(10px)");
+    // v1.0.44：选中胶囊去掉 backdrop-filter（渐变底近不透明，省合成层）。
+    expect(activeBlock).not.toContain("backdrop-filter:");
     expect(activeBlock).not.toContain("#3053d6"); // 选中不用任何蓝色
     expect(activeBlock).not.toContain("#7aa2ff");
     expect(auditCss).toContain('data-appearance="dark"] .ping-task-tab.is-active');

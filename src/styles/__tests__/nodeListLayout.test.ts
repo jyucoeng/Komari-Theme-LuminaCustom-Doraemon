@@ -30,7 +30,13 @@ describe("list network column stays one row tall", () => {
     const tab = listCss.match(/\.node-list-latency \.ping-task-tab \{[^}]*\}/)?.[0] ?? "";
     const chart = listCss.match(/\.node-list-latency \.health-bar-row \{[^}]*\}/)?.[0] ?? "";
 
-    expect(tabs).toMatch(/flex-wrap:\s*nowrap/);
+    // v1.0.44：等宽网格在基础 .ping-task-tabs（node-card.css），一行不换行。
+    expect(tabs).toMatch(/width:\s*100%/);
+    const baseTabs = nodeCardCss.match(/^\.ping-task-tabs \{[^}]*\}/m)?.[0] ?? "";
+    expect(baseTabs).toMatch(/display:\s*grid/);
+    expect(baseTabs).toMatch(/grid-template-columns:\s*repeat\(var\(--ping-task-count/);
+    expect(baseTabs).toMatch(/container-type:\s*inline-size/);
+    expect(pingTabs).toContain("--ping-task-count");
     expect(tab).not.toMatch(/width:\s*100%/);
     expect(tab).toMatch(/min-height:\s*0/);
     expect(chart).toMatch(/height:\s*8px/);

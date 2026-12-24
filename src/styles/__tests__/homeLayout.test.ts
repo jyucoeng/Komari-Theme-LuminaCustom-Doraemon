@@ -311,9 +311,11 @@ describe("home responsive layout contracts", () => {
     expect(surfaceCss).not.toContain(".floating-view-switch");
     // Doraemon 定制：窄屏分组/地区栏滚动条彻底隐藏。
     expect(surfaceCss).toContain(":root .home-region-chips::-webkit-scrollbar");
-    for (const css of [compactCss, nodeCardCss, miniCss]) {
-      expect(css).toContain("grid-template-columns: repeat(auto-fit, minmax(0, 1fr));");
-    }
+    // v1.0.44：三网胶囊等宽网格收进基础 .ping-task-tabs（node-card.css），
+    // 手机断点不再各写 auto-fit。
+    expect(nodeCardCss).toContain(
+      "grid-template-columns: repeat(var(--ping-task-count, 3), minmax(0, 1fr));",
+    );
     expect(nodeListCss).toContain("-webkit-overflow-scrolling: touch;");
     expect(surfaceCss).toContain(".instance-bento-uptime-value { font-size: 19px; white-space: normal; }");
     // Doraemon 定制：手机详情两列紧凑——数值分段上下两行、分隔符隐藏，

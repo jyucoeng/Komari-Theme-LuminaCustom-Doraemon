@@ -522,12 +522,15 @@ const MiniHealth = memo(function MiniHealth({
     <div className="mini-node-health-group">
       {hasHomepagePingBinding && pingSeries.length > 1 && (
         <div className="mini-node-ping-tabs">
+          {/* mini 卡宽放不下「运营商+延迟+丢包%」三段，dense 只显延迟、
+              丢包走底部色条（超时显 100.00%），与列表视图一致。 */}
           <PingTaskTabs
             view="mini"
             series={pingSeries}
             activeIndex={activePingIndex}
             onSelect={onSelectPing}
             size="small"
+            dense
           />
         </div>
       )}

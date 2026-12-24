@@ -46,7 +46,38 @@ function lossStripColor(
 // dense is the list layout: loss percent does not take a column (the bar and
 // data-loss stay). A missing latency sample shows the loss percent instead
 // of "--ms 100.00%", which was widening every chip.
-export const PingTaskTabs = memo(function PingTaskTabs({
+// v1.0.44 性能：按显示值 memo——pingSeries 每 tick 都是新数组/新对象，
+// 但延迟/丢包显示值（2 位小数）没变时跳过整行胶囊重渲染。
+// onSelect 各调用方均为 setState 派生稳定引用，不参与比较。
+function pingTaskTabsPropsEqual(
+  prev: Parameters<typeof PingTaskTabsInner>[0],
+  next: Parameters<typeof PingTaskTabsInner>[0],
+) {
+  if (
+    prev.activeIndex !== next.activeIndex ||
+    prev.size !== next.size ||
+    prev.dense !== next.dense ||
+    prev.view !== next.view ||
+    prev.series.length !== next.series.length
+  ) {
+    return false;
+  }
+  return prev.series.every((entry, index) => {
+    const other = next.series[index];
+    return (
+      entry.taskId === other.taskId &&
+      entry.label === other.label &&
+      entry.latencyColor === other.latencyColor &&
+      entry.lossColor === other.lossColor &&
+      entry.ping.lastValue === other.ping.lastValue &&
+      entry.ping.loss === other.ping.loss
+    );
+  });
+}
+
+export const PingTaskTabs = memo(PingTaskTabsInner, pingTaskTabsPropsEqual);
+
+function PingTaskTabsInner({
   series,
   activeIndex,
   onSelect,
@@ -77,7 +108,15 @@ export const PingTaskTabs = memo(function PingTaskTabs({
   if (!showPingTaskTabs || series.length < 2) return null;
 
   return (
-    <div className="ping-task-tabs" data-size={size} role="tablist" aria-label="延迟任务">
+    <div
+      className="ping-task-tabs"
+      data-size={size}
+      data-dense={dense || undefined}
+      data-count={series.length}
+      role="tablist"
+      aria-label="延迟任务"
+      style={{ "--ping-task-count": series.length } as CSSProperties}
+    >
       {series.map((entry, index) => {
         const active = index === activeIndex;
         const { lastValue, loss } = entry.ping;
@@ -145,4 +184,4 @@ export const PingTaskTabs = memo(function PingTaskTabs({
       })}
     </div>
   );
-});
+}

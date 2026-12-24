@@ -92,12 +92,26 @@
    次文字色，丢包色条加粗。选中态纯毛玻璃（v1.0.5 去掉蓝描边与蓝点）：
    底更实的毛玻璃 + 毛玻璃圆点 + 运营商名加粗，深浅一眼可辨；
    其他筛选选中深蓝不变。 */
+/* v1.0.44：字号随胶囊行宽度缩放（cqw，容器为 .ping-task-tabs），
+   长数值「电信 310.00ms 21.67%」在等宽三列里不换行不截断；
+   宽卡封顶原字号，窄卡自动收小。内边距同步收窄。 */
 :root .ping-task-tab {
-  font-size: 11.5px;
+  font-size: clamp(8.2px, 2.55cqw, 10.5px);
+  padding-inline: clamp(2px, 1.2cqw, 6px);
   color: var(--text-secondary);
 }
 :root .ping-task-tabs[data-size="small"] .ping-task-tab {
-  font-size: 10.5px;
+  font-size: clamp(7.8px, 2.5cqw, 9.5px);
+}
+/* dense（mini/列表）只显延迟一段，字号可放大一档。 */
+:root .ping-task-tabs[data-dense] .ping-task-tab {
+  font-size: clamp(8px, 3.15cqw, 10.5px);
+}
+/* 窄胶囊行藏选中圆点省 11px（选中态毛玻璃底仍可辨），数值优先。 */
+@container (max-width: 440px) {
+  :root .ping-task-tab.is-active .ping-task-tab-label::before {
+    display: none;
+  }
 }
 :root .ping-task-tab-label {
   color: inherit;
@@ -116,8 +130,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 2px rgba(24, 24, 27, 0.12),
     0 2px 7px rgba(24, 24, 27, 0.22);
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  backdrop-filter: blur(10px) saturate(1.5);
+  /* v1.0.44：去掉 backdrop-filter，渐变底已近不透明，每卡省一层合成。 */
   color: var(--text-primary);
 }
 :root[data-appearance="dark"] .ping-task-tab.is-active {
@@ -157,8 +170,6 @@
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
     inset 0 -1px 2px rgba(24, 24, 27, 0.35),
     0 1px 2px rgba(24, 24, 27, 0.2);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 :root[data-appearance="dark"] .ping-task-tab.is-active .ping-task-tab-label::before {
   border-color: rgba(255, 255, 255, 0.65);
@@ -650,8 +661,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 2px rgba(24, 24, 27, 0.12),
     0 2px 7px rgba(24, 24, 27, 0.22);
-  -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  backdrop-filter: blur(10px) saturate(1.5);
+  /* v1.0.44：去掉 backdrop-filter，渐变底已近不透明，每卡省一层合成。 */
   color: var(--text-primary);
   font-weight: 700;
 }
@@ -693,5 +703,6 @@
 @media (max-width: 380px) {
   :root .home-overview.has-world-map .overview-cards-grid .overview-card-value,
   :root .overview-cards-grid .overview-card-value { font-size: 18px; }
-  :root .ping-task-tab { padding-inline: 4px; gap: 3px; font-size: 10px; }
+  /* v1.0.44：字号走 cqw clamp，不再固定 10px 覆盖。 */
+  :root .ping-task-tab { padding-inline: 3px; gap: 2px; }
 }

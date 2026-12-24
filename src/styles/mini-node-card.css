@@ -453,7 +453,7 @@ html[data-appearance="dark"] .mini-node-price-tag.is-free svg {
   .mini-node-flow-group { padding: 7px 9px; }
   .mini-node-flow-row strong { overflow: visible; text-overflow: clip; }
   .mini-node-ping-tabs .ping-task-tabs {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px;
+    gap: 6px; /* 等宽列数走基础 .ping-task-tabs 网格 */
   }
   .mini-node-ping-tabs .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
   .mini-node-ping-tabs .ping-task-tab-label { max-width: none; }

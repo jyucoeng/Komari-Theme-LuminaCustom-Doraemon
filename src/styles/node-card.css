@@ -766,19 +766,25 @@
 
 /* 多任务延迟标签(三网延迟)。四种卡片布局共用同一套类名,只用 data-size 调字号,
    保证“电信 / 联通 / 移动”在大卡、小卡、迷你卡、列表里读起来是同一个控件。 */
+/* v1.0.44：三网胶囊一行等宽网格，不再 flex-wrap 换行（此前长数值把第三个
+   胶囊挤到第二行且宽度不齐）。列数由组件 --ping-task-count 下发；
+   container-type 让字号随胶囊行实际宽度缩放（cqw），大/小/mini/列表、
+   手机/电脑共用一套规则。 */
 .ping-task-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(var(--ping-task-count, 3), minmax(0, 1fr));
+  align-items: stretch;
   gap: 4px;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .ping-task-tab {
   position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--hairline);
@@ -840,14 +846,17 @@
 }
 
 .ping-task-tab-label {
+  flex: none;
   min-width: 0;
   max-width: 5.5rem;
   overflow: hidden;
   font-weight: 620;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ping-task-tab-value {
+  flex: none;
   font-weight: 700;
   /* 未选中任务的值也保持可读:颜色由内联的延迟热力色覆盖,这里只兜底无样本情况。 */
   color: var(--text-secondary);
@@ -862,6 +871,7 @@
 
 /* 只在真的丢包时渲染(见 LOSS_TEXT_THRESHOLD),所以这里不为常态的 "0.0%" 预留宽度。 */
 .ping-task-tab-loss {
+  flex: none;
   margin-left: 1px;
   font-weight: 700;
 }
@@ -1254,7 +1264,7 @@ html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
   .server-connections-line { flex-wrap: wrap; gap: 6px 14px; white-space: normal; }
   .server-health-tabs .ping-task-tabs,
   .server-card .ping-task-tabs {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px;
+    gap: 6px; /* 等宽列数走基础 .ping-task-tabs 网格 */
   }
   .server-card .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
   .server-card .ping-task-tab-label { max-width: none; }
