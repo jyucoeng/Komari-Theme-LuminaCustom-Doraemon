@@ -154,7 +154,7 @@ describe("home responsive layout contracts", () => {
     expect(homeCss).toContain('.home-overview:not(.has-world-map) .overview-cards-grid[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }');
     expect(nodeGridSource).toContain("data-count={visibleCards.length}");
     expect(homeCss).toContain('.home-overview:not(.has-world-map) .overview-cards-grid[data-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }');
-    expect(nodeGridSource).toContain("sortedCards.slice(0, 8)");
+    expect(nodeGridSource).toContain("sortedCards.slice(0, showWorldMap ? 9 : 8)");
     expect(nodeGridSource).toContain("showWorldMap");
   });
 

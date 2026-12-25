@@ -148,5 +148,16 @@ export const OVERVIEW_CARD_ICONS: Record<OverviewCardKey, MetricIcon> = {
   // Doraemon 定制：免费节点用钱包图标、付费节点用美元圆圈图标（两者互换）。
   freeNodes: Wallet,
   paidNodes: CircleDollarSign,
+  offline: WifiOff,
+  regions: Earth,
+  groups: FolderTree,
+  connections: Network,
+  avgCpu: Cpu,
+  avgRam: MemoryStick,
+  avgDisk: HardDrive,
+  totalRam: Layers,
+  totalDisk: Container,
+  bandwidthUp: Activity,
+  bandwidthDown: ChartLine,
 };
 

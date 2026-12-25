@@ -16,8 +16,8 @@ describe("metric icons", () => {
   it("gives each overview card its own icon", () => {
     // Doraemon 定制：九宫格不是都同一个图标，每卡各自对应。
     const icons = Object.values(OVERVIEW_CARD_ICONS);
-    expect(icons).toHaveLength(9);
-    expect(new Set(icons).size).toBe(9);
+    expect(icons).toHaveLength(20);
+    expect(new Set(icons).size).toBe(20);
   });
 
   it("swaps free and paid node icons", () => {

@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.49",
+  "version": "1.0.50",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -920,8 +920,8 @@
       },
       {
         "name": {
-          "zh-CN": "顶部九卡每张可单独显隐，顺序在下方「总览卡顺序」一个框里调，数值颜色九卡共用一个「总览数值颜色」（留空保持当前样子：只有实时带宽图标橙色、数字随速率变色，其余主题文字色）。<br>实时带宽图标橙色 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> 共用色示例 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2563eb</span>（留空不用共用色）",
-          "en": "Each of the nine overview cards can be shown/hidden; order is one text field below and value color is shared (empty keeps the current look: only the bandwidth icon is orange).<br>Bandwidth icon orange <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> Shared color example <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2563eb</span> (unused when empty)"
+          "zh-CN": "总览可选参数共 20 项，逐项开关在下方：默认开的九卡（当前时间、在线节点、实时带宽、累计流量、上传流量、下载流量、临期节点、免费节点、付费节点）+ 默认关的候选卡（离线节点、地区数、分组数、总连接、平均CPU、平均内存、平均硬盘、总内存、总硬盘、实时上传、实时下载）。顺序在「总览卡顺序」一个框里调，有地图最多显示前 9 张、无地图最多 8 张，候选卡上屏需关掉一张默认卡或在顺序框排到前面。数值颜色全部总览卡共用一个「总览数值颜色」（留空保持当前样子：只有实时带宽图标橙色、数字随速率变色，其余主题文字色）。<br>实时带宽图标橙色 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> 共用色示例 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2563eb</span>（留空不用共用色）",
+          "en": "20 selectable overview metrics, one switch each below: nine default cards plus eleven optional ones (offline, regions, groups, connections, avg CPU/RAM/disk, total RAM/disk, live up/down), off by default. With the map only the first 9 display (8 without), so hide a default card or reorder to surface an optional one. Value color is shared (empty keeps the current look: only the bandwidth icon is orange).<br>Bandwidth icon orange <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f97316;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f97316</span> Shared color example <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2563eb;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2563eb</span> (unused when empty)"
         },
         "type": "textbox"
       },
@@ -1056,6 +1056,149 @@
         }
       },
       {
+        "key": "overviewOfflineShow",
+        "name": {
+          "zh-CN": "显示「离线节点」卡（候选）",
+          "en": "Show Offline nodes card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：离线台数，副行占总数百分比。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewRegionsShow",
+        "name": {
+          "zh-CN": "显示「地区数」卡（候选）",
+          "en": "Show Region count card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：节点覆盖的地区个数。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewGroupsShow",
+        "name": {
+          "zh-CN": "显示「分组数」卡（候选）",
+          "en": "Show Group count card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：节点分组个数。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewConnectionsShow",
+        "name": {
+          "zh-CN": "显示「总连接」卡（候选）",
+          "en": "Show Total connections card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点 TCP+UDP 连接合计，副行分 TCP/UDP。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewAvgCpuShow",
+        "name": {
+          "zh-CN": "显示「平均CPU」卡（候选）",
+          "en": "Show Average CPU card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点 CPU 使用率均值。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewAvgRamShow",
+        "name": {
+          "zh-CN": "显示「平均内存」卡（候选）",
+          "en": "Show Average RAM card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点内存使用率均值。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewAvgDiskShow",
+        "name": {
+          "zh-CN": "显示「平均硬盘」卡（候选）",
+          "en": "Show Average disk card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点硬盘使用率均值。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewTotalRamShow",
+        "name": {
+          "zh-CN": "显示「总内存」卡（候选）",
+          "en": "Show Total RAM card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点内存容量合计，副行已用。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewTotalDiskShow",
+        "name": {
+          "zh-CN": "显示「总硬盘」卡（候选）",
+          "en": "Show Total disk card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点硬盘容量合计，副行已用。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewBandwidthUpShow",
+        "name": {
+          "zh-CN": "显示「实时上传」卡（候选）",
+          "en": "Show Live upload card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点实时上行速率合计。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
+        "key": "overviewBandwidthDownShow",
+        "name": {
+          "zh-CN": "显示「实时下载」卡（候选）",
+          "en": "Show Live download card (optional)"
+        },
+        "type": "switch",
+        "default": false,
+        "help": {
+          "zh-CN": "候选总览参数：在线节点实时下行速率合计。打开后排在默认九卡之后；有地图最多显示前 9 张，想让它上屏请关掉一张默认卡或在「总览卡顺序」里把它排到前面。 默认：关。",
+          "en": "Optional overview metric. Shown after the default nine; with the map only the first 9 cards display, so hide a default card or move this earlier in the order field. Default: off."
+        }
+      },
+      {
         "key": "overviewCardOrder",
         "name": {
           "zh-CN": "总览卡顺序",
@@ -1064,8 +1207,8 @@
         "type": "string",
         "default": "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes",
         "help": {
-          "zh-CN": "九张总览卡从左到右、从上到下的顺序，逗号分隔。可选值：time（当前时间）、online（在线节点）、bandwidth（实时带宽）、traffic（累计流量）、trafficUp（上传流量）、trafficDown（下载流量）、expiring（临期节点）、freeNodes（免费节点）、paidNodes（付费节点）；也可填中文名，漏填的卡按默认顺序补在后面。 默认：「time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes」。",
-          "en": "Order of the nine overview cards, comma separated. Values: time, online, bandwidth, traffic, trafficUp, trafficDown, expiring, freeNodes, paidNodes. Missing cards are appended in default order. Default: \"time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes\"."
+          "zh-CN": "总览卡从左到右、从上到下的顺序，逗号分隔。可选值：time（当前时间）、online（在线节点）、bandwidth（实时带宽）、traffic（累计流量）、trafficUp（上传流量）、trafficDown（下载流量）、expiring（临期节点）、freeNodes（免费节点）、paidNodes（付费节点）、offline（离线节点）、regions（地区数）、groups（分组数）、connections（总连接）、avgCpu（平均CPU）、avgRam（平均内存）、avgDisk（平均硬盘）、totalRam（总内存）、totalDisk（总硬盘）、bandwidthUp（实时上传）、bandwidthDown（实时下载）；也可填中文名，漏填的卡按默认顺序补在后面。有地图最多显示前 9 张、无地图最多 8 张。 默认：「time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes」。",
+          "en": "Order of overview cards, comma separated. Values: time, online, bandwidth, traffic, trafficUp, trafficDown, expiring, freeNodes, paidNodes, offline, regions, groups, connections, avgCpu, avgRam, avgDisk, totalRam, totalDisk, bandwidthUp, bandwidthDown. Missing cards are appended in default order; first 9 display with the map, 8 without. Default: \"time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes\"."
         }
       },
       {

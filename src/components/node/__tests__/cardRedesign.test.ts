@@ -391,7 +391,7 @@ describe("参考站 卡片重做", () => {
     expect(gridSource).not.toContain("总连接");
     expect(gridSource).toContain("占总数");
     // 9 卡都可自定义（显隐/顺序/标题/颜色），只有在线卡带进度条，其余 8 张没有。
-    expect(Object.keys(base.overviewCards)).toHaveLength(9);
+    expect(Object.keys(base.overviewCards)).toHaveLength(20);
     expect(gridSource.match(/className="overview-bar"/g)).toHaveLength(1);
     expect(gridSource.match(/className="overview-blocks"/g)).toHaveLength(1);
     expect(gridSource).toContain("setInterval");

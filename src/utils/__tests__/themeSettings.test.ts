@@ -542,6 +542,17 @@ describe("overview 9 cards", () => {
   it("defaults 9 cards, migrates legacy third row, respects new saved settings", () => {
     const base = normalizeThemeSettings({});
     expect(Object.values(base.overviewCards).filter((c) => c.show)).toHaveLength(9);
+    // v1.0.50 候选参数池：11 项默认关，后台打开后可排进顺序框（键名/中文名都认）。
+    expect(Object.keys(base.overviewCards)).toHaveLength(20);
+    const withCandidates = normalizeThemeSettings({
+      overviewOfflineShow: true,
+      overviewAvgCpuShow: true,
+      overviewCardOrder: "离线节点,avgCpu,time",
+    });
+    expect(withCandidates.overviewCards.offline.show).toBe(true);
+    expect(withCandidates.overviewCards.offline.order).toBe(1);
+    expect(withCandidates.overviewCards.avgCpu.order).toBe(2);
+    expect(withCandidates.overviewCards.regions.show).toBe(false);
     // 旧版第三行总连接(7)/临期(8)/免费(9) 已保存配置：临期/免费前移一位，
     // 付费卡补顺序 9 凑满 9 张；后端填入的付费默认字段不影响迁移判断。
     const legacy = normalizeThemeSettings({

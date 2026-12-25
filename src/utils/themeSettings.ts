@@ -89,7 +89,13 @@ export interface OverviewCardSettings {
   title: string;
   order: number;
 }
-export type OverviewCardKey = "time" | "online" | "bandwidth" | "traffic" | "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes";
+export type OverviewCardKey =
+  | "time" | "online" | "bandwidth" | "traffic" | "trafficUp" | "trafficDown"
+  | "expiring" | "freeNodes" | "paidNodes"
+  // Doraemon 定制 v1.0.50：候选参数池（后台逐项开关，默认关，打开后可替换九卡中任意一张）。
+  | "offline" | "regions" | "groups" | "connections"
+  | "avgCpu" | "avgRam" | "avgDisk" | "totalRam" | "totalDisk"
+  | "bandwidthUp" | "bandwidthDown";
 // Doraemon 定制：总览左半 3 行×3 列共 9 小卡，默认顺序如下；每卡可显隐，顺序由 overviewCardOrder 排序框统一调。
 export const DEFAULT_OVERVIEW_CARDS: Record<OverviewCardKey, OverviewCardSettings> = {
   time: { show: true, title: "当前时间", order: 1 },
@@ -102,6 +108,19 @@ export const DEFAULT_OVERVIEW_CARDS: Record<OverviewCardKey, OverviewCardSetting
   expiring: { show: true, title: "临期节点", order: 7 },
   freeNodes: { show: true, title: "免费节点", order: 8 },
   paidNodes: { show: true, title: "付费节点", order: 9 },
+  // 候选参数默认关：后台打开开关后排在九卡之后，有地图只显示前 9 张，
+  // 想让候选卡上屏需关掉一张默认卡或在顺序框里把它排到前面。
+  offline: { show: false, title: "离线节点", order: 10 },
+  regions: { show: false, title: "地区数", order: 11 },
+  groups: { show: false, title: "分组数", order: 12 },
+  connections: { show: false, title: "总连接", order: 13 },
+  avgCpu: { show: false, title: "平均CPU", order: 14 },
+  avgRam: { show: false, title: "平均内存", order: 15 },
+  avgDisk: { show: false, title: "平均硬盘", order: 16 },
+  totalRam: { show: false, title: "总内存", order: 17 },
+  totalDisk: { show: false, title: "总硬盘", order: 18 },
+  bandwidthUp: { show: false, title: "实时上传", order: 19 },
+  bandwidthDown: { show: false, title: "实时下载", order: 20 },
 };
 
 /**
@@ -349,6 +368,17 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
     expiring: { ...DEFAULT_OVERVIEW_CARDS.expiring },
     freeNodes: { ...DEFAULT_OVERVIEW_CARDS.freeNodes },
     paidNodes: { ...DEFAULT_OVERVIEW_CARDS.paidNodes },
+    offline: { ...DEFAULT_OVERVIEW_CARDS.offline },
+    regions: { ...DEFAULT_OVERVIEW_CARDS.regions },
+    groups: { ...DEFAULT_OVERVIEW_CARDS.groups },
+    connections: { ...DEFAULT_OVERVIEW_CARDS.connections },
+    avgCpu: { ...DEFAULT_OVERVIEW_CARDS.avgCpu },
+    avgRam: { ...DEFAULT_OVERVIEW_CARDS.avgRam },
+    avgDisk: { ...DEFAULT_OVERVIEW_CARDS.avgDisk },
+    totalRam: { ...DEFAULT_OVERVIEW_CARDS.totalRam },
+    totalDisk: { ...DEFAULT_OVERVIEW_CARDS.totalDisk },
+    bandwidthUp: { ...DEFAULT_OVERVIEW_CARDS.bandwidthUp },
+    bandwidthDown: { ...DEFAULT_OVERVIEW_CARDS.bandwidthDown },
   },
   overviewValueColor: "",
   enableBackgroundImage: true,
@@ -778,6 +808,17 @@ const OVERVIEW_CARD_PREFIXES: Record<OverviewCardKey, string> = {
   expiring: "overviewExpiring",
   freeNodes: "overviewFreeNodes",
   paidNodes: "overviewPaidNodes",
+  offline: "overviewOffline",
+  regions: "overviewRegions",
+  groups: "overviewGroups",
+  connections: "overviewConnections",
+  avgCpu: "overviewAvgCpu",
+  avgRam: "overviewAvgRam",
+  avgDisk: "overviewAvgDisk",
+  totalRam: "overviewTotalRam",
+  totalDisk: "overviewTotalDisk",
+  bandwidthUp: "overviewBandwidthUp",
+  bandwidthDown: "overviewBandwidthDown",
 };
 const OVERVIEW_CARD_KEYS = Object.keys(OVERVIEW_CARD_PREFIXES) as OverviewCardKey[];
 const OVERVIEW_CARD_ALIASES: Record<string, OverviewCardKey> = {
@@ -791,6 +832,17 @@ const OVERVIEW_CARD_ALIASES: Record<string, OverviewCardKey> = {
   临期节点: "expiring",
   免费节点: "freeNodes",
   付费节点: "paidNodes",
+  离线节点: "offline",
+  地区数: "regions",
+  分组数: "groups",
+  总连接: "connections",
+  平均cpu: "avgCpu",
+  平均内存: "avgRam",
+  平均硬盘: "avgDisk",
+  总内存: "totalRam",
+  总硬盘: "totalDisk",
+  实时上传: "bandwidthUp",
+  实时下载: "bandwidthDown",
 };
 
 function parseOverviewCardOrder(value: string): OverviewCardKey[] {
@@ -841,6 +893,13 @@ function resolveOverviewCards(
     legacyOrders.freeNodes = 8;
     legacyOrders.paidNodes = 9;
     result.paidNodes = { ...DEFAULT_OVERVIEW_CARDS.paidNodes };
+    // v1.0.50 候选池复用了旧「总连接」键名：旧配置里残留的开启值是当年
+    // 第三行卡的遗留，不是用户新打开候选卡，迁移时关掉保持九卡不变。
+    result.connections = { ...result.connections, show: false };
+    // 候选卡不参与旧顺序迁移，一律排在默认九卡之后。
+    for (const key of OVERVIEW_CARD_KEYS) {
+      if (DEFAULT_OVERVIEW_CARDS[key].order > 9) legacyOrders[key] = DEFAULT_OVERVIEW_CARDS[key].order;
+    }
   }
   const orderText = settings?.overviewCardOrder;
   const legacyDeviates = OVERVIEW_CARD_KEYS.some(

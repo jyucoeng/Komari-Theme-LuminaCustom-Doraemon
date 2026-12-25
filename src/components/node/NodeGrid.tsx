@@ -135,6 +135,18 @@ interface HomeOverview {
   nearestExpiring: { name: string; days: number } | null;
   freeCount: number;
   paidCount: number;
+  // Doraemon 定制 v1.0.50：候选总览参数（后台可选，默认关）。
+  regionCount: number;
+  groupCount: number;
+  connectionsTcp: number;
+  connectionsUdp: number;
+  avgCpuPct: number;
+  avgRamPct: number;
+  avgDiskPct: number;
+  ramUsed: number;
+  ramTotal: number;
+  diskUsed: number;
+  diskTotal: number;
 }
 
 function formatCompactBytes(value: number): string {
@@ -355,14 +367,38 @@ function HomeOverviewLive({
       if (formatRenewalPrice(meta) === "免费") freeCount += 1;
       else if (Number.isFinite(meta.price) && meta.price > 0) paidCount += 1;
     }
+    // 候选参数聚合：地区/分组按可见节点去重；连接与资源只算在线节点，
+    // 平均值为在线节点均值，总内存/总硬盘为在线节点容量合计。
+    const regionSet = new Set<string>();
+    const groupSet = new Set<string>();
+    let connectionsTcp = 0;
+    let connectionsUdp = 0;
+    let cpuSum = 0;
+    let ramPctSum = 0;
+    let diskPctSum = 0;
+    let ramUsed = 0;
+    let ramTotal = 0;
+    let diskUsed = 0;
+    let diskTotal = 0;
     for (const node of visibleNodes) {
       if (node.online === true) onlineNodes += 1;
       else if (node.online === false) offlineNodes += 1;
       trafficUp += node.trafficUp;
       trafficDown += node.trafficDown;
+      if (node.region?.trim()) regionSet.add(node.region.trim());
+      if (node.group?.trim()) groupSet.add(node.group.trim());
       if (node.online === true) {
         netUp += node.netUp;
         netDown += node.netDown;
+        connectionsTcp += node.connectionsTcp;
+        connectionsUdp += node.connectionsUdp;
+        cpuSum += node.cpuPct;
+        ramPctSum += node.ramPct;
+        diskPctSum += node.diskPct;
+        ramUsed += node.ramUsed;
+        ramTotal += node.ramTotal;
+        diskUsed += node.diskUsed;
+        diskTotal += node.diskTotal;
       }
     }
     return {
@@ -377,6 +413,17 @@ function HomeOverviewLive({
       nearestExpiring,
       freeCount,
       paidCount,
+      regionCount: regionSet.size,
+      groupCount: groupSet.size,
+      connectionsTcp,
+      connectionsUdp,
+      avgCpuPct: onlineNodes > 0 ? cpuSum / onlineNodes : 0,
+      avgRamPct: onlineNodes > 0 ? ramPctSum / onlineNodes : 0,
+      avgDiskPct: onlineNodes > 0 ? diskPctSum / onlineNodes : 0,
+      ramUsed,
+      ramTotal,
+      diskUsed,
+      diskTotal,
     };
   }, [visibleNodes, visibleMeta]);
 
@@ -484,7 +531,11 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
   // Doraemon 定制：9 小卡里数值型卡共用同一骨架（标题/图标/数值/副行），
   // 显隐、顺序、标题读 overviewCards 设置，数值颜色九卡共用。
   const simpleCard = (
-    key: "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes",
+    key:
+      | "trafficUp" | "trafficDown" | "expiring" | "freeNodes" | "paidNodes"
+      | "offline" | "regions" | "groups" | "connections"
+      | "avgCpu" | "avgRam" | "avgDisk" | "totalRam" | "totalDisk"
+      | "bandwidthUp" | "bandwidthDown",
     value: string,
     unit: string,
     sub?: string,
@@ -644,13 +695,49 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
         ? `占总数 ${((overview.paidCount / overview.totalNodes) * 100).toFixed(2)}%`
         : "占总数 —",
     ),
+    // Doraemon 定制 v1.0.50：候选参数卡（后台开关默认关，数值 2 位小数口径不变）。
+    offline: simpleCard(
+      "offline",
+      String(overview.offlineNodes),
+      "台",
+      overview.totalNodes > 0
+        ? `占总数 ${((overview.offlineNodes / overview.totalNodes) * 100).toFixed(2)}%`
+        : "占总数 —",
+    ),
+    regions: simpleCard("regions", String(overview.regionCount), "个", `共 ${overview.totalNodes} 台节点`),
+    groups: simpleCard("groups", String(overview.groupCount), "个", `共 ${overview.totalNodes} 台节点`),
+    connections: simpleCard(
+      "connections",
+      String(overview.connectionsTcp + overview.connectionsUdp),
+      "",
+      `TCP ${overview.connectionsTcp} · UDP ${overview.connectionsUdp}`,
+    ),
+    avgCpu: simpleCard("avgCpu", overview.avgCpuPct.toFixed(2), "%", `${overview.onlineNodes} 台在线均值`),
+    avgRam: simpleCard("avgRam", overview.avgRamPct.toFixed(2), "%", `${overview.onlineNodes} 台在线均值`),
+    avgDisk: simpleCard("avgDisk", overview.avgDiskPct.toFixed(2), "%", `${overview.onlineNodes} 台在线均值`),
+    totalRam: simpleCard(
+      "totalRam",
+      formatOverviewBytes(overview.ramTotal).split(" ")[0],
+      formatOverviewBytes(overview.ramTotal).split(" ")[1] ?? "",
+      `已用 ${formatOverviewBytes(overview.ramUsed)}`,
+    ),
+    totalDisk: simpleCard(
+      "totalDisk",
+      formatOverviewBytes(overview.diskTotal).split(" ")[0],
+      formatOverviewBytes(overview.diskTotal).split(" ")[1] ?? "",
+      `已用 ${formatOverviewBytes(overview.diskUsed)}`,
+    ),
+    bandwidthUp: simpleCard("bandwidthUp", upRate.value, upRate.unit, "在线节点合计"),
+    bandwidthDown: simpleCard("bandwidthDown", downRate.value, downRate.unit, "在线节点合计"),
   };
   const sortedCards = (Object.keys(cards) as Array<keyof typeof cards>)
     .filter((key) => overviewCards[key].show)
     .sort((a, b) => overviewCards[a].order - overviewCards[b].order);
   // Doraemon 定制：有地图左半 3×3 显示全部指定指标；无地图按指定个数弹性平铺
   // （4 个一行、8 个 4×2），指定 9 个时去掉最后一个显示 8 个。
-  const visibleCards = showWorldMap ? sortedCards : sortedCards.slice(0, 8);
+  // 有地图左半 3×3 最多 9 张、无地图最多 8 张：候选卡打开后靠顺序框抢位，
+  // 超出张数的按顺序截断（后台帮助里写明）。
+  const visibleCards = sortedCards.slice(0, showWorldMap ? 9 : 8);
   if (visibleCards.length === 0 && !showWorldMap) return null;
 
   return (
@@ -685,6 +772,15 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
     a.offlineNodes === b.offlineNodes &&
     a.expiringCount === b.expiringCount && a.freeCount === b.freeCount &&
     a.paidCount === b.paidCount &&
+    a.regionCount === b.regionCount && a.groupCount === b.groupCount &&
+    a.connectionsTcp === b.connectionsTcp && a.connectionsUdp === b.connectionsUdp &&
+    a.avgCpuPct.toFixed(2) === b.avgCpuPct.toFixed(2) &&
+    a.avgRamPct.toFixed(2) === b.avgRamPct.toFixed(2) &&
+    a.avgDiskPct.toFixed(2) === b.avgDiskPct.toFixed(2) &&
+    formatOverviewBytes(a.ramTotal) === formatOverviewBytes(b.ramTotal) &&
+    formatOverviewBytes(a.ramUsed) === formatOverviewBytes(b.ramUsed) &&
+    formatOverviewBytes(a.diskTotal) === formatOverviewBytes(b.diskTotal) &&
+    formatOverviewBytes(a.diskUsed) === formatOverviewBytes(b.diskUsed) &&
     (a.nearestExpiring?.name ?? "") === (b.nearestExpiring?.name ?? "") &&
     (a.nearestExpiring?.days ?? -1) === (b.nearestExpiring?.days ?? -1) &&
     formatOverviewBytes(a.trafficUp + a.trafficDown) === formatOverviewBytes(b.trafficUp + b.trafficDown) &&
