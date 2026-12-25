@@ -2,7 +2,7 @@
   "name": "Komari-Theme-LuminaCustom-Doraemon",
   "short": "LuminaCustom-Doraemon",
   "description": "Doraemon 定制版：柱子渐变/统一 tooltip/TCP 节点原生支持/离线磨砂蒙版/访客卡，基于 LuminaCustom 深度定制",
-  "version": "1.0.48",
+  "version": "1.0.49",
   "author": "jyucoeng",
   "url": "https://github.com/jyucoeng/Komari-Theme-LuminaCustom-Doraemon",
   "preview": "preview.png",
@@ -600,8 +600,8 @@
       },
       {
         "name": {
-          "zh-CN": "首页延迟/丢包柱子共用一套 7 个色标颜色渐变：延迟到某色标阈值时柱子正好是该颜色，色标之间线性插值，hover 时同色相更饱和。阈值乱填会自动排序并夹紧，颜色填 6 位十六进制。<br><strong>延迟色标默认值</strong>（色块底色即该颜色）：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#5da894;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2fbf71;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#a8e063;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#a8e063</span><br>175ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f6c453;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f6c453</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e8a04c;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e8a04c</span><br>240ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f45b6b;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f45b6b</span><br>400ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e60012;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#991b1b;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#991b1b</span>",
-          "en": "Latency/loss bars (shared colors) gradient across 7 stops; between stops colors interpolate. Thresholds are auto-sorted/clamped; colors are 6-digit hex.<br><strong>Latency stop defaults</strong> (chip background is the color)：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#5da894;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2fbf71;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#a8e063;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#a8e063</span><br>175ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f6c453;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f6c453</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e8a04c;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e8a04c</span><br>240ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f45b6b;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f45b6b</span><br>400ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e60012;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#991b1b;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#991b1b</span>"
+          "zh-CN": "首页延迟/丢包柱子共用一套 7 个色标颜色渐变：延迟到某色标阈值时柱子正好是该颜色，色标之间线性插值，hover 时同色相更饱和。阈值乱填会自动排序并夹紧，颜色填 6 位十六进制。<br><strong>延迟色标默认值</strong>（色块底色即该颜色）：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#5da894;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2fbf71;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#a8e063;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#a8e063</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f6c453;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f6c453</span><br>340ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e8a04c;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e8a04c</span><br>450ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f45b6b;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f45b6b</span><br>650ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e60012;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#991b1b;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#991b1b</span>",
+          "en": "Latency/loss bars (shared colors) gradient across 7 stops; between stops colors interpolate. Thresholds are auto-sorted/clamped; colors are 6-digit hex.<br><strong>Latency stop defaults</strong> (chip background is the color)：<br><br>50ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#5da894;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#5da894</span><br>100ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#2fbf71;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#2fbf71</span><br>150ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#a8e063;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#a8e063</span><br>200ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f6c453;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f6c453</span><br>340ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e8a04c;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e8a04c</span><br>450ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#f45b6b;color:#111827;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#f45b6b</span><br>650ms <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#e60012;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#e60012</span><br>超时 <span style=\"display:inline-block;padding:1px 8px;margin:2px 4px 2px 0;border-radius:999px;background:#991b1b;color:#ffffff;font-weight:700;font-family:monospace;border:1px solid rgba(128,128,128,.65)\">#991b1b</span>"
         },
         "type": "textbox"
       },
@@ -690,10 +690,10 @@
           "en": "Latency stop 4 threshold (ms)"
         },
         "type": "number",
-        "default": 175,
+        "default": 200,
         "help": {
-          "zh-CN": "第 4 个色标的延迟阈值（毫秒）。 默认：175ms。",
-          "en": "Latency threshold in ms. Default: 175ms."
+          "zh-CN": "第 4 个色标的延迟阈值（毫秒）。 默认：200ms。",
+          "en": "Latency threshold in ms. Default: 200ms."
         }
       },
       {
@@ -716,10 +716,10 @@
           "en": "Latency stop 5 threshold (ms)"
         },
         "type": "number",
-        "default": 200,
+        "default": 340,
         "help": {
-          "zh-CN": "第 5 个色标的延迟阈值（毫秒）。 默认：200ms。",
-          "en": "Latency threshold in ms. Default: 200ms."
+          "zh-CN": "第 5 个色标的延迟阈值（毫秒）。 默认：340ms。",
+          "en": "Latency threshold in ms. Default: 340ms."
         }
       },
       {
@@ -742,10 +742,10 @@
           "en": "Latency stop 6 threshold (ms)"
         },
         "type": "number",
-        "default": 240,
+        "default": 450,
         "help": {
-          "zh-CN": "第 6 个色标的延迟阈值（毫秒）。 默认：240ms。",
-          "en": "Latency threshold in ms. Default: 240ms."
+          "zh-CN": "第 6 个色标的延迟阈值（毫秒）。 默认：450ms。",
+          "en": "Latency threshold in ms. Default: 450ms."
         }
       },
       {
@@ -768,10 +768,10 @@
           "en": "Latency stop 7 threshold (ms)"
         },
         "type": "number",
-        "default": 400,
+        "default": 650,
         "help": {
-          "zh-CN": "第 7 个色标的延迟阈值（毫秒），大红档。留空回落默认。 默认：400ms。",
-          "en": "Latency threshold in ms, big-red stop; empty = default. Default: 400ms."
+          "zh-CN": "第 7 个色标的延迟阈值（毫秒），大红档。留空回落默认。 默认：650ms。",
+          "en": "Latency threshold in ms, big-red stop; empty = default. Default: 650ms."
         }
       },
       {

@@ -29,7 +29,7 @@ export function latencyHeatColor(ms: number | null | undefined): string {
   if (ms == null || !Number.isFinite(ms) || ms < 0) {
     return "var(--text-tertiary)";
   }
-  return heatRamp(ms, [100, 150, 200, 300], 300);
+  return heatRamp(ms, [100, 150, 220, 340], 340); // v1.0.49 与柱子色标同放宽
 }
 
 // CPU 使用率热力色，供 24 小时历史条按格着色：低负载保持中性绿，
@@ -155,8 +155,10 @@ function gradientColor(value: number, stops: ReadonlyArray<readonly [number, str
   return stops[stops.length - 1][1];
 }
 
-// 延迟柱渐变默认色标：≤50 深青绿 → 100 鲜绿 → 150 黄绿 → 175 黄 →
-// 200 棕橙 → 240 玫红 → ≥400 大红（比玫红更红）。主题设置「延迟柱子配色」可改每个色标的阈值与颜色，
+// 延迟柱渐变默认色标（v1.0.49 放宽：很多节点常年在 250ms 左右，300 以下
+// 不变红）：≤50 深青绿 → 100 鲜绿 → 150 黄绿 → 200 黄 → 340 橙 →
+// 450 玫红 → ≥650 大红（比玫红更红）；250–300 落在黄→橙插值段，
+// 是树叶黄（金黄偏橙），293ms 也不再玫红。主题设置「延迟柱子配色」可改每个色标的阈值与颜色，
 // 缺失/非法时回落这里（见 normalizeLatencyBarStops）。
 export interface LatencyBarStop {
   /** 色标阈值（ms）：延迟到此值时柱子正好是 color，色标之间线性插值。 */
@@ -169,10 +171,10 @@ export const DEFAULT_LATENCY_BAR_STOPS: readonly LatencyBarStop[] = [
   { ms: 50, color: "#5da894" },
   { ms: 100, color: "#2fbf71" },
   { ms: 150, color: "#a8e063" },
-  { ms: 175, color: "#f6c453" },
-  { ms: 200, color: "#e8a04c" },
-  { ms: 240, color: "#f45b6b" },
-  { ms: 400, color: "#e60012" }, // 大红档
+  { ms: 200, color: "#f6c453" },
+  { ms: 340, color: "#e8a04c" },
+  { ms: 450, color: "#f45b6b" },
+  { ms: 650, color: "#e60012" }, // 大红档
 ];
 
 /** 归一化单个色标颜色：接受 #rrggbb / rrggbb，非法返回 null。 */
@@ -309,7 +311,7 @@ export function normalizeLossBarStops(
 }
 
 // Doraemon 定制：纯超时柱颜色（有样本但全部失败）默认深红 #991b1b，
-// 比 400ms 大红 #e60012 还深，一眼和「很慢」区分；无样本仍浅灰。
+// 比 650ms 大红 #e60012 还深，一眼和「很慢」区分；无样本仍浅灰。
 // 主题设置「延迟柱子配色」timeoutBarColor 可改，留空/非法回落这里。
 export const DEFAULT_TIMEOUT_BAR_COLOR = "#991b1b";
 

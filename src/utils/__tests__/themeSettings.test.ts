@@ -331,10 +331,10 @@ describe("normalizeThemeSettings", () => {
       { ms: 50, color: "#5da894" },
       { ms: 100, color: "#2fbf71" },
       { ms: 150, color: "#a8e063" },
-      { ms: 175, color: "#f6c453" },
-      { ms: 200, color: "#e8a04c" },
-      { ms: 240, color: "#f45b6b" },
-      { ms: 400, color: "#e60012" },
+      { ms: 200, color: "#f6c453" },
+      { ms: 340, color: "#e8a04c" },
+      { ms: 450, color: "#f45b6b" },
+      { ms: 650, color: "#e60012" },
     ]);
     expect(base.lossBarStops).toEqual([
       { percent: 0, color: "#5da894" },
@@ -378,8 +378,8 @@ describe("normalizeThemeSettings", () => {
       timeoutBarColor: "",
     });
     expect(custom.latencyBarStops[0]).toEqual({ ms: 80, color: "#00ff00" });
-    expect(custom.latencyBarStops[6]).toEqual({ ms: 500, color: "#f45b6b" }); // 颜色非法回落默认，排序后在末位
-    expect(custom.latencyBarStops[5]).toEqual({ ms: 400, color: "#e60012" }); // 旧配置无第7项用默认大红
+    expect(custom.latencyBarStops[5]).toEqual({ ms: 500, color: "#f45b6b" }); // 颜色非法回落默认
+    expect(custom.latencyBarStops[6]).toEqual({ ms: 650, color: "#e60012" }); // 旧配置无第7项用默认大红，排序后在末位
     // 自定义第 1 项 2% 排序后落在默认 1% 之后。
     expect(custom.lossBarStops[1]).toEqual({ percent: 2, color: "#00ff00" });
     // 丢包色标留空（阈值+颜色都空）回落内置默认，不会被当成阈值 0。
@@ -398,6 +398,28 @@ describe("normalizeThemeSettings", () => {
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: 150 }).metricBarRedThresholdPct).toBe(100);
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: "" as never }).metricBarRedThresholdPct).toBe(90);
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: "bad" as never }).metricBarRedThresholdPct).toBe(90);
+    // v1.0.49：旧默认延迟阈值已回填进面板时整组迁移到放宽后的新默认
+    // （300 以下不红）；改过任意一项阈值的不迁移，自定义保留。
+    const legacyLatency = normalizeThemeSettings({
+      latencyBarStop1Ms: 50,
+      latencyBarStop2Ms: 100,
+      latencyBarStop3Ms: 150,
+      latencyBarStop4Ms: 175,
+      latencyBarStop5Ms: 200,
+      latencyBarStop6Ms: 240,
+      latencyBarStop7Ms: 400,
+    }).latencyBarStops;
+    expect(legacyLatency).toEqual(base.latencyBarStops);
+    const customLatency = normalizeThemeSettings({
+      latencyBarStop1Ms: 50,
+      latencyBarStop2Ms: 100,
+      latencyBarStop3Ms: 150,
+      latencyBarStop4Ms: 175,
+      latencyBarStop5Ms: 200,
+      latencyBarStop6Ms: 260, // 改过一项，不迁移
+      latencyBarStop7Ms: 400,
+    }).latencyBarStops;
+    expect(customLatency.map((stop) => stop.ms)).toEqual([50, 100, 150, 175, 200, 260, 400]);
     // 旧版 5 色标默认已保存进面板时整组迁移到新 7 色标（与延迟同色序）；
     // 自己改过任意一项的不迁移，保留自定义。
     const legacyLoss = normalizeThemeSettings({

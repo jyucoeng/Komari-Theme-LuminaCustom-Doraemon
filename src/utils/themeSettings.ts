@@ -689,10 +689,23 @@ function resolveBarStops(
     if (lossColor && lossColor !== fallback.color) return lossColor;
     return latencyColor || lossColor || fallback.color;
   });
+  // v1.0.49：延迟分档放宽（300 以下不红、250–300 树叶黄），旧默认阈值
+  // 50/100/150/175/200/240/400 已回填进面板配置时整组迁移到新默认；
+  // 改过任意一项阈值的不命中签名，自定义原样保留。颜色不参与签名，
+  // 自己调过的颜色迁移后仍保留（sharedColors 已处理）。
+  const LEGACY_LATENCY_STOP_MS = [50, 100, 150, 175, 200, 240, 400];
+  const savedLatencyMs = DEFAULT_LATENCY_BAR_STOPS.map(
+    (_, index) => settings?.[`latencyBarStop${index + 1}Ms`],
+  );
+  const isLegacyLatencyDefault = savedLatencyMs.every(
+    (value, index) => Number(value) === LEGACY_LATENCY_STOP_MS[index],
+  );
   return {
     latencyBarStops: normalizeLatencyBarStops(
-      DEFAULT_LATENCY_BAR_STOPS.map((_, index) => ({
-        ms: settings?.[`latencyBarStop${index + 1}Ms`] as number | undefined,
+      DEFAULT_LATENCY_BAR_STOPS.map((fallback, index) => ({
+        ms: isLegacyLatencyDefault
+          ? fallback.ms
+          : (savedLatencyMs[index] as number | undefined),
         color: sharedColors[index],
       })),
     ),

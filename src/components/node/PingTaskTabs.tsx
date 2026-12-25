@@ -1,9 +1,11 @@
 import { memo, type CSSProperties } from "react";
 import { clsx } from "clsx";
 import type { NodePingSeries } from "@/hooks/useNodeCardModel";
-// Doraemon 定制：标签底部丢包色条用柱子渐变色（数字仍是五档色），
-// 色标读主题设置「丢包柱子配色」，与丢包柱子一致。
-import { lossBarColor as lossGradientColor, type LossBarStop } from "@/utils/metricTone";
+// Doraemon 定制 v1.0.49：标签底部色条与延迟柱子统一按延迟着色
+// （此前按丢包：293ms 柱子玫红、底线却因丢包低是绿色，自相矛盾）。
+// 色标读主题设置「延迟柱子配色」，与下方延迟柱子同色；丢包仍看胶囊
+// 里的丢包百分比文字与丢包柱子。
+import { latencyBarColor, type LatencyBarStop } from "@/utils/metricTone";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 
 // 丢包低于这个百分比时只留底部色条,不追加数值 —— 用红色写一个接近 0 的
@@ -24,23 +26,29 @@ export function densePingValue(
   };
 }
 
-function lossStripColor(
+export function pingTaskStripColor(
+  lastValue: number | null | undefined,
   loss: number | null | undefined,
-  stops: readonly LossBarStop[],
+  stops: readonly LatencyBarStop[],
   timeoutBarColor?: string,
 ) {
-  // 无样本用轨道色,读作"没数据"而不是"丢包未知"。
-  return loss == null || !Number.isFinite(loss) || loss < 0
-    ? "var(--progress-bg)"
-    : lossGradientColor(loss, stops, timeoutBarColor);
+  // 有延迟样本：与延迟柱子同色（统一口径）。
+  if (lastValue != null && Number.isFinite(lastValue) && lastValue >= 0) {
+    return latencyBarColor(lastValue, stops);
+  }
+  // 无延迟样本但全丢：深红（同超时/全丢柱）；其余无数据用轨道色。
+  if (loss != null && Number.isFinite(loss) && loss >= 100) {
+    return timeoutBarColor ?? "var(--progress-bg)";
+  }
+  return "var(--progress-bg)";
 }
 
 // 节点绑定了多个首页 Ping 任务时(最多 3 个,典型场景是三网延迟)渲染的任务标签行。
 // 三个任务的当前延迟同时可见,点击某个标签把下方的延迟/丢包柱状图切换到该任务。
 //
-// 丢包率不占固定宽度:每个标签底部常驻一条 2px 丢包热力色条(绿=无丢包,黄/红=有丢包),
-// 只有真的在丢包时才追加具体百分比 —— 丢包 99% 的时间是 0.0%,给它固定的版面预算并不划算,
-// 但"哪条线路在丢"必须一眼看见。
+// 丢包率不占固定宽度:每个标签底部常驻一条 2px 延迟色条(与下方延迟柱子同色,
+// v1.0.49 起统一口径,不再按丢包着色),只有真的在丢包时才追加具体百分比 ——
+// 丢包 99% 的时间是 0.0%,给它固定的版面预算并不划算。
 //
 // 只在 pingSeries.length > 1 时渲染:单任务卡片的视觉与改动前完全一致。
 // dense is the list layout: loss percent does not take a column (the bar and
@@ -94,7 +102,7 @@ function PingTaskTabsInner({
   view?: "large" | "compact" | "mini" | "list";
 }) {
   const settings = useThemeSettings();
-  const { lossBarStops, timeoutBarColor } = settings;
+  const { latencyBarStops, timeoutBarColor } = settings;
   // Doraemon 定制：对应视图的「显示三网胶囊」开关关闭时隐藏整行胶囊，
   // 下方延迟/丢包图仍按当前选中的任务展示，不受影响。
   const showPingTaskTabs =
@@ -152,7 +160,12 @@ function PingTaskTabsInner({
             data-loss={lossState}
             style={
               {
-                "--ping-task-loss": lossStripColor(loss, lossBarStops, timeoutBarColor),
+                "--ping-task-strip": pingTaskStripColor(
+                  lastValue,
+                  loss,
+                  latencyBarStops,
+                  timeoutBarColor,
+                ),
               } as CSSProperties
             }
             title={`${entry.label} · 延迟 ${

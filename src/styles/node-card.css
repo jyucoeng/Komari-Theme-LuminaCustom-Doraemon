@@ -790,7 +790,7 @@
   border: 1px solid var(--hairline);
   border-radius: 8px;
   background: transparent;
-  /* 底部多留 2px 给丢包色条(::after),文字不会压在色条上。 */
+  /* 底部多留 2px 给延迟色条(::after),文字不会压在色条上。 */
   padding: 2px 6px 4px;
   color: var(--text-tertiary);
   font-size: 10.5px;
@@ -803,8 +803,8 @@
     color 140ms ease;
 }
 
-/* 丢包热力色条:绿=无丢包、黄/红=有丢包、轨道色=无样本。常驻但不占宽度,
-   于是"哪条线路在丢包"一眼扫得出来,而标签宽度与只显示延迟时完全一致。 */
+/* 延迟色条(v1.0.49):与下方延迟柱子同色统一口径,全丢无样本深红、
+   无数据轨道色。常驻但不占宽度,标签宽度与只显示延迟时完全一致。 */
 .ping-task-tab::after {
   content: "";
   position: absolute;
@@ -812,7 +812,7 @@
   bottom: 0;
   left: 0;
   height: 2px;
-  background: var(--ping-task-loss, var(--progress-bg));
+  background: var(--ping-task-strip, var(--progress-bg));
   opacity: 0.9;
 }
 
