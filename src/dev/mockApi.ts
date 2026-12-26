@@ -434,10 +434,10 @@ function trafficMetricPayload(params: {
         const phase = pointIndex / 9 + index * 0.8;
         const time = new Date(start + pointIndex * intervalMs).toISOString();
         const value =
-          metricKey === "traffic.up"
-            ? (12 + index * 3) * MIB * (0.72 + Math.sin(phase) * 0.24)
-            : metricKey === "traffic.down"
-              ? (28 + index * 5) * MIB * (0.74 + Math.cos(phase) * 0.22)
+          metricKey === "net.total.up"
+            ? (900 + index * 120) * MIB + pointIndex * (12 + index * 3) * MIB
+            : metricKey === "net.total.down"
+              ? (2400 + index * 300) * MIB + pointIndex * (28 + index * 5) * MIB
               : metricKey === "net.out.rate"
                 ? statusProfiles[index][5] * (0.62 + Math.sin(phase) * 0.34)
                 : metricKey === "net.in.rate"
@@ -742,7 +742,7 @@ export function installDevMockApi() {
         if (metricKeys.length === 1 && metricKeys[0] === "cpu.usage") {
           // 首页 24 小时历史：只查 cpu.usage 一个键（详情页发的是 LOAD_METRIC_KEYS 多键）。
           result = homeHistoryPayload(payload.params ?? {});
-        } else if (metricKeys.some((key) => key === "traffic.up" || key === "traffic.down")) {
+        } else if (metricKeys.includes("net.out.rate") && !metricKeys.includes("cpu.usage")) {
           result = trafficMetricPayload(payload.params ?? {});
         } else if (metricKeys.includes("ping.latency_ms") || metricKeys.includes("ping.loss")) {
           result = pingMetricPayload(payload.params ?? {});

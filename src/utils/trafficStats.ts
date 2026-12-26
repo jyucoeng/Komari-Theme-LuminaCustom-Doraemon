@@ -1,7 +1,13 @@
 import type { LoadRecord } from "@/types/komari";
 
-export const TRAFFIC_UP_METRIC = "traffic.up";
-export const TRAFFIC_DOWN_METRIC = "traffic.down";
+// Doraemon 定制：本日流量不用 traffic.up/down 增量求和——该增量由后端按
+// 相邻上报的累计计数器差分，游戏服等共享宿主节点的 net.total 会在两套
+// 计数器之间跳变（实测 game-godhost-guog 上行 38MB↔1.27GB），每次跳变
+// 都把整段累计重复计入，一天能虚增到几十 TB。改查累计计数器本身，
+// 前端只计「超过今日已见最大值」的部分：正常节点与增量求和一致，
+// 跳变/重启回落再涨回旧值不重复计。
+export const TRAFFIC_UP_METRIC = "net.total.up";
+export const TRAFFIC_DOWN_METRIC = "net.total.down";
 export const RATE_UP_METRIC = "net.out.rate";
 export const RATE_DOWN_METRIC = "net.in.rate";
 export const CONN_TCP_METRIC = "connections.tcp";
@@ -16,16 +22,9 @@ export const TODAY_TRAFFIC_METRIC_KEYS = [
   CONN_UDP_METRIC,
 ] as const;
 
-// Doraemon 定制：game 分组是游戏服（共享宿主指标，流量数不可信），
-// 不计入日报/周报流量统计（今日流量页汇总与明细）；详情页单节点、
-// 首页卡片与连接统计不受影响。分组名 trim 后不分大小写匹配。
-export function isExcludedFromTrafficStats(node: { group?: string | null }): boolean {
-  return (node.group ?? "").trim().toLowerCase() === "game";
-}
-
 export const TODAY_TRAFFIC_AGGREGATION = {
-  [TRAFFIC_UP_METRIC]: "sum",
-  [TRAFFIC_DOWN_METRIC]: "sum",
+  [TRAFFIC_UP_METRIC]: "last",
+  [TRAFFIC_DOWN_METRIC]: "last",
   [RATE_UP_METRIC]: "max",
   [RATE_DOWN_METRIC]: "max",
   // 连接数看峰值（今日最高并发），与速率一致取 max。
@@ -102,7 +101,12 @@ export function summarizeTodayTrafficMetrics(
   for (const item of series) {
     const stat = stats.get(item.client);
     if (!stat) continue;
-    for (const point of item.points) {
+    // 累计计数器必须按时间顺序推导增量，不能假设后端点序。
+    const points = [...item.points].sort(
+      (left, right) => Date.parse(left.time) - Date.parse(right.time),
+    );
+    let counterMax: number | null = null;
+    for (const point of points) {
       if (!validPoint(point)) continue;
       const timeMs = Date.parse(point.time);
       if (!Number.isFinite(timeMs)) continue;
@@ -112,11 +116,18 @@ export function summarizeTodayTrafficMetrics(
 
       switch (item.metricKey) {
         case TRAFFIC_UP_METRIC:
-          stat.trafficUp += value;
+        case TRAFFIC_DOWN_METRIC: {
+          // 首个采样只作基线；之后只计超过已见最大值的部分，
+          // 计数器跳变/重启回落再涨回旧值不重复计入本日流量。
+          if (counterMax == null) {
+            counterMax = value;
+          } else if (value > counterMax) {
+            if (item.metricKey === TRAFFIC_UP_METRIC) stat.trafficUp += value - counterMax;
+            else stat.trafficDown += value - counterMax;
+            counterMax = value;
+          }
           break;
-        case TRAFFIC_DOWN_METRIC:
-          stat.trafficDown += value;
-          break;
+        }
         case RATE_UP_METRIC:
           if (value > stat.peakUp || stat.peakUpAt == null) {
             stat.peakUp = value;
@@ -183,10 +194,12 @@ function recordTimeMs(record: LoadRecord) {
   return Date.parse(record.time);
 }
 
-function counterDelta(current: number, previous: number) {
-  if (!Number.isFinite(current) || current < 0) return 0;
-  if (!Number.isFinite(previous) || previous < 0) return 0;
-  return current >= previous ? current - previous : current;
+// 累计计数器增量：只计超过已见最大值的部分（与 metrics 路径同口径），
+// 跳变/重启回落再涨回旧值不重复计；返回 [增量, 新最大值]。
+function counterDelta(current: number, maxSeen: number | null): [number, number | null] {
+  if (!Number.isFinite(current) || current < 0) return [0, maxSeen];
+  if (maxSeen == null) return [0, current];
+  return current > maxSeen ? [current - maxSeen, current] : [0, maxSeen];
 }
 
 export function summarizeTodayTrafficRecords(
@@ -201,20 +214,29 @@ export function summarizeTodayTrafficRecords(
     .filter(({ timeMs }) => Number.isFinite(timeMs) && timeMs <= endMs)
     .sort((left, right) => left.timeMs - right.timeMs);
 
-  let previous: LoadRecord | null = null;
+  let maxUp: number | null = null;
+  let maxDown: number | null = null;
   for (const item of sorted) {
     const { record, timeMs } = item;
     if (timeMs < startMs) {
-      previous = record;
+      // 零点前的最后采样作基线最大值，本日只计超过它的部分。
+      if (Number.isFinite(record.net_total_up) && record.net_total_up >= 0) {
+        maxUp = Math.max(maxUp ?? 0, record.net_total_up);
+      }
+      if (Number.isFinite(record.net_total_down) && record.net_total_down >= 0) {
+        maxDown = Math.max(maxDown ?? 0, record.net_total_down);
+      }
       continue;
     }
 
     stat.hasSamples = true;
     stat.sampleCount += 1;
-    if (previous) {
-      stat.trafficUp += counterDelta(record.net_total_up, previous.net_total_up);
-      stat.trafficDown += counterDelta(record.net_total_down, previous.net_total_down);
-    }
+    const [deltaUp, nextMaxUp] = counterDelta(record.net_total_up, maxUp);
+    const [deltaDown, nextMaxDown] = counterDelta(record.net_total_down, maxDown);
+    stat.trafficUp += deltaUp;
+    stat.trafficDown += deltaDown;
+    maxUp = nextMaxUp;
+    maxDown = nextMaxDown;
     if (record.net_out > stat.peakUp || stat.peakUpAt == null) {
       stat.peakUp = Math.max(0, record.net_out);
       stat.peakUpAt = timeMs;
@@ -231,7 +253,6 @@ export function summarizeTodayTrafficRecords(
       stat.peakUdp = Math.max(0, record.connections_udp);
       stat.peakUdpAt = timeMs;
     }
-    previous = record;
   }
 
   return stat;

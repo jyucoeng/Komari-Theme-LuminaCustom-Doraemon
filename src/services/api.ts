@@ -545,7 +545,7 @@ export interface TodayTrafficMetricResponse {
 
 /**
  * 查询浏览器本地“今天”的流量增量与上下行采样峰值。服务端按 5 分钟左右聚合，
- * 流量使用 sum、速率使用 max；前端随后再汇总到每台节点，避免拉取全天原始点。
+ * 累计流量计数器使用 last、速率使用 max，前端按计数器新高推导本日增量；前端随后再汇总到每台节点，避免拉取全天原始点。
  */
 export async function getTodayTrafficMetrics(
   entityIds: string[],

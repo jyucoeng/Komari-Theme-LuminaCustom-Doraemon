@@ -12,12 +12,7 @@ import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useTodayTrafficStats } from "@/hooks/useTodayTrafficStats";
 import { collectMatchingNodeUuids } from "@/utils/nodeIdentity";
 import type { NodeInfo } from "@/types/komari";
-import {
-  isExcludedFromTrafficStats,
-  type TodayConnectionSample,
-  type TodayTrafficSample,
-  type TodayTrafficStat,
-} from "@/utils/trafficStats";
+import type { TodayConnectionSample, TodayTrafficSample, TodayTrafficStat } from "@/utils/trafficStats";
 import type { TodaySeriesPoint } from "./TodaySeriesChart";
 import "@/styles/traffic-stats.css";
 
@@ -65,9 +60,6 @@ export interface TodayMetricConfig {
   primaryColumnLabel: string;
   /** 无采样时的占位（无数据）。 */
   emptyLabel: string;
-  /** Doraemon 定制：日报/周报流量统计排除 game 分组（汇总与明细都不计）；
-   *  连接统计不排除。 */
-  excludeGameGroup?: boolean;
   /** 两个方向的列名与图表图例（上行/下行 或 TCP/UDP）。 */
   upLabel: string;
   downLabel: string;
@@ -234,14 +226,9 @@ export function TodayMetricPage({ config }: { config: TodayMetricConfig }) {
   const nodes = useMemo(
     () =>
       allNodes.filter(
-        (node) =>
-          (me?.logged_in === true || !node.hidden) &&
-          !hiddenUuids.has(node.uuid) &&
-          // Doraemon 定制：流量统计不计 game 分组，连查询都不带，
-          // 汇总/峰值/明细口径一致。
-          !(config.excludeGameGroup && isExcludedFromTrafficStats(node)),
+        (node) => (me?.logged_in === true || !node.hidden) && !hiddenUuids.has(node.uuid),
       ),
-    [allNodes, hiddenUuids, me?.logged_in, config.excludeGameGroup],
+    [allNodes, hiddenUuids, me?.logged_in],
   );
   const uuids = useMemo(() => nodes.map((node) => node.uuid), [nodes]);
   const query = useTodayTrafficStats(uuids, now);

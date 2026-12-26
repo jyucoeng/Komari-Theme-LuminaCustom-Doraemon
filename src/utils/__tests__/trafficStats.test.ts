@@ -3,7 +3,6 @@ import type { LoadRecord } from "@/types/komari";
 import {
   buildTodayTrafficMetricSamples,
   buildTodayTrafficRecordSamples,
-  isExcludedFromTrafficStats,
   RATE_DOWN_METRIC,
   RATE_UP_METRIC,
   summarizeTodayTrafficMetrics,
@@ -54,26 +53,21 @@ function record(time: string, overrides: Partial<LoadRecord> = {}): LoadRecord {
 }
 
 describe("today traffic stats", () => {
-  it("excludes the game group from daily/weekly traffic stats", () => {
-    // Doraemon 定制：game 分组不计入日报/周报流量统计，trim+不分大小写；
-    // 其他分组、未分组不排除。
-    expect(isExcludedFromTrafficStats({ group: "game" })).toBe(true);
-    expect(isExcludedFromTrafficStats({ group: " game " })).toBe(true);
-    expect(isExcludedFromTrafficStats({ group: "Game" })).toBe(true);
-    expect(isExcludedFromTrafficStats({ group: "games" })).toBe(false);
-    expect(isExcludedFromTrafficStats({ group: "" })).toBe(false);
-    expect(isExcludedFromTrafficStats({ group: null })).toBe(false);
-    expect(isExcludedFromTrafficStats({})).toBe(false);
-  });
-
-  it("sums traffic buckets and keeps the timestamp of each direction peak", () => {
+  it("derives today traffic from cumulative counters and keeps peak timestamps", () => {
     const stats = summarizeTodayTrafficMetrics(
       [
+        // 累计计数器：首点作基线，只计超过已见最大值的部分；
+        // 跳变回落（120）再涨回旧值不重复计，180-100=80。
         metricSeries(TRAFFIC_UP_METRIC, [
           ["2026-07-16T00:00:00Z", 100],
-          ["2026-07-16T00:05:00Z", 50],
+          ["2026-07-16T00:05:00Z", 150],
+          ["2026-07-16T00:10:00Z", 120],
+          ["2026-07-16T00:15:00Z", 180],
         ]),
-        metricSeries(TRAFFIC_DOWN_METRIC, [["2026-07-16T00:00:00Z", 300]]),
+        metricSeries(TRAFFIC_DOWN_METRIC, [
+          ["2026-07-16T00:00:00Z", 300],
+          ["2026-07-16T00:05:00Z", 600],
+        ]),
         metricSeries(RATE_UP_METRIC, [
           ["2026-07-16T00:00:00Z", 10],
           ["2026-07-16T00:05:00Z", 25],
@@ -87,19 +81,19 @@ describe("today traffic stats", () => {
     );
 
     expect(stats[0]).toMatchObject({
-      trafficUp: 150,
+      trafficUp: 80,
       trafficDown: 300,
       peakUp: 25,
       peakUpAt: Date.parse("2026-07-16T00:05:00Z"),
       peakDown: 40,
       peakDownAt: Date.parse("2026-07-16T00:00:00Z"),
-      sampleCount: 2,
+      sampleCount: 4,
       hasSamples: true,
     });
     expect(stats[1]).toMatchObject({ uuid: "node-b", hasSamples: false, sampleCount: 0 });
   });
 
-  it("derives counter deltas across resets for the compatibility path", () => {
+  it("derives counter deltas without recounting after resets for the compatibility path", () => {
     const start = Date.parse("2026-07-16T00:00:00Z");
     const stats = summarizeTodayTrafficRecords(
       "node-a",
@@ -123,8 +117,8 @@ describe("today traffic stats", () => {
     );
 
     expect(stats).toMatchObject({
-      trafficUp: 70,
-      trafficDown: 90,
+      trafficUp: 50,
+      trafficDown: 60,
       peakUp: 30,
       peakDown: 24,
       sampleCount: 2,
