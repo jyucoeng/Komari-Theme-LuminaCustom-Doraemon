@@ -65,6 +65,7 @@ import { useLayoutTransition } from "@/hooks/useLayoutTransition";
 import { AttentionProvider, useNodeAttention } from "@/hooks/useNodeAttention";
 import { useHourlyClock } from "@/hooks/useClock";
 import { preloadTodayTrafficStats } from "@/hooks/useTodayTrafficStats";
+import { isExcludedFromTrafficStats } from "@/utils/trafficStats";
 import { useVersion } from "@/hooks/useVersion";
 import { HomeSortControl } from "./HomeSortControl";
 import { WorldMapCard } from "./WorldMapCard";
@@ -1119,8 +1120,13 @@ export function NodeGrid() {
     for (const node of visibleMeta) map.set(node.uuid, node);
     return map;
   }, [visibleMeta]);
+  // Doraemon 定制：预取口径与今日流量页一致，game 分组不计入流量统计，
+  // 否则预取的查询键与页面不一致、缓存命中不了。
   const trafficUuids = useMemo(
-    () => visibleMeta.map((node) => node.uuid),
+    () =>
+      visibleMeta
+        .filter((node) => !isExcludedFromTrafficStats(node))
+        .map((node) => node.uuid),
     [visibleMeta],
   );
   const warmTrafficPage = useCallback(() => {

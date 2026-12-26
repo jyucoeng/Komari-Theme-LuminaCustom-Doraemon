@@ -16,6 +16,13 @@ export const TODAY_TRAFFIC_METRIC_KEYS = [
   CONN_UDP_METRIC,
 ] as const;
 
+// Doraemon 定制：game 分组是游戏服（共享宿主指标，流量数不可信），
+// 不计入日报/周报流量统计（今日流量页汇总与明细）；详情页单节点、
+// 首页卡片与连接统计不受影响。分组名 trim 后不分大小写匹配。
+export function isExcludedFromTrafficStats(node: { group?: string | null }): boolean {
+  return (node.group ?? "").trim().toLowerCase() === "game";
+}
+
 export const TODAY_TRAFFIC_AGGREGATION = {
   [TRAFFIC_UP_METRIC]: "sum",
   [TRAFFIC_DOWN_METRIC]: "sum",

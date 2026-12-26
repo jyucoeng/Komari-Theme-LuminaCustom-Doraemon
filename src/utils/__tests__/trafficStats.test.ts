@@ -3,6 +3,7 @@ import type { LoadRecord } from "@/types/komari";
 import {
   buildTodayTrafficMetricSamples,
   buildTodayTrafficRecordSamples,
+  isExcludedFromTrafficStats,
   RATE_DOWN_METRIC,
   RATE_UP_METRIC,
   summarizeTodayTrafficMetrics,
@@ -53,6 +54,18 @@ function record(time: string, overrides: Partial<LoadRecord> = {}): LoadRecord {
 }
 
 describe("today traffic stats", () => {
+  it("excludes the game group from daily/weekly traffic stats", () => {
+    // Doraemon 定制：game 分组不计入日报/周报流量统计，trim+不分大小写；
+    // 其他分组、未分组不排除。
+    expect(isExcludedFromTrafficStats({ group: "game" })).toBe(true);
+    expect(isExcludedFromTrafficStats({ group: " game " })).toBe(true);
+    expect(isExcludedFromTrafficStats({ group: "Game" })).toBe(true);
+    expect(isExcludedFromTrafficStats({ group: "games" })).toBe(false);
+    expect(isExcludedFromTrafficStats({ group: "" })).toBe(false);
+    expect(isExcludedFromTrafficStats({ group: null })).toBe(false);
+    expect(isExcludedFromTrafficStats({})).toBe(false);
+  });
+
   it("sums traffic buckets and keeps the timestamp of each direction peak", () => {
     const stats = summarizeTodayTrafficMetrics(
       [

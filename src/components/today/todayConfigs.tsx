@@ -33,6 +33,8 @@ export const trafficTodayConfig: TodayMetricConfig = {
   summaryTitle: "今日流量",
   primaryColumnLabel: "今日流量",
   emptyLabel: "今日暂无采样",
+  // Doraemon 定制：game 分组不计入日报/周报流量统计。
+  excludeGameGroup: true,
   upLabel: "上行",
   downLabel: "下行",
   formatPrimary: formatBytes,

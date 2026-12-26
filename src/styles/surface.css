@@ -1078,11 +1078,22 @@ body::after {
 
 /* 动态指标只滚动数值 token；单位、方向与分隔符保持静态，并为数值预留稳定宽度。 */
 .metric-value-template,
-.metric-value-group,
-.instance-network-rates {
+.metric-value-group {
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
+}
+
+/* Doraemon 定制：详情数值组（实时/本日/总流量、连接、已用/总量）放不下时
+   按组折行（如本日流量 ↑37.04 TB · ↓74.29 TB · 合计 111.33 TB，合计折到
+   第二行），不再 nowrap 溢出压到邻块；每组内部仍不拆。 */
+.instance-network-rates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-width: 100%;
+  white-space: normal;
+  row-gap: 1px;
 }
 
 .metric-value-token {

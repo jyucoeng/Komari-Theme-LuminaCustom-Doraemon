@@ -393,6 +393,35 @@ describe("normalizeThemeSettings", () => {
     expect(custom.offlineCard.maskDarkColor).toBe("#0f172a"); // 非法回落默认
     expect(custom.timeoutBarColor).toBe("#991b1b"); // 留空回落默认深红
     expect(normalizeThemeSettings({ timeoutBarColor: "#450a0a" }).timeoutBarColor).toBe("#450a0a");
+    // 截图里三项（色标7阈值/色标7颜色/超时柱颜色）全留空，以及 7 档延迟+丢包
+    // 阈值颜色全留空，都整组回落默认，不会被 Number("")===0 压成 0 档。
+    const allEmpty = normalizeThemeSettings({
+      latencyBarStop1Ms: "",
+      latencyBarStop2Ms: "",
+      latencyBarStop3Ms: "",
+      latencyBarStop4Ms: "",
+      latencyBarStop5Ms: "",
+      latencyBarStop6Ms: "",
+      latencyBarStop7Ms: "",
+      latencyBarStop1Color: "",
+      latencyBarStop2Color: "",
+      latencyBarStop3Color: "",
+      latencyBarStop4Color: "",
+      latencyBarStop5Color: "",
+      latencyBarStop6Color: "",
+      latencyBarStop7Color: "",
+      lossBarStop1Percent: "",
+      lossBarStop2Percent: "",
+      lossBarStop3Percent: "",
+      lossBarStop4Percent: "",
+      lossBarStop5Percent: "",
+      lossBarStop6Percent: "",
+      lossBarStop7Percent: "",
+      timeoutBarColor: "",
+    } as never);
+    expect(allEmpty.latencyBarStops).toEqual(base.latencyBarStops);
+    expect(allEmpty.lossBarStops).toEqual(base.lossBarStops);
+    expect(allEmpty.timeoutBarColor).toBe("#991b1b");
     // 指标变红阈值可改：自定义生效，超范围夹到 1–100，留空/非法回落默认 90。
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: 80 }).metricBarRedThresholdPct).toBe(80);
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: 150 }).metricBarRedThresholdPct).toBe(100);

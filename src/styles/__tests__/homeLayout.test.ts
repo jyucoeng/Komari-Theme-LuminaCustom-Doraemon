@@ -323,6 +323,10 @@ describe("home responsive layout contracts", () => {
     );
     expect(nodeListCss).toContain("-webkit-overflow-scrolling: touch;");
     expect(surfaceCss).toContain(".instance-bento-uptime-value { font-size: 19px; white-space: normal; }");
+    // Doraemon 定制：桌面详情数值组放不下按组折行（本日流量 TB 级合计折第二行），
+    // 不再 nowrap 溢出压邻块；每组内部仍 nowrap。
+    expect(surfaceCss).toContain(".instance-network-rates {\n  display: flex;\n  flex-wrap: wrap;");
+    expect(surfaceCss).not.toContain(".metric-value-group,\n.instance-network-rates {");
     // Doraemon 定制：手机详情两列紧凑——数值分段上下两行、分隔符隐藏，
     // 磁盘/本日流量/总流量不再压邻块或截断。
     expect(surfaceCss).toContain(":root .instance-spec-value .metric-value-template,");
