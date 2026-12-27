@@ -432,17 +432,17 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
       <div className="server-speed-col server-speed-total">
         {/* Doraemon 定制：出站/入站用上下箭头带横线图标，与右侧到期/剩余图标对齐；
             图标用上行/下行配色，文字保持默认色。 */}
-        <span>
+        <span title="出站" aria-label={`出站 ${formatBytes(node.trafficUp)}`}>
           <span style={{ color: "var(--traffic-up)" }}>
             <ArrowUpFromLine size={12} strokeWidth={2} />
           </span>
-          出站 {formatBytes(node.trafficUp)}
+          {formatBytes(node.trafficUp)}
         </span>
-        <span>
+        <span title="入站" aria-label={`入站 ${formatBytes(node.trafficDown)}`}>
           <span style={{ color: "var(--traffic-down)" }}>
             <ArrowDownToLine size={12} strokeWidth={2} />
           </span>
-          入站 {formatBytes(node.trafficDown)}
+          {formatBytes(node.trafficDown)}
         </span>
       </div>
       )}

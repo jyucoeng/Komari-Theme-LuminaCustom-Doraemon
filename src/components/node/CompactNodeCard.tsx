@@ -156,6 +156,7 @@ function CompactInfoRow({
   unit,
   color,
   iconColor,
+  title,
 }: {
   icon: ReactNode;
   label?: string;
@@ -163,11 +164,12 @@ function CompactInfoRow({
   unit?: string;
   color?: string;
   iconColor?: string;
+  title?: string;
 }) {
   const style = color ? ({ "--compact-info-row-color": color } as CSSProperties) : undefined;
 
   return (
-    <span className="compact-node-info-row" style={style}>
+    <span className="compact-node-info-row" style={style} title={title} aria-label={title ? `${title} ${value}` : undefined}>
       <span className="compact-node-info-row-label">
         {/* 图标单独上色（上行/下行色），标签文字保持中性，与大卡一致。 */}
         <span style={iconColor ? { color: iconColor, display: "inline-flex" } : undefined}>
@@ -590,13 +592,13 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
         >
           <CompactInfoRow
             icon={<ArrowUpFromLine size={12} strokeWidth={2} />}
-            label="出站"
+            title="出站"
             value={formatBytes(node.trafficUp)}
             iconColor="var(--traffic-up)"
           />
           <CompactInfoRow
             icon={<ArrowDownToLine size={12} strokeWidth={2} />}
-            label="入站"
+            title="入站"
             value={formatBytes(node.trafficDown)}
             iconColor="var(--traffic-down)"
           />

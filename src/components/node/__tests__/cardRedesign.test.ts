@@ -195,8 +195,15 @@ describe("参考站 卡片重做", () => {
     expect(compactCardCss).toContain(".compact-node-info-tile,\n.compact-node-health-item {");
     // 小视图指标与大卡完全统一：出站/入站、到期/剩余、TCP/UDP 连接行、丢包，
     // 在线徽章+价格胶囊在标签行；不再有重复流量条与「长期/免费」块。
-    expect(compactCardSource).toContain('label="出站"');
-    expect(compactCardSource).toContain('label="入站"');
+    // 累计流量只留图标+数字，不显示出站/入站汉字，靠 title 悬停辨认。
+    expect(compactCardSource).not.toContain('label="出站"');
+    expect(compactCardSource).not.toContain('label="入站"');
+    expect(compactCardSource).toContain('title="出站"');
+    expect(compactCardSource).toContain('title="入站"');
+    expect(cardSource).not.toContain('出站 {formatBytes');
+    expect(cardSource).not.toContain('入站 {formatBytes');
+    expect(cardSource).toContain('title="出站"');
+    expect(cardSource).toContain('title="入站"');
     expect(compactCardSource).toContain('label="到期"');
     expect(compactCardSource).toContain('label="剩余"');
     expect(compactCardSource).toContain("traffic.remainingLabel");
