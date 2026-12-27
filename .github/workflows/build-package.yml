@@ -55,13 +55,28 @@ jobs:
         run: |
           notes=".github/release-notes/${GITHUB_REF_NAME}.md"
           if [[ ! -f "$notes" ]]; then
-            echo "::error::Missing release notes: $notes"
-            exit 1
+            # 说明文件可选：缺失时自动生成默认说明，不再让 tag 构建失败
+            notes="${RUNNER_TEMP}/release-notes-${GITHUB_REF_NAME}.md"
+            printf 'Komari-Theme-LuminaCustom-Doraemon %s\n' "${GITHUB_REF_NAME}" > "$notes"
           fi
           echo "path=$notes" >> "$GITHUB_OUTPUT"
 
-      - name: Publish GitHub release
+      - name: Check existing release
         if: startsWith(github.ref, 'refs/tags/')
+        id: existing-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 已有手动建的 Release 时跳过，避免覆盖其说明和资产；没有才自动创建
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/') && steps.existing-release.outputs.exists != 'true'
         uses: softprops/action-gh-release@v3
         with:
           files: |
