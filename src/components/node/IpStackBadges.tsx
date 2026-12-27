@@ -4,14 +4,32 @@
 export function IpStackBadges({
   ipv4,
   ipv6,
+  ipv4Blocked = false,
 }: {
   ipv4?: string | null;
   ipv6?: string | null;
+  /** Doraemon 定制：IPv4 被墙时原 IPv4 胶囊变红「IPv4 被墙」，位置不变。 */
+  ipv4Blocked?: boolean;
 }) {
   if (!ipv4 && !ipv6) return null;
   return (
     <>
-      {ipv4 ? <span className="ip-stack-badge">IPv4</span> : null}
+      {ipv4 ? (
+        ipv4Blocked ? (
+          <span
+            className="ip-stack-badge is-ipv4-blocked"
+            title={
+              ipv6
+                ? "IPv4 三网 100% 丢包，IPv6 正常"
+                : "IPv4 三网 100% 丢包"
+            }
+          >
+            IPv4 被墙
+          </span>
+        ) : (
+          <span className="ip-stack-badge">IPv4</span>
+        )
+      ) : null}
       {ipv6 ? <span className="ip-stack-badge">IPv6</span> : null}
     </>
   );

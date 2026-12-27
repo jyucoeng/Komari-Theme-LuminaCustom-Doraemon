@@ -255,6 +255,51 @@
   color: #5eead4;
   border-color: rgba(94, 234, 212, 0.5);
 }
+/* Doraemon 定制：IPv4 被墙红胶囊（红字+淡红底+红边框），尺寸圆角沿用
+   .ip-stack-badge；选择器压过上面的浅/深色胶囊字色。 */
+:root[data-appearance="light"] .ip-stack-badge.is-ipv4-blocked {
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.1);
+  font-weight: 700;
+}
+:root[data-appearance="dark"] .ip-stack-badge.is-ipv4-blocked {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(220, 38, 38, 0.16);
+  font-weight: 700;
+}
+/* 详情页 IPv4 地址行旁的红色「被墙」小标，与胶囊同色系。 */
+.instance-ip-blocked-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.1);
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+:root[data-appearance="dark"] .instance-ip-blocked-tag {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(220, 38, 38, 0.16);
+}
+/* 列表 IP 栈列被墙态同样变红。 */
+:root[data-appearance="light"] .node-list-badge.is-ipv4-blocked {
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.1);
+}
+:root[data-appearance="dark"] .node-list-badge.is-ipv4-blocked {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(220, 38, 38, 0.16);
+}
 :root[data-appearance="light"] .dstatus-price-chip.is-free,
 :root[data-appearance="light"] .mini-node-price-tag.is-free {
   color: #14532d;

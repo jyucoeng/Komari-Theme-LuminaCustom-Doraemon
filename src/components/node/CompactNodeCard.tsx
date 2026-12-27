@@ -399,6 +399,7 @@ const CompactNodeChips = memo(function CompactNodeChips({
   tags,
   ipv4,
   ipv6,
+  ipv4Blocked,
   onlineBadge,
   renewalPrice,
   isOffline,
@@ -407,6 +408,7 @@ const CompactNodeChips = memo(function CompactNodeChips({
   tags: CompactTag[];
   ipv4?: string | null;
   ipv6?: string | null;
+  ipv4Blocked: boolean;
   onlineBadge: string | null;
   renewalPrice: string | null;
   isOffline: boolean;
@@ -434,7 +436,7 @@ const CompactNodeChips = memo(function CompactNodeChips({
           {subtitle}
         </span>
       )}
-      {!isOffline && <IpStackBadges ipv4={ipv4} ipv6={ipv6} />}
+      {!isOffline && <IpStackBadges ipv4={ipv4} ipv6={ipv6} ipv4Blocked={ipv4Blocked} />}
       {!isOffline && renewalPrice && (
         <span
           className={renewalPrice === "免费" ? "dstatus-price-chip is-free" : "dstatus-price-chip"}
@@ -460,7 +462,7 @@ const CompactNodeChips = memo(function CompactNodeChips({
   );
 }, (prev, next) =>
   // v1.0.45 性能：胶囊行内容不变时跳过。
-  prev.subtitle === next.subtitle && prev.ipv4 === next.ipv4 && prev.ipv6 === next.ipv6 &&
+  prev.subtitle === next.subtitle && prev.ipv4 === next.ipv4 && prev.ipv6 === next.ipv6 && prev.ipv4Blocked === next.ipv4Blocked &&
   prev.onlineBadge === next.onlineBadge && prev.renewalPrice === next.renewalPrice &&
   prev.isOffline === next.isOffline && prev.tags.length === next.tags.length && prev.tags.every((t,i)=>t.label===next.tags[i].label && t.color===next.tags[i].color));
 
@@ -800,6 +802,7 @@ export const CompactNodeCard = memo(function CompactNodeCard({
     osName,
     attention,
     history,
+    ipv4Blocked,
   } = model;
   const pingIndex = Math.min(activePingIndex, pingSeries.length - 1);
   const { ping, buckets: pingBuckets, latencyColor, lossColor } = pingSeries[pingIndex];
@@ -845,6 +848,7 @@ export const CompactNodeCard = memo(function CompactNodeCard({
         tags={footerTags}
         ipv4={node.ipv4}
         ipv6={node.ipv6}
+        ipv4Blocked={ipv4Blocked}
         onlineBadge={onlineBadge}
         renewalPrice={renewalPrice}
         isOffline={isOffline}

@@ -118,6 +118,7 @@ const MiniChips = memo(function MiniChips({
   renewalPrice,
   ipv4,
   ipv6,
+  ipv4Blocked,
   isOffline,
 }: {
   subtitle: string;
@@ -126,6 +127,7 @@ const MiniChips = memo(function MiniChips({
   renewalPrice: string | null;
   ipv4?: string | null;
   ipv6?: string | null;
+  ipv4Blocked: boolean;
   isOffline: boolean;
 }) {
   const tagTitle = joinTagTitle(tags);
@@ -139,7 +141,7 @@ const MiniChips = memo(function MiniChips({
           {subtitle}
         </span>
       )}
-      {!isOffline && <IpStackBadges ipv4={ipv4} ipv6={ipv6} />}
+      {!isOffline && <IpStackBadges ipv4={ipv4} ipv6={ipv6} ipv4Blocked={ipv4Blocked} />}
       {!isOffline && renewalPrice && (
         <span
           className={
@@ -168,7 +170,7 @@ const MiniChips = memo(function MiniChips({
   // v1.0.45 性能：胶囊行内容不变时跳过。
   prev.subtitle === next.subtitle && prev.onlineBadge === next.onlineBadge &&
   prev.renewalPrice === next.renewalPrice && prev.ipv4 === next.ipv4 &&
-  prev.ipv6 === next.ipv6 && prev.isOffline === next.isOffline && prev.tags.length === next.tags.length && prev.tags.every((t,i)=>t.label===next.tags[i].label && t.color===next.tags[i].color));
+  prev.ipv6 === next.ipv6 && prev.ipv4Blocked === next.ipv4Blocked && prev.isOffline === next.isOffline && prev.tags.length === next.tags.length && prev.tags.every((t,i)=>t.label===next.tags[i].label && t.color===next.tags[i].color));
 
 type MiniMetricStyle = CSSProperties & {
   "--mini-metric-fill": string;
@@ -706,6 +708,7 @@ export const MiniNodeCard = memo(function MiniNodeCard({ uuid, live = true }: { 
     osName,
     attention,
     history,
+    ipv4Blocked,
   } = model;
   const pingIndex = Math.min(activePingIndex, pingSeries.length - 1);
   const { ping, buckets: pingBuckets, latencyColor, lossColor } = pingSeries[pingIndex];
@@ -736,6 +739,7 @@ export const MiniNodeCard = memo(function MiniNodeCard({ uuid, live = true }: { 
         renewalPrice={renewalPrice}
         ipv4={node.ipv4}
         ipv6={node.ipv6}
+        ipv4Blocked={ipv4Blocked}
         isOffline={isOffline}
       />
       <MiniVitals node={node} traffic={traffic} />

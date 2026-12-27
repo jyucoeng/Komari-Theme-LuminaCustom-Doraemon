@@ -4,6 +4,8 @@ import { useNodeMeta, useNodeMetrics } from "@/hooks/useNode";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useMinuteClock } from "@/hooks/useClock";
 import { useTodayTrafficStats } from "@/hooks/useTodayTrafficStats";
+import { useNodePingOverviewList } from "@/hooks/usePingOverview";
+import { isIpv4Blocked } from "@/utils/ipv4Blocked";
 import { formatByteRate, formatBytes, formatTrafficRate, formatUptimeDetailed } from "@/utils/format";
 import { getReportedGpuLabel } from "@/utils/gpu";
 import { fetchNodeVendor, formatNodeVendor } from "@/utils/nodeVendor";
@@ -49,6 +51,9 @@ export function InstanceDetails({
   // Doraemon 定制：本日流量复用今日流量统计接口（本地零点起算），只查当前节点。
   const now = useMinuteClock();
   const todayTrafficQuery = useTodayTrafficStats([uuid], now);
+  // Doraemon 定制：IPv4 被墙判定复用首页 ping overview store（从首页进
+  // 详情时已有数据；直达详情无数据则不判定，不新增请求、不误报）。
+  const pingItems = useNodePingOverviewList(uuid);
   const isReady = Boolean(meta && metrics);
 
   useEffect(() => {
@@ -74,6 +79,12 @@ export function InstanceDetails({
   if (!meta || !metrics) return null;
 
   const isOnline = metrics.online;
+  const ipv4Blocked = isIpv4Blocked({
+    online: metrics.online,
+    ipv4: meta.ipv4,
+    ipv6: meta.ipv6,
+    items: pingItems,
+  });
   // Doraemon 定制：详情页运行时长带天/时/分，不只显示天数。
   const uptime = formatUptimeDetailed(metrics.uptime);
   const lastUpdated =
@@ -170,7 +181,7 @@ export function InstanceDetails({
             <span className="instance-bento-identity">
               {/* Doraemon 定制：最近更新旁国旗加大到 22px，与标题旁国旗一致。 */}
               {meta.region && <Flag region={meta.region} size={22} />}
-              <IpStackBadges ipv4={meta.ipv4} ipv6={meta.ipv6} />
+              <IpStackBadges ipv4={meta.ipv4} ipv6={meta.ipv6} ipv4Blocked={ipv4Blocked} />
             </span>
           )}
           <span className="instance-bento-updated">
@@ -345,7 +356,7 @@ export function InstanceDetails({
               {/* Doraemon 定制 v1.0.45：IP 显示/隐藏改眼睛图标按钮（睁眼=显示中、
                   闭眼斜杠=已打码），IPv4/IPv6 两行各一个、共用同一 maskOn，
                   价格/IP 同步打码、单节点独立、跟随主题设置默认，逻辑不变。 */}
-              {meta.ipv4 && <SpecItem label={<IpLabel text="IPv4" ip={meta.ipv4} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} value={<span className="instance-ip-value">{displayIp(meta.ipv4, maskOn)}</span>} />}
+              {meta.ipv4 && <SpecItem label={<IpLabel text="IPv4" blocked={ipv4Blocked} ip={meta.ipv4} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} value={<span className="instance-ip-value">{displayIp(meta.ipv4, maskOn)}</span>} />}
               {meta.ipv6 && <SpecItem label={<IpLabel text="IPv6" ip={meta.ipv6} maskOn={maskOn} onToggle={() => { writeMaskOverride(!maskOn, uuid); setMaskOn(!maskOn); }} />} value={<span className="instance-ip-value">{displayIp(meta.ipv6, maskOn)}</span>} />}
             </div>
           )}
@@ -359,7 +370,7 @@ export function InstanceDetails({
 // Doraemon 定制 v1.0.45：眼睛+复制图标放在「IPv4/IPv6」标签文字后面
 // （标签行右侧紧跟标签，不在 IP 数值后面）；掩码状态与价格同步
 // （同一 maskOn），按钮点击区 28px。
-function IpLabel({ text, ip, maskOn, onToggle }: { text: string; ip: string; maskOn: boolean; onToggle: () => void }) {
+function IpLabel({ text, ip, maskOn, onToggle, blocked = false }: { text: string; ip: string; maskOn: boolean; onToggle: () => void; blocked?: boolean }) {
   const EyeIcon = maskOn ? EyeOff : Eye;
   const [copied, setCopied] = useState(false);
   // Doraemon 定制 v1.0.45：复制按钮复制真实完整 IP（掩码状态下也一样），
@@ -383,6 +394,14 @@ function IpLabel({ text, ip, maskOn, onToggle }: { text: string; ip: string; mas
   return (
     <span className="instance-ip-label">
       {text}
+      {blocked && (
+        <span
+          className="instance-ip-blocked-tag"
+          title="IPv4 三网 100% 丢包，IPv6 正常"
+        >
+          被墙
+        </span>
+      )}
       <button
         type="button"
         className="instance-ip-eye instance-ip-toggle"

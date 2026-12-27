@@ -105,6 +105,7 @@ export const NodeCard = memo(function NodeCard({
     osName,
     attention,
     history,
+    ipv4Blocked,
   } = model;
   const showConnections = themeSettings.isReady && themeSettings.showConnections;
   const pingIndex = Math.min(activePingIndex, pingSeries.length - 1);
@@ -137,6 +138,7 @@ export const NodeCard = memo(function NodeCard({
           lastSeen={model.lastSeen}
           uptime={uptime}
           renewalPrice={renewalPrice}
+          ipv4Blocked={ipv4Blocked}
         />
         <AttentionReasons attention={attention} />
 
@@ -215,6 +217,7 @@ const NodeCardHeader = memo(function NodeCardHeader({
   lastSeen,
   uptime,
   renewalPrice,
+  ipv4Blocked,
 }: {
   node: NodeCardNode;
   subtitle: string;
@@ -223,6 +226,7 @@ const NodeCardHeader = memo(function NodeCardHeader({
   lastSeen: string | null;
   uptime: DisplayStat;
   renewalPrice: string | null;
+  ipv4Blocked: boolean;
 }) {
   const detailLabels = nodeDetailLinkLabels(node.name, osName, {
     offline: isOffline,
@@ -276,7 +280,7 @@ const NodeCardHeader = memo(function NodeCardHeader({
                 {subtitle}
               </span>
             )}
-            {!isOffline && <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} />}
+            {!isOffline && <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} ipv4Blocked={ipv4Blocked} />}
             {/* Doraemon 定制：价格/免费浅灰胶囊，不再放卡片底部；
                 底部标签行只留标签。 */}
             {!isOffline && renewalPrice && <PriceBadge renewalPrice={renewalPrice} />}
@@ -294,6 +298,7 @@ const NodeCardHeader = memo(function NodeCardHeader({
   prev.isOffline === next.isOffline &&
   prev.lastSeen === next.lastSeen &&
   prev.renewalPrice === next.renewalPrice &&
+  prev.ipv4Blocked === next.ipv4Blocked &&
   prev.uptime.value === next.uptime.value &&
   prev.uptime.unit === next.uptime.unit &&
   prev.node.uuid === next.node.uuid &&

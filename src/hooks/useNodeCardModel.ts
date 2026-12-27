@@ -43,6 +43,7 @@ import {
   PING_CARRIER_LABELS,
   selectDisplayPingItems,
 } from "@/utils/pingTasks";
+import { isIpv4Blocked } from "@/utils/ipv4Blocked";
 import type { PingOverviewBucket, PingOverviewItem } from "@/types/komari";
 
 export interface NodePingSeries {
@@ -194,6 +195,19 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
 
   const resolvedPing = pingSeries[0]?.ping ?? EMPTY_PING;
 
+  // Doraemon 定制：IPv4 被墙判定吃候选任务全量（pingList，未经三网选择
+  // 裁剪），overview 近 1 小时窗口随首页 ping 刷新节奏更新，不新增请求。
+  const ipv4Blocked = useMemo(
+    () =>
+      isIpv4Blocked({
+        online: metrics?.online,
+        ipv4: meta?.ipv4,
+        ipv6: meta?.ipv6,
+        items: pingList,
+      }),
+    [pingList, meta?.ipv4, meta?.ipv6, metrics?.online],
+  );
+
   // ping 派生的颜色只在解析后的 ping 值变化时才变。
   const pingModel = useMemo(
     () => ({
@@ -224,6 +238,7 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
         pingSeries,
         attention,
         history,
+        ipv4Blocked: false,
         offlineSince: null as string | null,
       };
     }
@@ -279,6 +294,7 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
       pingSeries,
       attention,
       history,
+      ipv4Blocked,
       traffic,
       ...metaModel,
       ...pingModel,
@@ -308,6 +324,7 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
     pingSeries,
     attention,
     history,
+    ipv4Blocked,
     trafficTrend,
   ]);
 }

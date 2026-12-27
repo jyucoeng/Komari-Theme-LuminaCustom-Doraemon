@@ -719,11 +719,28 @@ function renderDynamicCell(
       );
 
     case "ip_stack": {
-      const label = resolveIpStackLabel(node.ipv4, node.ipv6);
+      // Doraemon 定制：IPv4 被墙时列表 IP 栈列同步变红标注，与卡片胶囊一致。
+      const label = model.ipv4Blocked
+        ? node.ipv6?.trim()
+          ? "IPv4 被墙 / IPv6"
+          : "IPv4 被墙"
+        : resolveIpStackLabel(node.ipv4, node.ipv6);
       return (
         <div key={colId} className={clsx("node-list-cell", alignClass)}>
           {label ? (
-            <span className="node-list-badge">{label}</span>
+            <span
+              className={clsx(
+                "node-list-badge",
+                model.ipv4Blocked && "is-ipv4-blocked",
+              )}
+              title={
+                model.ipv4Blocked
+                  ? "IPv4 三网 100% 丢包，IPv6 正常"
+                  : undefined
+              }
+            >
+              {label}
+            </span>
           ) : (
             <span className="node-list-muted">—</span>
           )}

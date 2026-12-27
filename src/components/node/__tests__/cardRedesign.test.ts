@@ -311,6 +311,15 @@ describe("参考站 卡片重做", () => {
     expect(miniCardSource).toContain("{!isOffline && <IpStackBadges");
     expect(miniCardSource).toContain("{!isOffline && renewalPrice && (");
     expect(miniCardSource).toContain("isOffline={isOffline}");
+    // IPv4 被墙：三视图胶囊都传 ipv4Blocked，徽标组件渲染红胶囊
+    // 「IPv4 被墙」+悬停说明，列表 IP 栈列同步标注。
+    for (const src of [cardSource, compactCardSource, miniCardSource]) {
+      expect(src).toContain("ipv4Blocked={ipv4Blocked}");
+    }
+    expect(ipBadgesSource).toContain("is-ipv4-blocked");
+    expect(ipBadgesSource).toContain("IPv4 被墙");
+    expect(ipBadgesSource).toContain("IPv4 三网 100% 丢包，IPv6 正常");
+    expect(listSource).toContain("IPv4 被墙 / IPv6");
     // 出站/入站前面是上下箭头带横线图标。
     expect(cardSource).toContain("<ArrowUpFromLine size={12}");
     expect(cardSource).toContain("<ArrowDownToLine size={12}");
