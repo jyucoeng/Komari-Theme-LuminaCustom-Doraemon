@@ -192,6 +192,11 @@ describe("参考站 卡片重做", () => {
     expect(gridSource).toContain("TodayTrafficTotalsScope");
     expect(gridSource).toContain("useTodayTrafficStats(enabled ? uuids : [], now)");
     expect(miniCardCss).toContain(".mini-node-flow-label {");
+    // v1.0.56：三块时到期块加宽（0.92/0.92/1.16），「本日 204.48 MB」
+    // 长数值单位不被截断，三视图一致。
+    expect(cardCss).toContain("minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr)");
+    expect(compactCardCss).toContain("minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr)");
+    expect(miniCardCss).toContain("minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr)");
     expect(cardSource).toContain("server-billing-row");
     expect(cardCss).toMatch(/\.server-billing-row \{[^}]*justify-content: space-between/);
     expect(miniCardSource).toContain("node.load15.toFixed(2)");

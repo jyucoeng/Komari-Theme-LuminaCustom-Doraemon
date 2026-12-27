@@ -368,7 +368,12 @@
    只剩 1 块时块内两行改左右并排各占一半，不再上下堆在整行左侧留大片空白。 */
 .server-speed-grid[data-block-count="1"] { grid-template-columns: minmax(0, 1fr); }
 .server-speed-grid[data-block-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.server-speed-grid[data-block-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Doraemon 定制 v1.0.56：三块时到期块最宽（标签+「204.48 MB」最长），
+   网速/流量块只图标+数值可窄些，避免本日单位被 overflow 切掉。 */
+.server-speed-grid[data-block-count="3"] { grid-template-columns: minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr); }
+.server-speed-grid[data-block-count="3"] .server-speed-col { padding: 8px; font-size: 11.5px; }
+.server-speed-grid[data-block-count="3"] .server-billing-row { gap: 3px; letter-spacing: -0.02em; }
+.server-speed-grid[data-block-count="3"] .server-billing-label { gap: 3px; }
 .server-speed-grid[data-block-count="1"] .server-speed-col {
   flex-direction: row;
   align-items: center;

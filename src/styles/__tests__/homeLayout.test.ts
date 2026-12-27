@@ -306,8 +306,9 @@ describe("home responsive layout contracts", () => {
     expect(miniCss).toContain('.mini-node-flow[data-block-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }');
     // Doraemon 定制：大卡/mini 列数走 CSS 不走内联 style，内联会压过手机两列
     // 规则导致 3 块只占左约 60%；三视图信息块网格手机整宽。
-    expect(nodeCardCss).toContain('.server-speed-grid[data-block-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }');
-    expect(miniCss).toContain('.mini-node-flow[data-block-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }');
+    // v1.0.56：桌面三块到期块加宽防本日数值截断，手机两列规则不变。
+    expect(nodeCardCss).toContain('.server-speed-grid[data-block-count="3"] { grid-template-columns: minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr); }');
+    expect(miniCss).toContain('.mini-node-flow[data-block-count="3"] { grid-template-columns: minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr); }');
     expect(nodeCardCss).toContain(".server-speed-grid { width: 100%; }");
     expect(miniCss).toContain(".mini-node-flow { width: 100%; }");
     expect(compactCss).toContain(".compact-node-info-strip { width: 100%; }");

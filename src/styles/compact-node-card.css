@@ -379,6 +379,13 @@
 .compact-node-info-strip[data-block-count="2"] .compact-node-info-tile {
   padding: 7px 12px;
 }
+/* Doraemon 定制 v1.0.56：三块时到期块最宽，防「本日 204.48 MB」单位截断。 */
+.compact-node-info-strip[data-block-count="3"] {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr);
+}
+.compact-node-info-strip[data-block-count="3"] .compact-node-info-tile { padding: 7px 8px; }
+.compact-node-info-strip[data-block-count="3"] .compact-node-info-row { gap: 3px; }
+.compact-node-info-strip[data-block-count="3"] .compact-node-info-row-value { font-size: 10.5px; letter-spacing: -0.02em; }
 
 
 /* 卡片底部那一组(延迟标签 + 健康区 + 24 小时条)整体吸底。
