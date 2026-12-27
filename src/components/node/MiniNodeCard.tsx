@@ -6,6 +6,7 @@ import {
   ArrowUp,
   ArrowUpFromLine,
   Calendar,
+  CalendarClock,
   Clock3,
   Database,
   Cpu,
@@ -28,6 +29,7 @@ import { useNodeCardModel, type NodePingSeries } from "@/hooks/useNodeCardModel"
 import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useTodayTrafficTotal } from "@/hooks/useTodayTrafficStats";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 // Doraemon 定制：迷你卡柱子同样用渐变色 + hover 长高增饱和 + 同款 tooltip。
 import { latencyBarColor, lossBarColor, saturateColor, speedRateColor } from "@/utils/metricTone";
@@ -343,7 +345,7 @@ function MiniFlowRow({
       title={title}
       aria-label={`${title} ${value}${unit ?? ""}`}
     >
-      {/* Doraemon 定制：到期/剩余文字紧贴左边图标，数字靠 space-between
+      {/* Doraemon 定制：到期/本日文字紧贴左边图标，数字靠 space-between
           顶到右边（手机到期块跨整行时不再整串挤在右边）。 */}
       <span className="mini-node-flow-label">
         <span className="mini-node-flow-arrow">{icon}</span>
@@ -368,15 +370,15 @@ const MiniFlow = memo(function MiniFlow({
   downRate,
   expire,
   expireColor,
-  remainingLabel,
 }: {
   node: MiniNode;
   upRate: ByteRateDisplay;
   downRate: ByteRateDisplay;
   expire: { value: string; unit: string };
   expireColor: string;
-  remainingLabel: string;
 }) {
+  // 本日流量合计来自首页批量查询 context（与详情页同口径），无采样/加载中占位。
+  const todayTotal = useTodayTrafficTotal(node.uuid);
   const themeSettings = useThemeSettings();
   const showSpeed = themeSettings.isReady && themeSettings.showSpeedBlock;
   const showTraffic = themeSettings.isReady && themeSettings.showTrafficBlock;
@@ -429,7 +431,7 @@ const MiniFlow = memo(function MiniFlow({
         </div>
       )}
       {showBilling && (
-        <div className="mini-node-flow-group" aria-label="到期与剩余">
+        <div className="mini-node-flow-group" aria-label="到期与本日">
           <MiniFlowRow
             icon={<Calendar size={11} strokeWidth={2} />}
             label="到期"
@@ -438,10 +440,10 @@ const MiniFlow = memo(function MiniFlow({
             title="到期"
           />
           <MiniFlowRow
-            icon={<Database size={11} strokeWidth={2} />}
-            label="剩余"
-            value={remainingLabel}
-            title="剩余流量"
+            icon={<CalendarClock size={11} strokeWidth={2} />}
+            label="本日"
+            value={todayTotal == null ? "—" : formatBytes(todayTotal)}
+            title="本日流量"
           />
         </div>
       )}
@@ -454,7 +456,7 @@ const MiniFlow = memo(function MiniFlow({
   formatBytes(prev.node.trafficUp) === formatBytes(next.node.trafficUp) &&
   formatBytes(prev.node.trafficDown) === formatBytes(next.node.trafficDown) &&
   prev.expire.value === next.expire.value && prev.expire.unit === next.expire.unit &&
-  prev.expireColor === next.expireColor && prev.remainingLabel === next.remainingLabel);
+  prev.expireColor === next.expireColor);
 
 function MiniHealthBars({
   buckets,
@@ -743,7 +745,6 @@ export const MiniNodeCard = memo(function MiniNodeCard({ uuid, live = true }: { 
         downRate={downRate}
         expire={expire}
         expireColor={expireColor}
-        remainingLabel={traffic.remainingLabel}
       />
       {(showConnections || hasHomepagePingBinding || history.slots.length > 0) && (
         <div className="mini-node-tail">

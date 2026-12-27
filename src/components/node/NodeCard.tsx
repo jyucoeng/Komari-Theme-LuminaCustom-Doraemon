@@ -9,6 +9,7 @@ import {
   Clock3,
   Unplug,
   Calendar,
+  CalendarClock,
   History,
   Database,
   ArrowDownToLine,
@@ -19,6 +20,7 @@ import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useTodayTrafficTotal } from "@/hooks/useTodayTrafficStats";
 import { PING_BAR_COUNT_COMPACT_MAX } from "./nodeCardShared";
 import { formatBytes, formatCapacityPair } from "@/utils/format";
 import { Flag } from "@/components/ui/Flag";
@@ -147,7 +149,6 @@ export const NodeCard = memo(function NodeCard({
             downRate={downRate}
             expire={expire}
             expireColor={expireColor}
-            traffic={traffic}
           />
 
           {/* Doraemon 定制：TCP/UDP 连接行收进下方延迟毛玻璃块内（块顶一行），
@@ -377,7 +378,7 @@ const NodeMetricSection = memo(function NodeMetricSection({
   prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
   (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
 
-// Doraemon 定制：网速三列一段——上/下行、累计出/入、到期/剩余流量，
+// Doraemon 定制：网速三列一段——上/下行、累计出/入、到期/本日流量，
  // 三块均可在主题设置单独显隐（showSpeedBlock/showTrafficBlock/showBillingBlock），
 // 隐藏后剩余块等分铺满整行（1 块整行、2 块各半、3 块各三分之一，
 // data-block-count 供 CSS 做块内弹性排布），三块全关则整段不渲染；
@@ -390,15 +391,15 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
   downRate,
   expire,
   expireColor,
-  traffic,
 }: {
   node: NodeCardNode;
   upRate: ByteRateDisplay;
   downRate: ByteRateDisplay;
   expire: DisplayStat;
   expireColor: string;
-  traffic: TrafficDisplay;
 }) {
+  // 本日流量合计来自首页批量查询 context（与详情页同口径），无采样/加载中占位。
+  const todayTotal = useTodayTrafficTotal(node.uuid);
   const themeSettings = useThemeSettings();
   const showSpeed = themeSettings.isReady && themeSettings.showSpeedBlock;
   const showTraffic = themeSettings.isReady && themeSettings.showTrafficBlock;
@@ -430,7 +431,7 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
       )}
       {showTraffic && (
       <div className="server-speed-col server-speed-total">
-        {/* Doraemon 定制：出站/入站用上下箭头带横线图标，与右侧到期/剩余图标对齐；
+        {/* Doraemon 定制：出站/入站用上下箭头带横线图标，与右侧到期/本日图标对齐；
             图标用上行/下行配色，文字保持默认色。 */}
         <span title="出站" aria-label={`出站 ${formatBytes(node.trafficUp)}`}>
           <span style={{ color: "var(--traffic-up)" }}>
@@ -448,7 +449,7 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
       )}
       {showBilling && (
       <div className="server-speed-col server-speed-total">
-        {/* Doraemon 定制：到期/剩余文字紧贴左边图标，数字顶到右边
+        {/* Doraemon 定制：到期/本日文字紧贴左边图标，数字顶到右边
             （手机到期块跨整行时不再整串挤在一边），与 mini/小视图一致。 */}
         <span className="server-billing-row">
           <span className="server-billing-label">
@@ -459,18 +460,23 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
             {expire.unit}
           </span>
         </span>
-        <span className="server-billing-row">
+        <span
+          className="server-billing-row"
+          title="本日流量"
+          aria-label={`本日流量 ${todayTotal == null ? "—" : formatBytes(todayTotal)}`}
+        >
           <span className="server-billing-label">
-            <Database size={12} strokeWidth={2} /> 剩余
+            <CalendarClock size={12} strokeWidth={2} /> 本日
           </span>
-          <span>{traffic.remainingLabel}</span>
+          <span>{todayTotal == null ? "—" : formatBytes(todayTotal)}</span>
         </span>
       </div>
       )}
     </div>
   );
 }, (prev, next) =>
-  // v1.0.45 性能：整段按显示值比较（速率文本/累计流量文本/到期/剩余）。
+  // v1.0.45 性能：整段按显示值比较（速率文本/累计流量文本/到期）；
+  // 本日合计走 context，变化时绕过 memo 比较器直接更新。
   prev.upRate.value === next.upRate.value &&
   prev.upRate.unit === next.upRate.unit &&
   prev.downRate.value === next.downRate.value &&
@@ -479,8 +485,7 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
   formatBytes(prev.node.trafficDown) === formatBytes(next.node.trafficDown) &&
   prev.expire.value === next.expire.value &&
   prev.expire.unit === next.expire.unit &&
-  prev.expireColor === next.expireColor &&
-  prev.traffic.remainingLabel === next.traffic.remainingLabel);
+  prev.expireColor === next.expireColor);
 
 // memo:父卡片每 ~1s 指标 tick 重渲染时,这里每个 prop 都是引用稳定的 —— ping 数据
 // ~60s 才刷新一次,hover 状态只在指针交互时变,onHover 是稳定的 setState 引用 ——

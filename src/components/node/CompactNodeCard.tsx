@@ -7,6 +7,7 @@ import {
   ArrowUp,
   ArrowUpFromLine,
   Calendar,
+  CalendarClock,
   Clock3,
   Cpu,
   Database,
@@ -21,6 +22,7 @@ import { useNodeCardModel, type NodePingSeries } from "@/hooks/useNodeCardModel"
 import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useTodayTrafficTotal } from "@/hooks/useTodayTrafficStats";
 import { formatBytes, formatCapacityPair } from "@/utils/format";
 import {
   // Doraemon 定制：柱子用渐变色（数字五档色在模型层）。
@@ -535,7 +537,6 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
   showBilling,
   expire,
   expireColor,
-  traffic,
 }: {
   node: CompactNode;
   upRate: ByteRateDisplay;
@@ -545,10 +546,11 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
   showBilling: boolean;
   expire: CompactExpire;
   expireColor: string;
-  traffic: TrafficDisplay;
 }) {
+  // 本日流量合计来自首页批量查询 context（与详情页同口径），无采样/加载中占位。
+  const todayTotal = useTodayTrafficTotal(node.uuid);
   // Doraemon 定制：小视图三块与大卡完全同一套指标、标签、数值口径，只尺寸
-  // 缩小——网速上/下行、流量出站/入站、到期/剩余；连接数不再单独成块，
+  // 缩小——网速上/下行、流量出站/入站、到期/本日；连接数不再单独成块，
   // 改与大卡一样是延迟区上方一行「TCP 连接/UDP 连接」；价格/免费移标签行，
   // 不再出现「长期/免费」块和重复的流量条。显隐弹性与大卡一致：显示几块
   // 等分几列（1 整行/2 各半/3 各三分之一），全关整段不渲染。
@@ -606,7 +608,7 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
       )}
       {showBilling && (
         <CompactInfoTile
-          label="到期剩余"
+          label="到期本日"
           color="var(--status-success)"
         >
           <CompactInfoRow
@@ -616,9 +618,10 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
             color={expireColor}
           />
           <CompactInfoRow
-            icon={<Database size={12} strokeWidth={2} />}
-            label="剩余"
-            value={traffic.remainingLabel}
+            icon={<CalendarClock size={12} strokeWidth={2} />}
+            label="本日"
+            title="本日流量"
+            value={todayTotal == null ? "—" : formatBytes(todayTotal)}
           />
         </CompactInfoTile>
       )}
@@ -633,8 +636,7 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
   formatBytes(prev.node.trafficUp) === formatBytes(next.node.trafficUp) &&
   formatBytes(prev.node.trafficDown) === formatBytes(next.node.trafficDown) &&
   prev.expire.value === next.expire.value && prev.expire.unit === next.expire.unit &&
-  prev.expireColor === next.expireColor &&
-  prev.traffic.remainingLabel === next.traffic.remainingLabel);
+  prev.expireColor === next.expireColor);
 
 // memo:每个 prop 都源自 ping,在父卡片每 ~1s 指标 tick 重渲染时引用稳定(ping 数据
 // ~60s 才刷新一次),所以在 ping 数据真正变化前,跳过重渲染 latency/loss HealthBars
@@ -857,7 +859,6 @@ export const CompactNodeCard = memo(function CompactNodeCard({
         showBilling={showBilling}
         expire={expire}
         expireColor={expireColor}
-        traffic={traffic}
       />
       {(showConnections || hasHomepagePingBinding || history.slots.length > 0) && (
         // 整组吸底：连接行+三网+延迟/丢包+历史条同组，margin-top:auto 只写这一层。

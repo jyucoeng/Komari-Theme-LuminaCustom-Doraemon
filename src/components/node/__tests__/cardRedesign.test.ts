@@ -164,7 +164,7 @@ describe("参考站 卡片重做", () => {
     expect(miniCardSource).toContain("themeSettings.showTrafficBlock");
     expect(miniCardSource).toContain("themeSettings.showBillingBlock");
     expect(miniCardSource).toContain("if (visibleCount === 0) return null;");
-    expect(miniCardSource).toContain("remainingLabel={traffic.remainingLabel}");
+    expect(miniCardSource).not.toContain("remainingLabel={traffic.remainingLabel}");
     expect(miniCardCss).toContain(".mini-node-flow-group,\n.mini-node-health-item {");
     expect(miniCardCss).toContain("background: var(--glass-sub-bg)");
     expect(miniCardCss).toContain("backdrop-filter: var(--glass-sub-filter)");
@@ -174,12 +174,23 @@ describe("参考站 卡片重做", () => {
     expect(miniCardSource).toContain('label="流量"');
     expect(miniCardSource).not.toContain('label="负载"');
     // mini 标签行补齐分组+在线徽章（此前漏了，手机看不到分组/在线），
-    // 到期/剩余标签贴图标在左、数字在右，大卡同理。
+    // 到期/本日标签贴图标在左、数字在右，大卡同理。
     expect(miniCardSource).toContain("subtitle={subtitle}");
     expect(miniCardSource).toContain("server-card-subtitle");
     expect(miniCardSource).toContain("server-card-uptime-badge");
     expect(miniCardSource).toContain('label="到期"');
-    expect(miniCardSource).toContain('label="剩余"');
+    // 到期块第二行是本日流量合计（剩余流量与流量行重复，已换掉），三视图一致。
+    expect(miniCardSource).toContain('label="本日"');
+    expect(miniCardSource).toContain('title="本日流量"');
+    expect(miniCardSource).not.toContain('label="剩余"');
+    expect(cardSource).toContain('title="本日流量"');
+    expect(cardSource).not.toContain("traffic.remainingLabel");
+    // 本日合计走首页批量查询 context 分发，卡片不逐卡发请求。
+    expect(cardSource).toContain("useTodayTrafficTotal(node.uuid)");
+    expect(compactCardSource).toContain("useTodayTrafficTotal(node.uuid)");
+    expect(miniCardSource).toContain("useTodayTrafficTotal(node.uuid)");
+    expect(gridSource).toContain("TodayTrafficTotalsScope");
+    expect(gridSource).toContain("useTodayTrafficStats(enabled ? uuids : [], now)");
     expect(miniCardCss).toContain(".mini-node-flow-label {");
     expect(cardSource).toContain("server-billing-row");
     expect(cardCss).toMatch(/\.server-billing-row \{[^}]*justify-content: space-between/);
@@ -193,7 +204,7 @@ describe("参考站 卡片重做", () => {
     expect(compactCardSource).not.toContain('label="负载"');
     expect(compactCardSource).toContain("compact-node-gauge-detail");
     expect(compactCardCss).toContain(".compact-node-info-tile,\n.compact-node-health-item {");
-    // 小视图指标与大卡完全统一：出站/入站、到期/剩余、TCP/UDP 连接行、丢包，
+    // 小视图指标与大卡完全统一：出站/入站、到期/本日、TCP/UDP 连接行、丢包，
     // 在线徽章+价格胶囊在标签行；不再有重复流量条与「长期/免费」块。
     // 累计流量只留图标+数字，不显示出站/入站汉字，靠 title 悬停辨认。
     expect(compactCardSource).not.toContain('label="出站"');
@@ -205,8 +216,10 @@ describe("参考站 卡片重做", () => {
     expect(cardSource).toContain('title="出站"');
     expect(cardSource).toContain('title="入站"');
     expect(compactCardSource).toContain('label="到期"');
-    expect(compactCardSource).toContain('label="剩余"');
-    expect(compactCardSource).toContain("traffic.remainingLabel");
+    expect(compactCardSource).toContain('label="本日"');
+    expect(compactCardSource).toContain('title="本日流量"');
+    expect(compactCardSource).not.toContain('label="剩余"');
+    expect(compactCardSource).not.toContain("traffic.remainingLabel");
     expect(connectionsLineSource).toContain("TCP 连接");
     expect(connectionsLineSource).toContain("UDP 连接");
     expect(compactCardSource).toContain('label="丢包"');

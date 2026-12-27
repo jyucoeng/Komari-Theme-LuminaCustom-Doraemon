@@ -64,7 +64,12 @@ import { filterHomeNodes, filterNeedsLiveMetrics } from "@/utils/nodeFilter";
 import { useLayoutTransition } from "@/hooks/useLayoutTransition";
 import { AttentionProvider, useNodeAttention } from "@/hooks/useNodeAttention";
 import { useHourlyClock } from "@/hooks/useClock";
-import { preloadTodayTrafficStats } from "@/hooks/useTodayTrafficStats";
+import {
+  preloadTodayTrafficStats,
+  TodayTrafficTotalsProvider,
+  useTodayTrafficStats,
+  type TodayTrafficTotals,
+} from "@/hooks/useTodayTrafficStats";
 import { useVersion } from "@/hooks/useVersion";
 import { HomeSortControl } from "./HomeSortControl";
 import { WorldMapCard } from "./WorldMapCard";
@@ -1020,6 +1025,30 @@ function subscribeCardLive(element: HTMLElement, listener: LiveListener) {
   };
 }
 
+// Doraemon 定制：卡片「本日」流量合计的数据源——独立组件订阅今日统计批量查询
+// （uuid 集合与 preload 相同，命中同一缓存），NodeGrid 本身不因查询状态重渲染；
+// map 只随 data 变化重建，卡片 context 更新节奏 = 数据刷新节奏（默认 5 分钟）。
+function TodayTrafficTotalsScope({
+  uuids,
+  enabled,
+  children,
+}: {
+  uuids: string[];
+  enabled: boolean;
+  children: React.ReactNode;
+}) {
+  const [now] = useState(() => Date.now());
+  const query = useTodayTrafficStats(enabled ? uuids : [], now);
+  const totals = useMemo<TodayTrafficTotals>(() => {
+    const map: TodayTrafficTotals = new Map();
+    for (const row of query.data?.rows ?? []) {
+      map.set(row.uuid, row.hasSamples ? row.trafficUp + row.trafficDown : null);
+    }
+    return map;
+  }, [query.data]);
+  return <TodayTrafficTotalsProvider value={totals}>{children}</TodayTrafficTotalsProvider>;
+}
+
 const CardSlot = memo(function CardSlot({
   uuid,
   Card,
@@ -1449,9 +1478,14 @@ export function NodeGrid() {
           <NodeListView uuids={orderedUuids} contentRevision={contentRevision} />
         </Suspense>
       ) : (
-        <div ref={gridRef} className={gridWrapClassName} style={gridStyle}>
-          {cards}
-        </div>
+        <TodayTrafficTotalsScope
+          uuids={trafficUuids}
+          enabled={themeSettings.isReady && themeSettings.showBillingBlock}
+        >
+          <div ref={gridRef} className={gridWrapClassName} style={gridStyle}>
+            {cards}
+          </div>
+        </TodayTrafficTotalsScope>
       )}
       <BackToTopButton />
     </AttentionProvider>
