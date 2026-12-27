@@ -2219,11 +2219,13 @@ body::after {
 :root .visitor-handle:hover, :root .visitor-pill:hover { opacity: 1; }
 :root .visitor-pill { opacity: 0.88; max-width: min(92vw, 560px); }
 @media (max-width: 768px) { :root .visitor-pill { font-size: 11px; } }
-/* Doraemon 定制：详情页标题旁国旗/分组/标签，桌面单行不换行。 */
+/* Doraemon 定制 v1.0.57：详情页标题旁国旗/分组/标签放不下换行，
+   不再 overflow hidden 把标签胶囊裁掉（上下左右都完整）。 */
 :root .instance-page-title { flex: 0 1 auto; }
 :root .instance-page-meta {
   display: flex; align-items: center; gap: 6px; flex: 1 1 auto;
-  min-width: 0; overflow: hidden; white-space: nowrap;
+  flex-wrap: wrap; row-gap: 4px; padding-block: 2px;
+  min-width: 0; overflow: visible; white-space: normal;
 }
 :root .instance-page-meta .dstatus-tag-chip { flex-shrink: 0; }
 :root .instance-page-group-chip {

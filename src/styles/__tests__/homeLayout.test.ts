@@ -294,6 +294,17 @@ describe("home responsive layout contracts", () => {
     // 手机标题不截断、分组栏隐藏滚动条。
     expect(homeCss).toContain("max-width: calc(100vw - 4.5rem);");
     expect(homeCss).toContain(".home-group-tabs::-webkit-scrollbar");
+    // v1.0.57：分组胶囊桌面换行完整显示、overflow visible，
+    // 胶囊边框/选中阴影上下不被行容器裁切；胶囊定高不被行高拉伸。
+    expect(homeCss).toContain("flex-wrap: wrap;\n  overflow: visible;");
+    expect(homeCss).toContain("padding: 7px 5px;");
+    expect(homeCss).toContain("height: 32px;\n  min-height: 32px;");
+    // 地区栏同样 overflow visible + 胶囊定高，上下不裁。
+    expect(homeCss).toContain("border-radius: 24px;\n  overflow: visible;");
+    // 移动端分组单行横滑，上下内边距留阴影空间。
+    expect(homeCss).toContain("padding-block: 8px;\n    border-radius: 999px;");
+    // 详情页分组/标签胶囊桌面换行，不再 overflow hidden 裁掉。
+    expect(surfaceCss).toContain("flex-wrap: wrap; row-gap: 4px; padding-block: 2px;");
     expect(homeCss).toContain("grid-template-columns: minmax(min(100%, var(--mini-card-min-width, 260px)), 1fr);");
   });
 

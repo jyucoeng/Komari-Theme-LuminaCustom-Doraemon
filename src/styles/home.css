@@ -1004,25 +1004,28 @@
   min-width: 0;
   align-items: center;
   gap: 4px;
-  overflow-x: auto;
-  /* Doraemon 定制：横滚时吸附到 tab 起点，停下不露半截组名。 */
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 5px;
+  /* Doraemon 定制 v1.0.57：桌面胶囊换行完整显示，不再横滚截断右端；
+     overflow visible 让胶囊边框/选中阴影上下不被行容器裁切。 */
+  flex-wrap: wrap;
+  overflow: visible;
   border: 1px solid color-mix(in srgb, var(--border-strong) 54%, transparent);
-  border-radius: 999px;
+  /* 换行后多行容器用 24px 圆角，单行仍近胶囊形。 */
+  border-radius: 24px;
   background: var(--surface-a);
   box-shadow:
     0 14px 30px -26px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 color-mix(in srgb, white 16%, transparent);
-  padding: 5px;
+  /* 上下内边距给胶囊边框与选中阴影留完整空间，不贴容器边缘被裁。 */
+  padding: 7px 5px;
 }
 
 .home-group-tabs button {
   display: inline-flex;
-  /* 有空间时均分宽度、从不收缩(溢出时滚动而非挤压)。max-width 上限防止单个长组名
-     独占,同时仍够宽,保证 2 个 tab 也能填满一张卡。 */
-  flex: 1 0 auto;
-  scroll-snap-align: start;
+  /* 自然宽度、放不下换行，不挤压也不横滚截断。 */
+  flex: 0 1 auto;
+  align-self: center;
+  /* 定高而非仅 min-height：胶囊高度不被行高拉伸，上下圆角完整。 */
+  height: 32px;
   min-height: 32px;
   max-width: 240px;
   align-items: center;
@@ -1272,7 +1275,7 @@
 
   .home-group-tabs {
     width: 100%;
-    border-radius: 999px;
+    border-radius: 24px;
     /* Doraemon 定制：窄屏隐藏分组栏粗滚动条，保留横滑。 */
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
@@ -1294,9 +1297,11 @@
    chip 的悬停/选中态与分组 tab、费用抽屉排序 tab 共用同一组样式。 */
 .home-region-bar {
   margin-bottom: 16px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid color-mix(in srgb, var(--border-strong) 54%, transparent);
-  border-radius: 999px;
+  /* 多行换行容器 24px 圆角；overflow visible，胶囊阴影上下不裁。 */
+  border-radius: 24px;
+  overflow: visible;
   background: var(--surface-a);
   box-shadow:
     0 14px 30px -26px rgba(0, 0, 0, 0.5),
@@ -1314,6 +1319,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  align-self: center;
+  height: 32px;
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid transparent;
@@ -1376,6 +1383,10 @@
   .home-region-chips {
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
+    /* 横滑容器上下留白，胶囊阴影不裁。 */
+    padding-block: 4px;
+    margin-block: -4px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
@@ -1493,6 +1504,19 @@
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
+    /* 移动端单行横滑（与排序并排），上下内边距加大，
+       胶囊边框/阴影不被横滚容器上下裁切。 */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 8px;
+    border-radius: 999px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 5px;
+  }
+  .home-controls-bar .home-group-tabs button {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
   }
 
   .home-controls-bar .home-sort {
