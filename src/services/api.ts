@@ -41,6 +41,7 @@ import {
   TODAY_TRAFFIC_METRIC_KEYS,
   type TrafficMetricSeries,
 } from "@/utils/trafficStats";
+import { ownIpv4 } from "@/utils/warpIp";
 
 const ApiEnvelope = <T extends z.ZodTypeAny>(inner: T) =>
   z.object({
@@ -513,6 +514,7 @@ export async function getPublic(options?: ApiCallOptions): Promise<PublicConfig>
 export async function getNodes(options?: ApiCallOptions): Promise<NodeInfo[]> {
   // 走 common:getNodes（RPC2）：它按 SendIpAddrToGuest 设置下发 ipv4/ipv6（管理员全量 /
   // 访客打码），所以前端能显示 IPv4/IPv6 标签；/api/nodes 则永远抹掉 IP，拿不到。
+  let nodes: NodeInfo[];
   try {
     const map = await rpcCall(
       "common:getNodes",
@@ -520,12 +522,20 @@ export async function getNodes(options?: ApiCallOptions): Promise<NodeInfo[]> {
       z.record(z.string(), NodeInfoSchema),
       options,
     );
-    return Object.values(map) as NodeInfo[];
+    nodes = Object.values(map) as NodeInfo[];
   } catch (error) {
     if (options?.signal?.aborted) throw error;
     // RPC 不可用时使用仍受支持的 HTTP 接口（拿不到 IP，但节点列表照常加载）。
-    return (await apiGet("/api/nodes", z.array(NodeInfoSchema), options)) as NodeInfo[];
+    nodes = (await apiGet("/api/nodes", z.array(NodeInfoSchema), options)) as NodeInfo[];
   }
+  // Doraemon 定制：数据入口层把 WARP 出口 ipv4 置空（纯 IPv6 节点套 WARP
+  // 报上来的不是自身 IPv4）。一处生效：卡片胶囊、详情徽标/IP 行、列表
+  // IP 列、厂商推断全站一致当作无 IPv4；排序/筛选按 IP 的逻辑同样只认
+  // 节点自身 IP，WARP 出口本就不该参与。
+  for (const node of nodes) {
+    node.ipv4 = ownIpv4(node.ipv4);
+  }
+  return nodes;
 }
 
 export async function getLoadRecords(
