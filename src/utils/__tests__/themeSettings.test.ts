@@ -328,12 +328,12 @@ describe("normalizeThemeSettings", () => {
     // Doraemon 定制：延迟柱子配色 + 离线卡片可配置，缺失时保持现状。
     const base = normalizeThemeSettings({});
     expect(base.latencyBarStops).toEqual([
-      { ms: 50, color: "#5da894" },
-      { ms: 100, color: "#2fbf71" },
-      { ms: 150, color: "#a8e063" },
-      { ms: 200, color: "#f6c453" },
-      { ms: 340, color: "#e8a04c" },
-      { ms: 450, color: "#f45b6b" },
+      { ms: 100, color: "#5da894" },
+      { ms: 200, color: "#2fbf71" },
+      { ms: 250, color: "#a8e063" },
+      { ms: 300, color: "#f6c453" },
+      { ms: 400, color: "#e8a04c" },
+      { ms: 550, color: "#f45b6b" },
       { ms: 650, color: "#e60012" },
     ]);
     expect(base.lossBarStops).toEqual([
@@ -427,8 +427,8 @@ describe("normalizeThemeSettings", () => {
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: 150 }).metricBarRedThresholdPct).toBe(100);
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: "" as never }).metricBarRedThresholdPct).toBe(90);
     expect(normalizeThemeSettings({ metricBarRedThresholdPct: "bad" as never }).metricBarRedThresholdPct).toBe(90);
-    // v1.0.49：旧默认延迟阈值已回填进面板时整组迁移到放宽后的新默认
-    // （300 以下不红）；改过任意一项阈值的不迁移，自定义保留。
+    // 旧默认延迟阈值已回填进面板时整组迁移到新默认；
+    // 改过任意一项阈值的不迁移，自定义保留。
     const legacyLatency = normalizeThemeSettings({
       latencyBarStop1Ms: 50,
       latencyBarStop2Ms: 100,
@@ -449,6 +449,23 @@ describe("normalizeThemeSettings", () => {
       latencyBarStop7Ms: 400,
     }).latencyBarStops;
     expect(customLatency.map((stop) => stop.ms)).toEqual([50, 100, 150, 175, 200, 260, 400]);
+    // v1.0.58：v1.0.57 旧默认（阈值+颜色都恰为旧默认）整组迁移到新分档；
+    // 颜色改过的不迁移，阈值与自定义颜色都保留。
+    const v1057 = {
+      latencyBarStop1Ms: 50, latencyBarStop1Color: "#5da894",
+      latencyBarStop2Ms: 100, latencyBarStop2Color: "#2fbf71",
+      latencyBarStop3Ms: 150, latencyBarStop3Color: "#a8e063",
+      latencyBarStop4Ms: 200, latencyBarStop4Color: "#f6c453",
+      latencyBarStop5Ms: 340, latencyBarStop5Color: "#e8a04c",
+      latencyBarStop6Ms: 450, latencyBarStop6Color: "#f45b6b",
+      latencyBarStop7Ms: 650, latencyBarStop7Color: "#e60012",
+    };
+    expect(normalizeThemeSettings(v1057).latencyBarStops).toEqual(base.latencyBarStops);
+    const v1057CustomColor = normalizeThemeSettings({
+      ...v1057, latencyBarStop1Color: "#123456",
+    }).latencyBarStops;
+    expect(v1057CustomColor.map((stop) => stop.ms)).toEqual([50, 100, 150, 200, 340, 450, 650]);
+    expect(v1057CustomColor[0].color).toBe("#123456");
     // 旧版 5 色标默认已保存进面板时整组迁移到新 7 色标（与延迟同色序）；
     // 自己改过任意一项的不迁移，保留自定义。
     const legacyLoss = normalizeThemeSettings({

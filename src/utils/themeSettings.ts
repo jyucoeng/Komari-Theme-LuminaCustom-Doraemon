@@ -719,17 +719,30 @@ function resolveBarStops(
     if (lossColor && lossColor !== fallback.color) return lossColor;
     return latencyColor || lossColor || fallback.color;
   });
-  // v1.0.49：延迟分档放宽（300 以下不红、250–300 树叶黄），旧默认阈值
-  // 50/100/150/175/200/240/400 已回填进面板配置时整组迁移到新默认；
-  // 改过任意一项阈值的不命中签名，自定义原样保留。颜色不参与签名，
-  // 自己调过的颜色迁移后仍保留（sharedColors 已处理）。
+  // 旧默认延迟阈值已回填进面板配置时整组迁移到新默认：
+  // v1.0.49 前 50/100/150/175/200/240/400（颜色不参与签名，自己调过
+  // 的颜色迁移后仍保留，sharedColors 已处理）；v1.0.57 的
+  // 50/100/150/200/340/450/650 须阈值与颜色都恰为旧默认才迁移
+  // （v1.0.58 新分档）。改过任意一项的不命中签名，自定义原样保留。
   const LEGACY_LATENCY_STOP_MS = [50, 100, 150, 175, 200, 240, 400];
+  const V1057_LATENCY_STOP_MS = [50, 100, 150, 200, 340, 450, 650];
   const savedLatencyMs = DEFAULT_LATENCY_BAR_STOPS.map(
     (_, index) => settings?.[`latencyBarStop${index + 1}Ms`],
   );
-  const isLegacyLatencyDefault = savedLatencyMs.every(
-    (value, index) => Number(value) === LEGACY_LATENCY_STOP_MS[index],
-  );
+  const isLegacyLatencyDefault =
+    savedLatencyMs.every(
+      (value, index) => Number(value) === LEGACY_LATENCY_STOP_MS[index],
+    ) ||
+    (savedLatencyMs.every(
+      (value, index) => Number(value) === V1057_LATENCY_STOP_MS[index],
+    ) &&
+      DEFAULT_LATENCY_BAR_STOPS.every(
+        (fallback, index) =>
+          normalizeHexColor(
+            settings?.[`latencyBarStop${index + 1}Color`],
+            "",
+          ) === fallback.color,
+      ));
   return {
     latencyBarStops: normalizeLatencyBarStops(
       DEFAULT_LATENCY_BAR_STOPS.map((fallback, index) => ({

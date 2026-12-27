@@ -21,11 +21,11 @@ describe("densePingValue", () => {
 
 describe("pingTaskStripColor", () => {
   it("matches the latency bar color, not the loss color (v1.0.49)", () => {
-    // 293ms + 丢包 1.64%：底线与延迟柱子同为树叶黄，不再是丢包的绿色。
+    // 293ms + 丢包 1.64%：底线与延迟柱子同为黄色系，不再是丢包的绿色。
     expect(pingTaskStripColor(293, 1.64, DEFAULT_LATENCY_BAR_STOPS, "#991b1b")).toBe(
       latencyBarColor(293),
     );
-    expect(pingTaskStripColor(293, 1.64, DEFAULT_LATENCY_BAR_STOPS, "#991b1b")).toBe("#edac4e");
+    expect(pingTaskStripColor(293, 1.64, DEFAULT_LATENCY_BAR_STOPS, "#991b1b")).toBe("#ebc855");
     expect(pingTaskStripColor(80, 0, DEFAULT_LATENCY_BAR_STOPS, "#991b1b")).toBe(
       latencyBarColor(80),
     );

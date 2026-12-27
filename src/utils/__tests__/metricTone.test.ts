@@ -146,22 +146,25 @@ describe("speedRateColor", () => {
 describe("latencyBarColor / normalizeLatencyBarStops", () => {
   it("defaults match the tuned gradient stops", () => {
     expect(DEFAULT_LATENCY_BAR_STOPS).toEqual([
-      { ms: 50, color: "#5da894" },
-      { ms: 100, color: "#2fbf71" },
-      { ms: 150, color: "#a8e063" },
-      { ms: 200, color: "#f6c453" },
-      { ms: 340, color: "#e8a04c" },
-      { ms: 450, color: "#f45b6b" },
+      { ms: 100, color: "#5da894" },
+      { ms: 200, color: "#2fbf71" },
+      { ms: 250, color: "#a8e063" },
+      { ms: 300, color: "#f6c453" },
+      { ms: 400, color: "#e8a04c" },
+      { ms: 550, color: "#f45b6b" },
       { ms: 650, color: "#e60012" }, // 大红档
     ]);
     expect(latencyBarColor(30)).toBe("#5da894"); // ≤首色标取端点色
-    expect(latencyBarColor(100)).toBe("#2fbf71");
-    // v1.0.49 放宽：250–300 树叶黄（黄→橙插值），300 以下不变红，
-    // 293ms 不再玫红；玫红推到 450、大红推到 650。
-    expect(latencyBarColor(250)).toBe("#f1b751");
-    expect(latencyBarColor(293)).toBe("#edac4e");
-    expect(latencyBarColor(300)).toBe("#ecaa4e");
-    expect(latencyBarColor(450)).toBe("#f45b6b");
+    // v1.0.58 新分档渐变：100 青绿、200 绿、250 黄绿、300 黄、
+    // 400 橙、550 玫红、650 大红，档位之间线性插值。
+    expect(latencyBarColor(100)).toBe("#5da894");
+    expect(latencyBarColor(182)).toBe("#37bb77"); // 接近绿
+    expect(latencyBarColor(200)).toBe("#2fbf71");
+    expect(latencyBarColor(250)).toBe("#a8e063");
+    expect(latencyBarColor(293)).toBe("#ebc855");
+    expect(latencyBarColor(300)).toBe("#f6c453");
+    expect(latencyBarColor(400)).toBe("#e8a04c");
+    expect(latencyBarColor(550)).toBe("#f45b6b");
     expect(latencyBarColor(650)).toBe("#e60012"); // 大红档
     expect(latencyBarColor(999)).toBe("#e60012"); // ≥末色标取端点色
     expect(latencyBarColor(null)).toBe("var(--progress-bg)");
@@ -181,11 +184,11 @@ describe("latencyBarColor / normalizeLatencyBarStops", () => {
     const stops = normalizeLatencyBarStops([
       { ms: 300, color: "FF0000" }, // 无 # 也接受，颜色跟着阈值走
       { ms: -5, color: "not-a-color" }, // 阈值夹到 0，颜色非法回落默认
-      { ms: Number.NaN, color: "#123456" }, // 阈值非法回落默认 150
+      { ms: Number.NaN, color: "#123456" }, // 阈值非法回落默认 250
     ]);
-    expect(stops.map((stop) => stop.ms)).toEqual([0, 150, 200, 300, 340, 450, 650]);
+    expect(stops.map((stop) => stop.ms)).toEqual([0, 250, 300, 301, 400, 550, 650]); // 与默认 300 重复的档强制递增
     expect(stops[0].color).toBe("#2fbf71"); // 原第 2 项默认色
-    expect(stops[3].color).toBe("#ff0000");
+    expect(stops[2].color).toBe("#ff0000");
     expect(stops[6]).toEqual({ ms: 650, color: "#e60012" }); // 旧配置无第7项用默认大红
     // 重复阈值强制严格递增，插值区间不为零。
     const dup = normalizeLatencyBarStops([{ ms: 100 }, { ms: 100 }]);

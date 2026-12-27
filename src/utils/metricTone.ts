@@ -155,10 +155,10 @@ function gradientColor(value: number, stops: ReadonlyArray<readonly [number, str
   return stops[stops.length - 1][1];
 }
 
-// 延迟柱渐变默认色标（v1.0.49 放宽：很多节点常年在 250ms 左右，300 以下
-// 不变红）：≤50 深青绿 → 100 鲜绿 → 150 黄绿 → 200 黄 → 340 橙 →
-// 450 玫红 → ≥650 大红（比玫红更红）；250–300 落在黄→橙插值段，
-// 是树叶黄（金黄偏橙），293ms 也不再玫红。主题设置「延迟柱子配色」可改每个色标的阈值与颜色，
+// 延迟柱渐变默认色标（v1.0.58 按用户分档试渐变）：≤100 青绿 →
+// 200 绿 → 250 黄绿 → 300 黄 → 400 橙 → 550 玫红 → ≥650 大红
+// （比玫红更红）；色标之间线性插值，如 182ms 接近绿、400–650 经
+// 玫红过渡到大红。主题设置「延迟柱子配色」可改每个色标的阈值与颜色，
 // 缺失/非法时回落这里（见 normalizeLatencyBarStops）。
 export interface LatencyBarStop {
   /** 色标阈值（ms）：延迟到此值时柱子正好是 color，色标之间线性插值。 */
@@ -168,12 +168,12 @@ export interface LatencyBarStop {
 }
 
 export const DEFAULT_LATENCY_BAR_STOPS: readonly LatencyBarStop[] = [
-  { ms: 50, color: "#5da894" },
-  { ms: 100, color: "#2fbf71" },
-  { ms: 150, color: "#a8e063" },
-  { ms: 200, color: "#f6c453" },
-  { ms: 340, color: "#e8a04c" },
-  { ms: 450, color: "#f45b6b" },
+  { ms: 100, color: "#5da894" },
+  { ms: 200, color: "#2fbf71" },
+  { ms: 250, color: "#a8e063" },
+  { ms: 300, color: "#f6c453" },
+  { ms: 400, color: "#e8a04c" },
+  { ms: 550, color: "#f45b6b" },
   { ms: 650, color: "#e60012" }, // 大红档
 ];
 
