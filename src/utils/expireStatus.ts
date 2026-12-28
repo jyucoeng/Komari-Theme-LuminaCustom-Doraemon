@@ -3,13 +3,20 @@ import { clamp, toHsl } from "@/utils/hsl";
 
 const EXPIRE_FULL_DAYS = 180;
 
-function expireHeatColor(daysRemaining: number): string {
+export function expireHeatColor(daysRemaining: number): string {
   if (daysRemaining > LONG_TERM_EXPIRE_DAYS) {
     return "var(--status-success)";
   }
 
   if (daysRemaining <= 0) {
     return toHsl(6, 84, 53);
+  }
+
+  // Doraemon 定制 v1.0.62：1-3 天玫红色档（与延迟玫红 #f45b6b 同系），
+  // 天数越少越深；4 天起回到红橙渐变，色相 355°→约 22° 跨红衔接不跳。
+  if (daysRemaining <= 3) {
+    const t = clamp((daysRemaining - 1) / 2, 0, 1);
+    return toHsl(345 + 10 * t, 85, 56 + 6 * t);
   }
 
   if (daysRemaining <= 7) {
