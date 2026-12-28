@@ -69,7 +69,7 @@
   );
 
   --status-success: #2f9e65;
-  --expire-deep-green: hsl(148 72% 32%);
+  --expire-deep-green: hsl(148 72% 28%);
   --status-warning: #e9a23b;
   --status-error: #dc2626;
   --status-info: #3b82f6;
@@ -181,7 +181,7 @@
   );
 
   --status-success: #57ab5a;
-  --expire-deep-green: hsl(148 48% 46%);
+  --expire-deep-green: hsl(148 48% 42%);
   --status-warning: #daaa3f;
   --status-error: #f47067;
   --status-info: #539bf5;
