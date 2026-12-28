@@ -23,5 +23,8 @@ describe("expireHeatColor", () => {
     expect(hue(expireHeatColor(0))).toBe(6);
     expect(hue(expireHeatColor(-5))).toBe(6);
     expect(hue(expireHeatColor(365))).toBeGreaterThan(100);
+    expect(expireHeatColor(365)).not.toContain("--expire-deep-green");
+    expect(expireHeatColor(366)).toContain("--expire-deep-green");
+    expect(expireHeatColor(40000)).toContain("--expire-deep-green");
   });
 });

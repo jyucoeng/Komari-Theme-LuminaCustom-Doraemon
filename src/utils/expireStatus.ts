@@ -1,11 +1,13 @@
-import { getExpireDaysRemaining, LONG_TERM_EXPIRE_DAYS } from "@/utils/format";
+import { getExpireDaysRemaining } from "@/utils/format";
 import { clamp, toHsl } from "@/utils/hsl";
 
 const EXPIRE_FULL_DAYS = 180;
 
 export function expireHeatColor(daysRemaining: number): string {
-  if (daysRemaining > LONG_TERM_EXPIRE_DAYS) {
-    return "var(--status-success)";
+  // Doraemon 定制 v1.0.63：1 年以上深绿色档（181-365 天保持现有绿，
+  // 长期节点同属此档）。深色模式变量稍亮，避免深绿糊在暗底上。
+  if (daysRemaining > 365) {
+    return "var(--expire-deep-green, hsl(148 72% 32%))";
   }
 
   if (daysRemaining <= 0) {
