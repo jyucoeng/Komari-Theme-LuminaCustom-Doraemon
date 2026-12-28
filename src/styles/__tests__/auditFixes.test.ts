@@ -242,3 +242,20 @@ describe("v1.0.66 ∞ 字号放大", () => {
     expect(block).toContain("line-height: 1");
   });
 });
+
+describe("v1.0.67 OS 图标与国旗同高", () => {
+  it("大卡国旗20/OS20、小15/15、mini14/14、列表国旗14/OS14", () => {
+    const listSource = readFileSync(
+      new URL("../../components/node/NodeListView.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(nodeCardSource).toContain("<Flag region={node.region} size={20} />");
+    expect(nodeCardSource).toContain("<OsLogo value={node.os} size={20} />");
+    expect(compactCardSource).toContain("<Flag region={node.region} size={15} />");
+    expect(compactCardSource).toContain("<OsLogo value={node.os} size={15} />");
+    expect(miniCardSource).toContain("<Flag region={node.region} size={14} />");
+    expect(miniCardSource).toContain("<OsLogo value={node.os} size={14} />");
+    expect(listSource).toContain("<Flag region={node.region} size={14} />");
+    expect(listSource).toContain("<OsLogo value={node.os} size={14} />");
+  });
+});

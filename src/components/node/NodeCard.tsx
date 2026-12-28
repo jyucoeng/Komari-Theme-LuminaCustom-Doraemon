@@ -260,7 +260,8 @@ const NodeCardHeader = memo(function NodeCardHeader({
               title={detailLabels.title}
               aria-label={detailLabels.ariaLabel}
             >
-              <OsLogo value={node.os} size={17} />
+              {/* v1.0.67：OS 图标与国旗同高（20px）。 */}
+              <OsLogo value={node.os} size={20} />
             </Link>
           </span>
         </div>

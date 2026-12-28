@@ -458,7 +458,7 @@ function renderDynamicCell(
         <div key={colId} className="node-list-cell col-os">
           {rawOs ? (
             <>
-              <OsLogo value={node.os} size={16} />
+              <OsLogo value={node.os} size={14} />
               <span className="node-list-os-name" title={rawOs}>
                 {formatOsLabel(osName, node.os)}
               </span>
