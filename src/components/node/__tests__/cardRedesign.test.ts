@@ -199,7 +199,7 @@ describe("参考站 卡片重做", () => {
     expect(miniCardCss).toContain("minmax(0, 0.92fr) minmax(0, 0.92fr) minmax(0, 1.16fr)");
     expect(cardSource).toContain("server-billing-row");
     expect(cardCss).toMatch(/\.server-billing-row \{[^}]*justify-content: space-between/);
-    expect(miniCardSource).toContain("node.load15.toFixed(2)");
+    expect(miniCardSource).toContain("formatNumber(node.load15)");
     expect(miniCardSource).toContain("detailText={traffic.detail}");
     expect(miniCardCss).toContain(".mini-metric-detail {");
     // 紧凑卡同样：指标统一大卡四项 + 信息/流量/延迟/丢包拆分毛玻璃块。

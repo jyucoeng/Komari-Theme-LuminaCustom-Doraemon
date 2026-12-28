@@ -81,7 +81,7 @@ describe("GPU chart availability", () => {
     ]);
     const html = renderToStaticMarkup(<LoadChart uuid="node-1" hours={1} />);
     expect(html).toContain("GPU 使用率");
-    expect(html).toContain("0.00%");
+    expect(html).toContain("0%");
     expect(html).not.toContain("GPU 显存");
     expect(html).not.toContain("GPU 温度");
   });
@@ -189,8 +189,8 @@ describe("GPU details and management entry", () => {
     expect(html).toContain("GPU 设备 · 2");
     expect(html).toContain("GPU &lt;A&gt;");
     expect(html).toContain("GPU B");
-    expect(html).toContain("0.00%");
-    expect(html).toContain("0.00°C");
+    expect(html).toContain("0%");
+    expect(html).toContain("0°C");
     expect(html).toContain("— / —");
     expect(html).not.toContain("/terminal?");
   });

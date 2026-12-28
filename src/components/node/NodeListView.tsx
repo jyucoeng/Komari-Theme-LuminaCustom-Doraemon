@@ -29,6 +29,7 @@ import { formatBillingCycle } from "@/utils/billing";
 import {
   formatBytes,
   formatByteRate,
+  formatNumber,
   formatRelativeTime,
 } from "@/utils/format";
 import { getDisplayRegionCode } from "@/utils/geo";
@@ -341,7 +342,7 @@ function ListLatency({
             className="node-list-ping-value node-list-ping-latency tabular"
             style={{ color: latencyColor }}
           >
-            <AnimatedValue text={latency != null ? latency.toFixed(2) : "—"} />
+            <AnimatedValue text={latency != null ? formatNumber(latency) : "—"} />
             {latency != null && <small>ms</small>}
           </span>
         }
@@ -356,7 +357,7 @@ function ListLatency({
             className="node-list-ping-value node-list-ping-loss tabular"
             style={{ color: lossColor }}
           >
-            <AnimatedValue text={ping.loss != null ? ping.loss.toFixed(2) : "—"} />
+            <AnimatedValue text={ping.loss != null ? formatNumber(ping.loss) : "—"} />
             {ping.loss != null && <small>%</small>}
           </span>
         }
@@ -398,7 +399,7 @@ function renderDynamicCell(
       : def.align === "right"
         ? "is-align-right"
         : "is-align-left";
-  const usedPct = traffic.unlimited ? "不限" : `${(clamp01(traffic.fraction) * 100).toFixed(2)}%`;
+  const usedPct = traffic.unlimited ? "不限" : `${formatNumber((clamp01(traffic.fraction) * 100))}%`;
   const primaryPing = pingSeries[0]?.ping;
   const primaryLoss = worstSeriesLoss(pingSeries);
 
@@ -505,7 +506,7 @@ function renderDynamicCell(
       return (
         <div key={colId} className="node-list-cell col-load">
           <ListGauge
-            value={node.load1.toFixed(2)}
+            value={formatNumber(node.load1)}
             unit=""
             fraction={loadFraction}
             paint="var(--progress-load)"
@@ -941,14 +942,14 @@ function renderDynamicCell(
     case "load5":
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
-          <AnimatedValue text={node.load5.toFixed(2)} />
+          <AnimatedValue text={formatNumber(node.load5)} />
         </div>
       );
 
     case "load15":
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
-          <AnimatedValue text={node.load15.toFixed(2)} />
+          <AnimatedValue text={formatNumber(node.load15)} />
         </div>
       );
 
@@ -956,7 +957,7 @@ function renderDynamicCell(
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
           <span>
-            {node.load1.toFixed(2)} / {node.load5.toFixed(2)} / {node.load15.toFixed(2)}
+            {formatNumber(node.load1)} / {formatNumber(node.load5)} / {formatNumber(node.load15)}
           </span>
         </div>
       );
@@ -1026,7 +1027,7 @@ function renderDynamicCell(
     case "gpu_temp":
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
-          {node.gpuTemp > 0 ? `${node.gpuTemp.toFixed(2)}°C` : "—"}
+          {node.gpuTemp > 0 ? `${formatNumber(node.gpuTemp)}°C` : "—"}
         </div>
       );
 
@@ -1107,7 +1108,7 @@ function renderDynamicCell(
         <div key={colId} className="node-list-cell col-metric">
           {node.traffic_limit > 0 ? (
             <ListGauge
-              value={(clamp01(traffic.fraction) * 100).toFixed(2)}
+              value={formatNumber((clamp01(traffic.fraction) * 100))}
               fraction={traffic.fraction}
               paint={traffic.color}
               note={traffic.typeShortLabel || undefined}
@@ -1135,7 +1136,7 @@ function renderDynamicCell(
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
           {lat != null ? (
-            <span style={{ color: latencyTextColor(lat) }}>{lat.toFixed(2)} ms</span>
+            <span style={{ color: latencyTextColor(lat) }}>{formatNumber(lat)} ms</span>
           ) : (
             <span className="node-list-muted">—</span>
           )}
@@ -1148,7 +1149,7 @@ function renderDynamicCell(
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
           {avg != null ? (
-            <span style={{ color: latencyTextColor(avg) }}>{avg.toFixed(2)} ms</span>
+            <span style={{ color: latencyTextColor(avg) }}>{formatNumber(avg)} ms</span>
           ) : (
             <span className="node-list-muted">—</span>
           )}
@@ -1161,7 +1162,7 @@ function renderDynamicCell(
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
           {loss != null ? (
-            <span style={{ color: lossTextColor(loss) }}>{loss.toFixed(2)}%</span>
+            <span style={{ color: lossTextColor(loss) }}>{formatNumber(loss)}%</span>
           ) : (
             <span className="node-list-muted">—</span>
           )}
@@ -1325,7 +1326,7 @@ const NodeRow = memo(function NodeRow({
   });
   // 未命中关注时保留原本的「查看详情」提示 —— 只有真的需要关注才占用 title。
   const attentionProps = attentionAttrs(attention);
-  const usedPct = traffic.unlimited ? "不限" : `${(clamp01(traffic.fraction) * 100).toFixed(2)}%`;
+  const usedPct = traffic.unlimited ? "不限" : `${formatNumber((clamp01(traffic.fraction) * 100))}%`;
   const statusLabel =
     node.online === true
       ? "在线"
@@ -1340,12 +1341,12 @@ const NodeRow = memo(function NodeRow({
     `CPU ${pctText(node.cpuPct)}`,
     `内存 ${pctText(node.ramPct)}`,
     `磁盘 ${pctText(node.diskPct)}`,
-    `负载 ${node.load1.toFixed(2)}`,
+    `负载 ${formatNumber(node.load1)}`,
     `上行 ${upRate.value}${upRate.unit}`,
     `下行 ${downRate.value}${downRate.unit}`,
     `流量使用 ${usedPct}`,
     ...(hasHomepagePingBinding
-      ? [`网络延迟 ${ping.lastValue == null ? "无样本" : `${ping.lastValue.toFixed(2)} 毫秒`}`]
+      ? [`网络延迟 ${ping.lastValue == null ? "无样本" : `${formatNumber(ping.lastValue)} 毫秒`}`]
       : []),
     statusLabel,
     `运行 ${uptime.value}${uptime.unit}`,

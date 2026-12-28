@@ -6,7 +6,7 @@ import { useMinuteClock } from "@/hooks/useClock";
 import { useTodayTrafficStats } from "@/hooks/useTodayTrafficStats";
 import { useNodePingOverviewList } from "@/hooks/usePingOverview";
 import { isIpv4Blocked } from "@/utils/ipv4Blocked";
-import { formatByteRate, formatBytes, formatTrafficRate, formatUptimeDetailed } from "@/utils/format";
+import { formatByteRate, formatBytes, formatNumber, formatTrafficRate, formatUptimeDetailed } from "@/utils/format";
 import { getReportedGpuLabel } from "@/utils/gpu";
 import { fetchNodeVendor, formatNodeVendor } from "@/utils/nodeVendor";
 import { displayIp, maskPrice, onMaskChange, resolveMask, writeMaskOverride } from "@/utils/maskDisplay";
@@ -254,8 +254,8 @@ export function InstanceDetails({
               {gpuDevices.map((device, index) => (
                 <div key={index} className="instance-bento-grid instance-gpu-device">
                   <SpecItem label={`GPU ${index + 1}`} value={device.name || "未知型号"} wide />
-                  <SpecItem label="使用率" value={device.usage == null ? "—" : `${device.usage.toFixed(2)}%`} />
-                  <SpecItem label="温度" value={device.temperature == null ? "—" : `${device.temperature.toFixed(2)}°C`} />
+                  <SpecItem label="使用率" value={device.usage == null ? "—" : `${formatNumber(device.usage)}%`} />
+                  <SpecItem label="温度" value={device.temperature == null ? "—" : `${formatNumber(device.temperature)}°C`} />
                   <SpecItem
                     label="显存"
                     value={`${device.memoryUsed == null ? "—" : formatBytes(device.memoryUsed)} / ${device.memoryTotal == null ? "—" : formatBytes(device.memoryTotal)}`}
@@ -335,11 +335,11 @@ export function InstanceDetails({
               value={
                 <MetricValue
                   tokens={[
-                    { text: metrics.load1.toFixed(2), animated: true },
+                    { text: formatNumber(metrics.load1), animated: true },
                     { text: " / " },
-                    { text: metrics.load5.toFixed(2), animated: true },
+                    { text: formatNumber(metrics.load5), animated: true },
                     { text: " / " },
-                    { text: metrics.load15.toFixed(2), animated: true },
+                    { text: formatNumber(metrics.load15), animated: true },
                     { text: " · " },
                     { text: String(metrics.process), animated: true },
                   ]}

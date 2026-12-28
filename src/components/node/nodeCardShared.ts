@@ -1,6 +1,6 @@
 // 大卡与紧凑卡共享的格式化和命中逻辑。
 
-import { formatUptimeDays } from "@/utils/format";
+import { formatNumber, formatUptimeDays } from "@/utils/format";
 import { normalizeMetricBarRedThresholdPct } from "@/utils/metricTone";
 
 /** 卡片标签行的完整 tag 列表 tooltip(几种卡片布局共用同一文案)。 */
@@ -24,17 +24,17 @@ export function metricBarPaint(paint: string, fraction: number, thresholdPct?: n
 }
 
 /**
- * Doraemon 定制 v1.0.26：百分比统一小数点后 2 位，不带 % 后缀
- * （列表用，保留 "0.00" 这类定宽写法）。带后缀版本见 formatCompactPercent。
+ * Doraemon 定制：百分比整数去小数点、非整数 2 位，不带 % 后缀（列表用）。
+ * 带后缀版本见 formatCompactPercent。
  */
 export function compactPercentText(value: number) {
-  return Number.isFinite(value) ? value.toFixed(2) : "0.00";
+  return Number.isFinite(value) ? formatNumber(value) : "0";
 }
 
-/** Doraemon 定制 v1.0.26：百分比统一小数点后 2 位（紧凑卡用）。 */
+/** Doraemon 定制：百分比整数去小数点、非整数 2 位（紧凑卡用）。 */
 export function formatCompactPercent(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "0.00%";
-  return `${value.toFixed(2)}%`;
+  if (!Number.isFinite(value) || value <= 0) return "0%";
+  return `${formatNumber(value)}%`;
 }
 
 /** 卡片到期文案:"余 X天";无到期时 "余 --"。 */

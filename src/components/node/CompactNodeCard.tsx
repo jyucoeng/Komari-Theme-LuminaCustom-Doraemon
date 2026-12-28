@@ -23,7 +23,7 @@ import { useNodeStatusFlash } from "@/hooks/useNodeStatusFlash";
 import { useCanvasRedrawKey } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useTodayTrafficTotal } from "@/hooks/useTodayTrafficStats";
-import { formatBytes, formatCapacityPair } from "@/utils/format";
+import { formatBytes, formatCapacityPair, formatNumber } from "@/utils/format";
 import {
   // Doraemon 定制：柱子用渐变色（数字五档色在模型层）。
   latencyBarColor,
@@ -482,15 +482,15 @@ const CompactNodeVitals = memo(function CompactNodeVitals({
       <CompactGauge
         icon={<Cpu size={12} />}
         label="CPU"
-        value={`${node.cpuPct.toFixed(2)}%`}
-        detail={`${node.load1.toFixed(2)}, ${node.load5.toFixed(2)}, ${node.load15.toFixed(2)}`}
+        value={`${formatNumber(node.cpuPct)}%`}
+        detail={`${formatNumber(node.load1)}, ${formatNumber(node.load5)}, ${formatNumber(node.load15)}`}
         fraction={node.cpuPct / 100}
         color="var(--progress-cpu)"
       />
       <CompactGauge
         icon={<MemoryStick size={12} />}
         label="内存"
-        value={`${node.ramPct.toFixed(2)}%`}
+        value={`${formatNumber(node.ramPct)}%`}
         detail={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
         color="var(--progress-memory)"
@@ -498,7 +498,7 @@ const CompactNodeVitals = memo(function CompactNodeVitals({
       <CompactGauge
         icon={<HardDrive size={12} />}
         label="硬盘"
-        value={`${node.diskPct.toFixed(2)}%`}
+        value={`${formatNumber(node.diskPct)}%`}
         detail={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
         color="var(--progress-disk)"
@@ -508,7 +508,7 @@ const CompactNodeVitals = memo(function CompactNodeVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        value={unlimited ? "不限" : `${(traffic.fraction * 100).toFixed(2)}%`}
+        value={unlimited ? "不限" : `${formatNumber((traffic.fraction * 100))}%`}
         detail={traffic.detail}
         fraction={traffic.fraction}
         color="var(--status-success)"
@@ -517,18 +517,18 @@ const CompactNodeVitals = memo(function CompactNodeVitals({
   );
 }, (prev, next) =>
   // v1.0.45 性能：整段按显示值比较，node 每 tick 换引用不带动四条重建。
-  prev.node.cpuPct.toFixed(2) === next.node.cpuPct.toFixed(2) &&
-  prev.node.load1.toFixed(2) === next.node.load1.toFixed(2) &&
-  prev.node.load5.toFixed(2) === next.node.load5.toFixed(2) &&
-  prev.node.load15.toFixed(2) === next.node.load15.toFixed(2) &&
-  prev.node.ramPct.toFixed(2) === next.node.ramPct.toFixed(2) &&
+  formatNumber(prev.node.cpuPct) === formatNumber(next.node.cpuPct) &&
+  formatNumber(prev.node.load1) === formatNumber(next.node.load1) &&
+  formatNumber(prev.node.load5) === formatNumber(next.node.load5) &&
+  formatNumber(prev.node.load15) === formatNumber(next.node.load15) &&
+  formatNumber(prev.node.ramPct) === formatNumber(next.node.ramPct) &&
   formatCapacityPair(prev.node.ramUsed, prev.node.ramTotal) === formatCapacityPair(next.node.ramUsed, next.node.ramTotal) &&
-  prev.node.diskPct.toFixed(2) === next.node.diskPct.toFixed(2) &&
+  formatNumber(prev.node.diskPct) === formatNumber(next.node.diskPct) &&
   formatCapacityPair(prev.node.diskUsed, prev.node.diskTotal) === formatCapacityPair(next.node.diskUsed, next.node.diskTotal) &&
   prev.traffic.unlimited === next.traffic.unlimited &&
   prev.traffic.detail === next.traffic.detail &&
   prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
-  (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
+  formatNumber((prev.traffic.fraction * 100)) === formatNumber((next.traffic.fraction * 100)));
 
 const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
   node,
@@ -688,7 +688,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
             <CompactHealthItem
               icon={<Clock3 size={12} />}
               label="延迟"
-              value={ping.lastValue != null ? ping.lastValue.toFixed(2) : emptyText}
+              value={ping.lastValue != null ? formatNumber(ping.lastValue) : emptyText}
               unit={ping.lastValue != null ? "ms" : undefined}
               color={latencyColor}
               title={hourStatsTitle ?? undefined}
@@ -698,7 +698,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
             <CompactHealthItem
               icon={<Unplug size={12} />}
               label="丢包"
-              value={ping.loss != null ? ping.loss.toFixed(2) : hasHomepagePingBinding ? "-- 无样本" : emptyText}
+              value={ping.loss != null ? formatNumber(ping.loss) : hasHomepagePingBinding ? "-- 无样本" : emptyText}
               unit={ping.loss != null ? "%" : undefined}
               color={lossColor}
             >

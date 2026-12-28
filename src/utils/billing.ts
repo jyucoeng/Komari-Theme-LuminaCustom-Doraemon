@@ -1,13 +1,21 @@
 import { getExpireDaysRemaining, LONG_TERM_EXPIRE_DAYS } from "@/utils/format";
 
-// Doraemon 定制 v1.0.26：价格也统一小数点后 2 位（$10.00/月、$0.79/一次性）。
+// Doraemon 定制：价格整数去小数点、非整数 2 位（$10/月、$0.79/一次性）。
 const PRICE_FORMATTER = new Intl.NumberFormat("zh-CN", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
+const PRICE_INTEGER_FORMATTER = new Intl.NumberFormat("zh-CN", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
 function formatPriceNumber(value: number) {
-  return PRICE_FORMATTER.format(value);
+  const rounded = Number(value.toFixed(2));
+  return Number.isInteger(rounded)
+    ? PRICE_INTEGER_FORMATTER.format(rounded)
+    : PRICE_FORMATTER.format(value);
 }
 
 function isLongTermExpire(value: string | number | null | undefined) {

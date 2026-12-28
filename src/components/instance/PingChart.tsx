@@ -25,6 +25,7 @@ import {
   smoothByCount,
 } from "./chartData";
 import { latencyTextColor, lossTextColor } from "@/utils/metricTone";
+import { formatNumber } from "@/utils/format";
 import { historyChartRangeSeconds, historyCoverageLabel } from "@/utils/historyRange";
 import { resolvePingChartInterval, resolvePingSampleCounts } from "@/utils/pingMetrics";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -375,7 +376,7 @@ export function PingChart({
             })
             .map(({ label, raw, color }) => ({
               label,
-              value: raw == null ? "—" : `${raw.toFixed(2)} ms`,
+              value: raw == null ? "—" : `${formatNumber(raw)} ms`,
               color,
             })),
       }),
@@ -492,7 +493,7 @@ export function PingChart({
             })
             .map(({ label, raw, color }) => ({
               label,
-              value: raw == null ? "—" : `${raw.toFixed(2)} %`,
+              value: raw == null ? "—" : `${formatNumber(raw)} %`,
               color,
             })),
       }),
@@ -740,9 +741,9 @@ export function PingChart({
               style={{ borderColor: visible ? task.color : "var(--border-subtle)" }}
               title={[
                 taskLabels.get(task.id) ?? `任务 #${task.id}`,
-                `当前 ${task.latest != null ? `${task.latest.toFixed(2)} ms` : "—"} | 均值 ${task.avg != null ? `${task.avg.toFixed(2)} ms` : "—"} | 丢包 ${task.loss.toFixed(2)} %`,
-                `p99 ${task.p99 != null ? `${task.p99.toFixed(2)} ms` : "—"} | 抖动 ${task.volatility != null ? task.volatility.toFixed(2) : "—"}`,
-                `min ${task.min != null ? `${task.min.toFixed(2)} ms` : "—"} | max ${task.max != null ? `${task.max.toFixed(2)} ms` : "—"} | 样本 ${task.total ?? 0} | 间隔 ${task.interval}s`,
+                `当前 ${task.latest != null ? `${formatNumber(task.latest)} ms` : "—"} | 均值 ${task.avg != null ? `${formatNumber(task.avg)} ms` : "—"} | 丢包 ${formatNumber(task.loss)} %`,
+                `p99 ${task.p99 != null ? `${formatNumber(task.p99)} ms` : "—"} | 抖动 ${task.volatility != null ? formatNumber(task.volatility) : "—"}`,
+                `min ${task.min != null ? `${formatNumber(task.min)} ms` : "—"} | max ${task.max != null ? `${formatNumber(task.max)} ms` : "—"} | 样本 ${task.total ?? 0} | 间隔 ${task.interval}s`,
               ].join("\n")}
             >
               <span className="instance-ping-task-dot" style={{ background: task.color }} aria-hidden />
@@ -756,13 +757,13 @@ export function PingChart({
                       : "var(--text-tertiary)",
                 }}
               >
-                {task.latest != null ? `${task.latest.toFixed(2)} ms` : "—"}
+                {task.latest != null ? `${formatNumber(task.latest)} ms` : "—"}
               </span>
               <span
                 className="instance-ping-task-loss"
                 style={{ color: lossTextColor(task.loss) }}
               >
-                {task.loss.toFixed(2)}%
+                {formatNumber(task.loss)}%
               </span>
             </button>
           );

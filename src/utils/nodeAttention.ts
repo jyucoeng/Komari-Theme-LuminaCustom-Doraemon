@@ -9,6 +9,8 @@
  * 一整套表达离线的语言 —— 降饱和、状态点、排序沉底、顶部总览的在线计数。再标一次是
  * 重复信息；更糟的是长期离线的机器会长期霸占前排，把真正需要处理的节点挤下去。
  */
+import { formatNumber } from "./format";
+
 export type AttentionLevel = "warning" | "none";
 
 export interface AttentionThresholds {
@@ -120,26 +122,26 @@ export function evaluateNodeAttention(
   };
 
   if (crossed(input.cpuPct, thresholds.cpuPct, "over", wasHit("cpu"), PERCENT_HYSTERESIS)) {
-    hit("cpu", `CPU ${input.cpuPct.toFixed(2)}%`);
+    hit("cpu", `CPU ${formatNumber(input.cpuPct)}%`);
   }
   if (crossed(input.ramPct, thresholds.memoryPct, "over", wasHit("memory"), PERCENT_HYSTERESIS)) {
-    hit("memory", `内存 ${input.ramPct.toFixed(2)}%`);
+    hit("memory", `内存 ${formatNumber(input.ramPct)}%`);
   }
   if (crossed(input.diskPct, thresholds.diskPct, "over", wasHit("disk"), PERCENT_HYSTERESIS)) {
-    hit("disk", `磁盘 ${input.diskPct.toFixed(2)}%`);
+    hit("disk", `磁盘 ${formatNumber(input.diskPct)}%`);
   }
   if (
     input.loss != null &&
     crossed(input.loss, thresholds.lossPct, "over", wasHit("loss"), LOSS_HYSTERESIS)
   ) {
-    hit("loss", `丢包 ${input.loss.toFixed(2)}%`);
+    hit("loss", `丢包 ${formatNumber(input.loss)}%`);
   }
   if (input.trafficFraction != null) {
     const remainPct = (1 - input.trafficFraction) * 100;
     if (
       crossed(remainPct, thresholds.trafficRemainPct, "under", wasHit("traffic"), PERCENT_HYSTERESIS)
     ) {
-      hit("traffic", `剩余流量 ${Math.max(0, remainPct).toFixed(2)}%`);
+      hit("traffic", `剩余流量 ${formatNumber(Math.max(0, remainPct))}%`);
     }
   }
   if (

@@ -22,7 +22,7 @@ import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useTodayTrafficTotal } from "@/hooks/useTodayTrafficStats";
 import { PING_BAR_COUNT_COMPACT_MAX } from "./nodeCardShared";
-import { formatBytes, formatCapacityPair } from "@/utils/format";
+import { formatBytes, formatCapacityPair, formatNumber } from "@/utils/format";
 import { Flag } from "@/components/ui/Flag";
 import { OsLogo } from "@/components/ui/OsLogo";
 import { MetricBar } from "./MetricBar";
@@ -328,16 +328,16 @@ const NodeMetricSection = memo(function NodeMetricSection({
       <MetricBar
         icon={<Cpu size={13} strokeWidth={2} />}
         label="CPU"
-        valueText={node.cpuPct.toFixed(2)}
+        valueText={formatNumber(node.cpuPct)}
         unit="%"
-        detailText={`${node.load1.toFixed(2)}, ${node.load5.toFixed(2)}, ${node.load15.toFixed(2)}`}
+        detailText={`${formatNumber(node.load1)}, ${formatNumber(node.load5)}, ${formatNumber(node.load15)}`}
         fraction={node.cpuPct / 100}
         paint="var(--progress-cpu)"
       />
       <MetricBar
         icon={<MemoryStick size={13} strokeWidth={2} />}
         label="内存"
-        valueText={node.ramPct.toFixed(2)}
+        valueText={formatNumber(node.ramPct)}
         unit="%"
         detailText={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
@@ -346,7 +346,7 @@ const NodeMetricSection = memo(function NodeMetricSection({
       <MetricBar
         icon={<HardDrive size={13} strokeWidth={2} />}
         label="硬盘"
-        valueText={node.diskPct.toFixed(2)}
+        valueText={formatNumber(node.diskPct)}
         unit="%"
         detailText={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
@@ -357,7 +357,7 @@ const NodeMetricSection = memo(function NodeMetricSection({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "不限" : (traffic.fraction * 100).toFixed(2)}
+        valueText={unlimited ? "不限" : formatNumber((traffic.fraction * 100))}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
         fraction={traffic.fraction}
@@ -368,20 +368,20 @@ const NodeMetricSection = memo(function NodeMetricSection({
 }, (prev, next) =>
   // v1.0.45 性能：整段按显示值比较（2 位小数/容量文本/18 段量化），
   // node 对象每 tick 换引用不再带动四条指标重建 JSX。
-  prev.node.cpuPct.toFixed(2) === next.node.cpuPct.toFixed(2) &&
-  prev.node.load1.toFixed(2) === next.node.load1.toFixed(2) &&
-  prev.node.load5.toFixed(2) === next.node.load5.toFixed(2) &&
-  prev.node.load15.toFixed(2) === next.node.load15.toFixed(2) &&
-  prev.node.ramPct.toFixed(2) === next.node.ramPct.toFixed(2) &&
+  formatNumber(prev.node.cpuPct) === formatNumber(next.node.cpuPct) &&
+  formatNumber(prev.node.load1) === formatNumber(next.node.load1) &&
+  formatNumber(prev.node.load5) === formatNumber(next.node.load5) &&
+  formatNumber(prev.node.load15) === formatNumber(next.node.load15) &&
+  formatNumber(prev.node.ramPct) === formatNumber(next.node.ramPct) &&
   formatCapacityPair(prev.node.ramUsed, prev.node.ramTotal) ===
     formatCapacityPair(next.node.ramUsed, next.node.ramTotal) &&
-  prev.node.diskPct.toFixed(2) === next.node.diskPct.toFixed(2) &&
+  formatNumber(prev.node.diskPct) === formatNumber(next.node.diskPct) &&
   formatCapacityPair(prev.node.diskUsed, prev.node.diskTotal) ===
     formatCapacityPair(next.node.diskUsed, next.node.diskTotal) &&
   prev.traffic.unlimited === next.traffic.unlimited &&
   prev.traffic.detail === next.traffic.detail &&
   prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
-  (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
+  formatNumber((prev.traffic.fraction * 100)) === formatNumber((next.traffic.fraction * 100)));
 
 // Doraemon 定制：网速三列一段——上/下行、累计出/入、到期/本日流量，
  // 三块均可在主题设置单独显隐（showSpeedBlock/showTrafficBlock/showBillingBlock），
@@ -557,7 +557,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
             >
               {ping.lastValue != null ? (
                 <>
-                  {ping.lastValue.toFixed(2)}
+                  {formatNumber(ping.lastValue)}
                   <span className="server-health-unit">ms</span>
                 </>
               ) : (
@@ -600,7 +600,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
             <span className="server-health-value tabular" style={{ color: lossColor }}>
               {ping.loss != null ? (
                 <>
-                  {ping.loss.toFixed(2)}
+                  {formatNumber(ping.loss)}
                   <span className="server-health-unit">%</span>
                 </>
               ) : (

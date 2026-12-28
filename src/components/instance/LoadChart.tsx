@@ -34,7 +34,7 @@ import {
   fillMissingMetricPoints,
   interpolateMetricGaps,
 } from "./chartData";
-import { formatByteRateLabel, formatBytes, formatCapacityPair, formatTrafficRateLabel } from "@/utils/format";
+import { formatByteRateLabel, formatBytes, formatCapacityPair, formatNumber, formatTrafficRateLabel } from "@/utils/format";
 import { getReportedGpuLabel } from "@/utils/gpu";
 import { historyChartRangeSeconds, historyCoverageLabel } from "@/utils/historyRange";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -305,15 +305,15 @@ function formatTooltipValue(
   if (value == null || !Number.isFinite(value)) return "—";
   if (key === "netIn" || key === "netOut") return formatNetworkRate(value, networkUnit);
   if (BYTES_TOOLTIP_KEYS.has(key)) return formatBytes(value);
-  if (key === "gpuTemp") return `${value.toFixed(2)}°C`;
-  if (unit === "%") return `${value.toFixed(2)} %`;
+  if (key === "gpuTemp") return `${formatNumber(value)}°C`;
+  if (unit === "%") return `${formatNumber(value)} %`;
   if (key === "process" || key === "connections" || key === "udp") return `${Math.round(value)}`;
-  return value.toFixed(2);
+  return formatNumber(value);
 }
 
 function formatPercentAxisValue(value: number, min: number, max: number) {
   const span = Math.abs(max - min);
-  if (span < 0.5) return `${value.toFixed(2)}%`;
+  if (span < 0.5) return `${formatNumber(value)}%`;
   if (span < 5) return `${value.toFixed(1)}%`;
   return `${Math.round(value)}%`;
 }
@@ -947,8 +947,8 @@ export function LoadChart({
           title="CPU"
           value={
             isRealtime && node
-              ? `${node.cpuPct.toFixed(2)}%`
-              : `${(points[points.length - 1]?.cpu ?? 0).toFixed(2)}%`
+              ? `${formatNumber(node.cpuPct)}%`
+              : `${formatNumber((points[points.length - 1]?.cpu ?? 0))}%`
           }
           note="使用率"
           keys={CPU_KEYS}
@@ -1050,9 +1050,9 @@ export function LoadChart({
           }
           note={
             isRealtime && node
-              ? `负载 ${node.load1.toFixed(2)} | ${node.load5.toFixed(2)} | ${node.load15.toFixed(2)}`
+              ? `负载 ${formatNumber(node.load1)} | ${formatNumber(node.load5)} | ${formatNumber(node.load15)}`
               : data?.records.length
-                ? `负载 ${(data.records[data.records.length - 1]?.load ?? 0).toFixed(2)}`
+                ? `负载 ${formatNumber((data.records[data.records.length - 1]?.load ?? 0))}`
                 : "—"
           }
           keys={PROCESS_KEYS}

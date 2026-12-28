@@ -1,4 +1,5 @@
 import type { HomeNodeSummary } from "@/services/wsStore";
+import { formatNumber } from "./format";
 
 export interface HomeResourceOverview {
   onlineNodes: number;
@@ -30,8 +31,8 @@ export interface HomeResourceCapacityParts {
 }
 
 function formatCapacityAmount(value: number): string {
-  // Doraemon 定制 v1.0.26：容量数值统一小数点后 2 位。
-  return value.toFixed(2);
+  // Doraemon 定制：容量数值整数去小数点、非整数 2 位。
+  return formatNumber(value);
 }
 
 /** 使用总容量选定唯一单位，让 current / total 的模板宽度和单位在实时更新时保持稳定。 */

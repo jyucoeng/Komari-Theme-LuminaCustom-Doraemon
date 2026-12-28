@@ -99,7 +99,7 @@ describe("list network column stays one row tall", () => {
     // v1.0.59：非 dense（大卡/小视图/mini）始终显示丢包，含 0.00%；
     // dense 列表仍不渲染丢包列。
     expect(pingTabs).toMatch(/\{!dense && \(/);
-    expect(pingTabs).toContain('lossValid ? loss.toFixed(2) : "--"');
+    expect(pingTabs).toContain('lossValid ? formatNumber(loss) : "--"');
     expect(pingTabs).not.toMatch(/!dense && hasLoss/);
     expect(pingTabs).toContain('data-loss={lossState}');
     expect(listCss).toContain('.node-list-latency .ping-task-tab[data-loss="high"]');

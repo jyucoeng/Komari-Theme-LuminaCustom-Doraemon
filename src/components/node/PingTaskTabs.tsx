@@ -7,10 +7,11 @@ import type { NodePingSeries } from "@/hooks/useNodeCardModel";
 // 里的丢包百分比文字与丢包柱子。
 import { latencyBarColor, type LatencyBarStop } from "@/utils/metricTone";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { formatNumber } from "@/utils/format";
 
 // 「真的在丢包」的判定阈值:只用于列表 dense 模式(无延迟样本时改显丢包)
-// 和 data-loss 状态分类。大卡/小视图/mini 胶囊始终显示丢包数值,含 0.00%
-// (v1.0.59:此前 <0.05% 不渲染,用户以为丢包率缺失)。
+// 和 data-loss 状态分类。大卡/小视图/mini 胶囊始终显示丢包数值,含 0%
+// (v1.0.59:此前 <0.05% 不渲染,用户以为丢包率缺失;v1.0.60 整数去小数点)。
 const LOSS_TEXT_THRESHOLD = 0.05;
 
 export function densePingValue(
@@ -19,10 +20,10 @@ export function densePingValue(
 ): { text: string; asLoss: boolean } {
   const hasLoss = loss != null && Number.isFinite(loss) && loss >= LOSS_TEXT_THRESHOLD;
   if (lastValue == null && hasLoss && loss != null) {
-    return { text: `${loss.toFixed(2)}%`, asLoss: true };
+    return { text: `${formatNumber(loss)}%`, asLoss: true };
   }
   return {
-    text: lastValue != null ? lastValue.toFixed(2) : "--",
+    text: lastValue != null ? formatNumber(lastValue) : "--",
     asLoss: false,
   };
 }
@@ -48,15 +49,15 @@ export function pingTaskStripColor(
 // 三个任务的当前延迟同时可见,点击某个标签把下方的延迟/丢包柱状图切换到该任务。
 //
 // 每个标签底部常驻一条延迟色条(与下方延迟柱子同色,v1.0.49 起统一口径,
-// 不再按丢包着色)。大卡/小视图/mini 始终在延迟后显示丢包百分比,含 0.00%,
+// 不再按丢包着色)。大卡/小视图/mini 始终在延迟后显示丢包百分比,含 0%,
 // 无数据显 --%(不编造 0);列表 dense 不占列,见下方 dense 说明。
 //
 // 只在 pingSeries.length > 1 时渲染:单任务卡片的视觉与改动前完全一致。
 // dense is the list layout: loss percent does not take a column (the bar and
 // data-loss stay). A missing latency sample shows the loss percent instead
-// of "--ms 100.00%", which was widening every chip.
+// of "--ms 100%", which was widening every chip.
 // v1.0.44 性能：按显示值 memo——pingSeries 每 tick 都是新数组/新对象，
-// 但延迟/丢包显示值（2 位小数）没变时跳过整行胶囊重渲染。
+// 但延迟/丢包原始值没变时跳过整行胶囊重渲染。
 // onSelect 各调用方均为 setState 派生稳定引用，不参与比较。
 function pingTaskTabsPropsEqual(
   prev: Parameters<typeof PingTaskTabsInner>[0],
@@ -137,7 +138,7 @@ function PingTaskTabsInner({
         const valueText = dense
           ? denseValue.text
           : lastValue != null
-            ? lastValue.toFixed(2)
+            ? formatNumber(lastValue)
             : "--";
         const valueColor = showLossAsValue
           ? entry.lossColor
@@ -145,7 +146,7 @@ function PingTaskTabsInner({
             ? entry.latencyColor
             : undefined;
         const lossText =
-          loss == null || !Number.isFinite(loss) || loss < 0 ? "无数据" : `${loss.toFixed(2)}%`;
+          loss == null || !Number.isFinite(loss) || loss < 0 ? "无数据" : `${formatNumber(loss)}%`;
         const summary = `${entry.label}，延迟 ${
           lastValue != null ? `${valueText} 毫秒` : "无样本"
         }，丢包 ${lossText}`;
@@ -189,7 +190,7 @@ function PingTaskTabsInner({
                 className="ping-task-tab-loss tabular"
                 style={lossValid ? { color: entry.lossColor } : undefined}
               >
-                {lossValid ? loss.toFixed(2) : "--"}
+                {lossValid ? formatNumber(loss) : "--"}
                 <small>%</small>
               </span>
             )}

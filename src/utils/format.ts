@@ -23,6 +23,16 @@ export function trimFixed(value: number, digits: number): string {
     .replace(/(\.\d*?[1-9])0+$/, "$1");
 }
 
+// Doraemon 定制 v1.0.60：所有数值整数不带小数点
+// （350 ms、0%、100%、5 GB、0 KB/s），非整数保留 2 位（184.50 ms、1.64%）。
+// 按四舍五入后的显示值判定：350.004→350，350.006→350.01，99.996→100。
+// 全站数值显示统一走这里（字节/速率/百分比/延迟/丢包等）。
+export function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) return "--";
+  const rounded = Number(value.toFixed(2));
+  return Number.isInteger(rounded) ? String(rounded) : value.toFixed(2);
+}
+
 export function joinDisplayParts(parts: Array<string | null | undefined>) {
   return parts
     .map((part) => part?.trim())
@@ -30,10 +40,9 @@ export function joinDisplayParts(parts: Array<string | null | undefined>) {
     .join(" · ");
 }
 
-// Doraemon 定制 v1.0.26：所有数值统一保留小数点后 2 位，字节量也不例外
-// （751.80 GB、1.47 TB），尾随零不裁剪，全站位数整齐。
+// Doraemon 定制：字节量整数去小数点、非整数 2 位（5 GB、751.80 GB、1.47 TB）。
 export function formatBytes(n: number | undefined | null): string {
-  if (!n || n < 0 || !Number.isFinite(n)) return "0.00 B";
+  if (!n || n < 0 || !Number.isFinite(n)) return "0 B";
   let idx = 0;
   let v = n;
   while (v >= 1024 && idx < UNITS.length - 1) {
@@ -46,7 +55,7 @@ export function formatBytes(n: number | undefined | null): string {
     v /= 1024;
     idx += 1;
   }
-  return `${v.toFixed(2)} ${UNITS[idx]}`;
+  return `${formatNumber(v)} ${UNITS[idx]}`;
 }
 
 // v1.0.5：内存/硬盘无数据（总量 0，离线/未上报）显示「--」，不显示 0 B/0 B。
@@ -59,14 +68,14 @@ export function formatCapacityPair(
 }
 
 function formatRateValue(value: number): string {
-  // Doraemon 定制 v1.0.26：比特速率同样统一小数点后 2 位。
-  return value.toFixed(2);
+  // Doraemon 定制：比特速率整数去小数点、非整数 2 位。
+  return formatNumber(value);
 }
 
 export function formatTrafficRate(bytesPerSec: number | undefined | null): TrafficRateDisplay {
   if (!bytesPerSec || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) {
     return {
-      value: "0.00",
+      value: "0",
       unit: "bps",
     };
   }
@@ -82,7 +91,7 @@ export function formatTrafficRate(bytesPerSec: number | undefined | null): Traff
   }
 
   return {
-    value: bitsPerSec.toFixed(2),
+    value: formatNumber(bitsPerSec),
     unit: "bps",
   };
 }
@@ -109,8 +118,8 @@ export function formatByteRateLabel(bytesPerSec: number | undefined | null): str
   return `${value} ${unit}`;
 }
 
-// Doraemon 定制 v1.0.26：总览专用别名，与全站 formatBytes 同为小数点后
-// 2 位；保留独立名字方便总览处一眼看出统一口径。
+// Doraemon 定制：总览专用别名，与全站 formatBytes 同口径（整数去小数点）；
+// 保留独立名字方便总览处一眼看出统一口径。
 export function formatOverviewBytes(n: number | undefined | null): string {
   return formatBytes(n);
 }

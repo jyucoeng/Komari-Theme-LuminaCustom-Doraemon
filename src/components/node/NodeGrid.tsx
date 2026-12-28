@@ -35,8 +35,9 @@ import { usePublicConfig } from "@/hooks/usePublicConfig";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useViewMode } from "@/hooks/useViewMode";
-// Doraemon 定制 v1.0.26：总览数值统一保留小数点后 2 位，用总览专用格式化。
+// Doraemon 定制：总览数值整数去小数点、非整数 2 位，用总览专用格式化。
 import {
+  formatNumber,
   formatOverviewBytes,
   formatOverviewByteRate,
   formatOverviewByteRateLabel,
@@ -689,7 +690,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
       // Doraemon 定制：免费/付费数字加单位「台」，电脑手机都这样，不再显示 /总数。
       "台",
       overview.totalNodes > 0
-        ? `占总数 ${((overview.freeCount / overview.totalNodes) * 100).toFixed(2)}%`
+        ? `占总数 ${formatNumber(((overview.freeCount / overview.totalNodes) * 100))}%`
         : "占总数 —",
     ),
     paidNodes: simpleCard(
@@ -697,7 +698,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
       String(overview.paidCount),
       "台",
       overview.totalNodes > 0
-        ? `占总数 ${((overview.paidCount / overview.totalNodes) * 100).toFixed(2)}%`
+        ? `占总数 ${formatNumber(((overview.paidCount / overview.totalNodes) * 100))}%`
         : "占总数 —",
     ),
     // Doraemon 定制 v1.0.50：候选参数卡（后台开关默认关，数值 2 位小数口径不变）。
@@ -706,7 +707,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
       String(overview.offlineNodes),
       "台",
       overview.totalNodes > 0
-        ? `占总数 ${((overview.offlineNodes / overview.totalNodes) * 100).toFixed(2)}%`
+        ? `占总数 ${formatNumber(((overview.offlineNodes / overview.totalNodes) * 100))}%`
         : "占总数 —",
     ),
     regions: simpleCard("regions", String(overview.regionCount), "个", `共 ${overview.totalNodes} 台节点`),
@@ -717,9 +718,9 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
       "",
       `TCP ${overview.connectionsTcp} · UDP ${overview.connectionsUdp}`,
     ),
-    avgCpu: simpleCard("avgCpu", overview.avgCpuPct.toFixed(2), "%", `${overview.onlineNodes} 台在线均值`),
-    avgRam: simpleCard("avgRam", overview.avgRamPct.toFixed(2), "%", `${overview.onlineNodes} 台在线均值`),
-    avgDisk: simpleCard("avgDisk", overview.avgDiskPct.toFixed(2), "%", `${overview.onlineNodes} 台在线均值`),
+    avgCpu: simpleCard("avgCpu", formatNumber(overview.avgCpuPct), "%", `${overview.onlineNodes} 台在线均值`),
+    avgRam: simpleCard("avgRam", formatNumber(overview.avgRamPct), "%", `${overview.onlineNodes} 台在线均值`),
+    avgDisk: simpleCard("avgDisk", formatNumber(overview.avgDiskPct), "%", `${overview.onlineNodes} 台在线均值`),
     totalRam: simpleCard(
       "totalRam",
       formatOverviewBytes(overview.ramTotal).split(" ")[0],
@@ -779,9 +780,9 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
     a.paidCount === b.paidCount &&
     a.regionCount === b.regionCount && a.groupCount === b.groupCount &&
     a.connectionsTcp === b.connectionsTcp && a.connectionsUdp === b.connectionsUdp &&
-    a.avgCpuPct.toFixed(2) === b.avgCpuPct.toFixed(2) &&
-    a.avgRamPct.toFixed(2) === b.avgRamPct.toFixed(2) &&
-    a.avgDiskPct.toFixed(2) === b.avgDiskPct.toFixed(2) &&
+    formatNumber(a.avgCpuPct) === formatNumber(b.avgCpuPct) &&
+    formatNumber(a.avgRamPct) === formatNumber(b.avgRamPct) &&
+    formatNumber(a.avgDiskPct) === formatNumber(b.avgDiskPct) &&
     formatOverviewBytes(a.ramTotal) === formatOverviewBytes(b.ramTotal) &&
     formatOverviewBytes(a.ramUsed) === formatOverviewBytes(b.ramUsed) &&
     formatOverviewBytes(a.diskTotal) === formatOverviewBytes(b.diskTotal) &&

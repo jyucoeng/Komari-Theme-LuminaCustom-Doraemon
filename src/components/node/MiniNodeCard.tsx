@@ -47,7 +47,7 @@ import {
   pingSeriesDisplayEqual,
 } from "./nodeCardShared";
 import { formatPingHourStatsTitle } from "./pingBucketText";
-import { formatBytes, formatCapacityPair, type ByteRateDisplay } from "@/utils/format";
+import { formatBytes, formatCapacityPair, formatNumber, type ByteRateDisplay } from "@/utils/format";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/komari";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
@@ -273,16 +273,16 @@ const MiniVitals = memo(function MiniVitals({
       <MiniMetricBar
         icon={<Cpu size={12} strokeWidth={2} />}
         label="CPU"
-        valueText={node.cpuPct.toFixed(2)}
+        valueText={formatNumber(node.cpuPct)}
         unit="%"
-        detailText={`${node.load1.toFixed(2)}, ${node.load5.toFixed(2)}, ${node.load15.toFixed(2)}`}
+        detailText={`${formatNumber(node.load1)}, ${formatNumber(node.load5)}, ${formatNumber(node.load15)}`}
         fraction={node.cpuPct / 100}
         paint="var(--progress-cpu)"
       />
       <MiniMetricBar
         icon={<MemoryStick size={12} strokeWidth={2} />}
         label="内存"
-        valueText={node.ramPct.toFixed(2)}
+        valueText={formatNumber(node.ramPct)}
         unit="%"
         detailText={formatCapacityPair(node.ramUsed, node.ramTotal)}
         fraction={node.ramPct / 100}
@@ -291,7 +291,7 @@ const MiniVitals = memo(function MiniVitals({
       <MiniMetricBar
         icon={<HardDrive size={12} strokeWidth={2} />}
         label="硬盘"
-        valueText={node.diskPct.toFixed(2)}
+        valueText={formatNumber(node.diskPct)}
         unit="%"
         detailText={formatCapacityPair(node.diskUsed, node.diskTotal)}
         fraction={node.diskPct / 100}
@@ -302,7 +302,7 @@ const MiniVitals = memo(function MiniVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "不限" : (traffic.fraction * 100).toFixed(2)}
+        valueText={unlimited ? "不限" : formatNumber((traffic.fraction * 100))}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
         fraction={traffic.fraction}
@@ -312,18 +312,18 @@ const MiniVitals = memo(function MiniVitals({
   );
 }, (prev, next) =>
   // v1.0.45 性能：整段按显示值比较，node 每 tick 换引用不带动四条重建。
-  prev.node.cpuPct.toFixed(2) === next.node.cpuPct.toFixed(2) &&
-  prev.node.load1.toFixed(2) === next.node.load1.toFixed(2) &&
-  prev.node.load5.toFixed(2) === next.node.load5.toFixed(2) &&
-  prev.node.load15.toFixed(2) === next.node.load15.toFixed(2) &&
-  prev.node.ramPct.toFixed(2) === next.node.ramPct.toFixed(2) &&
+  formatNumber(prev.node.cpuPct) === formatNumber(next.node.cpuPct) &&
+  formatNumber(prev.node.load1) === formatNumber(next.node.load1) &&
+  formatNumber(prev.node.load5) === formatNumber(next.node.load5) &&
+  formatNumber(prev.node.load15) === formatNumber(next.node.load15) &&
+  formatNumber(prev.node.ramPct) === formatNumber(next.node.ramPct) &&
   formatCapacityPair(prev.node.ramUsed, prev.node.ramTotal) === formatCapacityPair(next.node.ramUsed, next.node.ramTotal) &&
-  prev.node.diskPct.toFixed(2) === next.node.diskPct.toFixed(2) &&
+  formatNumber(prev.node.diskPct) === formatNumber(next.node.diskPct) &&
   formatCapacityPair(prev.node.diskUsed, prev.node.diskTotal) === formatCapacityPair(next.node.diskUsed, next.node.diskTotal) &&
   prev.traffic.unlimited === next.traffic.unlimited &&
   prev.traffic.detail === next.traffic.detail &&
   prev.traffic.typeShortLabel === next.traffic.typeShortLabel &&
-  (prev.traffic.fraction * 100).toFixed(2) === (next.traffic.fraction * 100).toFixed(2));
+  formatNumber((prev.traffic.fraction * 100)) === formatNumber((next.traffic.fraction * 100)));
 
 function MiniFlowRow({
   icon,
@@ -568,7 +568,7 @@ const MiniHealth = memo(function MiniHealth({
       {hasHomepagePingBinding && pingSeries.length > 1 && (
         <div className="mini-node-ping-tabs">
           {/* mini 卡宽放不下「运营商+延迟+丢包%」三段，dense 只显延迟、
-              丢包走底部色条（超时显 100.00%），与列表视图一致。 */}
+              丢包常显（含 0%），与大卡/小视图一致。 */}
           <PingTaskTabs
             view="mini"
             series={pingSeries}
@@ -592,7 +592,7 @@ const MiniHealth = memo(function MiniHealth({
             >
               {ping.lastValue != null ? (
                 <>
-                  <AnimatedValue text={ping.lastValue.toFixed(2)} />
+                  <AnimatedValue text={formatNumber(ping.lastValue)} />
                   <small>ms</small>
                 </>
               ) : (
@@ -611,7 +611,7 @@ const MiniHealth = memo(function MiniHealth({
             <strong className="mini-node-health-value tabular" style={{ color: lossColor }}>
               {ping.loss != null ? (
                 <>
-                  <AnimatedValue text={ping.loss.toFixed(2)} />
+                  <AnimatedValue text={formatNumber(ping.loss)} />
                   <small>%</small>
                 </>
               ) : (
