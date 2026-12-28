@@ -198,23 +198,38 @@ function resolveExpireTone(days: number | null | undefined): ExpireTone {
 export function formatExpireDays(
   iso: string | null | undefined,
   now = Date.now(),
-): { value: string; unit: string; tone: ExpireTone } {
+): { value: string; unit: string; tone: ExpireTone; title: string } {
   const days = getExpireDaysRemaining(iso, now);
   const tone = resolveExpireTone(days);
-  if (days == null) return { value: "—", unit: "", tone };
-  if (tone === "long") return { value: "长期", unit: "", tone };
+  // Doraemon 定制 v1.0.61：到期块悬停显示到期日期 + 具体剩余天数
+  // （卡面「6年17天」这类折算写法看不出总天数）。边界与卡面口径一致。
+  const ts = resolveExpireTimestamp(iso);
+  const dateText =
+    ts == null
+      ? null
+      : `${new Date(ts).getFullYear()}-${String(new Date(ts).getMonth() + 1).padStart(2, "0")}-${String(new Date(ts).getDate()).padStart(2, "0")}`;
+  const title =
+    days == null || dateText == null
+      ? "无到期日"
+      : days > 0
+        ? `到期 ${dateText} · 剩余 ${days} 天`
+        : days === 0
+          ? `到期 ${dateText} · 今天到期`
+          : `到期 ${dateText} · 已过期 ${-days} 天`;
+  if (days == null) return { value: "—", unit: "", tone, title };
+  if (tone === "long") return { value: "长期", unit: "", tone, title };
   // v1.0.5：超 365 天折算「X年Y天」，不再显示四位天数。
   if (days > 365) {
     const years = Math.floor(days / 365);
     const rest = days % 365;
     return rest > 0
-      ? { value: `${years}年${rest}`, unit: "天", tone }
-      : { value: `${years}`, unit: "年", tone };
+      ? { value: `${years}年${rest}`, unit: "天", tone, title }
+      : { value: `${years}`, unit: "年", tone, title };
   }
-  if (tone === "ok" || tone === "warn") return { value: days.toString(), unit: "天", tone };
-  if (days > 0) return { value: days.toString(), unit: "天", tone };
-  if (days === 0) return { value: "今日", unit: "", tone };
-  return { value: "已过期", unit: "", tone };
+  if (tone === "ok" || tone === "warn") return { value: days.toString(), unit: "天", tone, title };
+  if (days > 0) return { value: days.toString(), unit: "天", tone, title };
+  if (days === 0) return { value: "今日", unit: "", tone, title };
+  return { value: "已过期", unit: "", tone, title };
 }
 
 function inferPlainTagColor(label: string): string {

@@ -591,7 +591,7 @@ function renderDynamicCell(
 
     case "life":
       return (
-        <div key={colId} className="node-list-cell col-life node-list-stack">
+        <div key={colId} className="node-list-cell col-life node-list-stack" title={expire.title}>
           <StackLine value={uptime.value} unit={uptime.unit} color="var(--progress-cpu)" />
           <StackLine value={expire.value} unit={expire.unit} color={expireColor} />
         </div>
@@ -1183,7 +1183,7 @@ function renderDynamicCell(
         <div
           key={colId}
           className={clsx("node-list-cell", alignClass)}
-          title={node.expired_at ? formatShortDate(node.expired_at) : undefined}
+          title={expire.title}
         >
           <StackLine value={expire.value} unit={expire.unit} color={expireColor} />
         </div>

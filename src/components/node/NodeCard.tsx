@@ -400,7 +400,7 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
   node: NodeCardNode;
   upRate: ByteRateDisplay;
   downRate: ByteRateDisplay;
-  expire: DisplayStat;
+  expire: DisplayStat & { title: string };
   expireColor: string;
 }) {
   // 本日流量合计来自首页批量查询 context（与详情页同口径），无采样/加载中占位。
@@ -456,7 +456,7 @@ const NodeSpeedSection = memo(function NodeSpeedSection({
       <div className="server-speed-col server-speed-total">
         {/* Doraemon 定制：到期/本日文字紧贴左边图标，数字顶到右边
             （手机到期块跨整行时不再整串挤在一边），与 mini/小视图一致。 */}
-        <span className="server-billing-row">
+        <span className="server-billing-row" title={expire.title}>
           <span className="server-billing-label">
             <Calendar size={12} strokeWidth={2} /> 到期
           </span>

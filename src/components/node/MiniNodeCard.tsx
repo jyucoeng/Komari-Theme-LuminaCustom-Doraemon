@@ -376,7 +376,7 @@ const MiniFlow = memo(function MiniFlow({
   node: MiniNode;
   upRate: ByteRateDisplay;
   downRate: ByteRateDisplay;
-  expire: { value: string; unit: string };
+  expire: { value: string; unit: string; title: string };
   expireColor: string;
 }) {
   // 本日流量合计来自首页批量查询 context（与详情页同口径），无采样/加载中占位。
@@ -439,7 +439,7 @@ const MiniFlow = memo(function MiniFlow({
             label="到期"
             value={`${expire.value}${expire.unit}`}
             color={expireColor}
-            title="到期"
+            title={expire.title}
           />
           <MiniFlowRow
             icon={<CalendarClock size={11} strokeWidth={2} />}

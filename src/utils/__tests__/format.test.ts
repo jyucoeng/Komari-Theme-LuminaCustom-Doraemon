@@ -147,7 +147,7 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
   it("returns null for missing / unparseable input", () => {
     expect(getExpireDaysRemaining(null)).toBeNull();
     expect(getExpireDaysRemaining("not-a-date")).toBeNull();
-    expect(formatExpireDays(null)).toEqual({ value: "—", unit: "", tone: "none" });
+    expect(formatExpireDays(null)).toMatchObject({ value: "—", unit: "", tone: "none" });
   });
 
   it("treats Komari 'no expiry' sentinels as no-expiry, not as 已过期", () => {
@@ -155,7 +155,7 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
     // 把永不过期的节点显示成"已过期"
     for (const sentinel of ["0001-01-01T00:00:00Z", "0", "-1", ""]) {
       expect(getExpireDaysRemaining(sentinel)).toBeNull();
-      expect(formatExpireDays(sentinel)).toEqual({ value: "—", unit: "", tone: "none" });
+      expect(formatExpireDays(sentinel)).toMatchObject({ value: "—", unit: "", tone: "none" });
     }
   });
 
@@ -171,27 +171,34 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
   });
 
   it("maps day buckets to tones", () => {
-    expect(formatExpireDays(inDays(60))).toEqual({ value: "60", unit: "天", tone: "ok" });
-    expect(formatExpireDays(inDays(15))).toEqual({ value: "15", unit: "天", tone: "warn" });
-    expect(formatExpireDays(inDays(3))).toEqual({ value: "3", unit: "天", tone: "critical" });
+    expect(formatExpireDays(inDays(60))).toMatchObject({ value: "60", unit: "天", tone: "ok" });
+    expect(formatExpireDays(inDays(15))).toMatchObject({ value: "15", unit: "天", tone: "warn" });
+    expect(formatExpireDays(inDays(3))).toMatchObject({ value: "3", unit: "天", tone: "critical" });
   });
 
   it("v1.0.5 超 365 天折算年天、无数据容量显示 --", () => {
-    expect(formatExpireDays(inDays(800))).toEqual({ value: "2年70", unit: "天", tone: "ok" });
-    expect(formatExpireDays(inDays(730))).toEqual({ value: "2", unit: "年", tone: "ok" });
+    expect(formatExpireDays(inDays(800))).toMatchObject({ value: "2年70", unit: "天", tone: "ok" });
+    expect(formatExpireDays(inDays(730))).toMatchObject({ value: "2", unit: "年", tone: "ok" });
     expect(formatCapacityPair(0, 0)).toBe("--");
     expect(formatCapacityPair(GB, 2 * GB)).toBe("1 GB / 2 GB");
   });
 
+  it("title 显示到期日期 + 具体剩余天数（v1.0.61）", () => {
+    expect(formatExpireDays(inDays(2207)).title).toMatch(/^到期 \d{4}-\d{2}-\d{2} · 剩余 2207 天$/);
+    expect(formatExpireDays(inDays(64)).title).toMatch(/· 剩余 64 天$/);
+    expect(formatExpireDays(null).title).toBe("无到期日");
+    expect(formatExpireDays(inDays(-3)).title).toMatch(/· 已过期 3 天$/);
+  });
+
   it("treats >100y as a long-term purchase", () => {
-    expect(formatExpireDays(inDays(40_000))).toEqual({ value: "长期", unit: "", tone: "long" });
+    expect(formatExpireDays(inDays(40_000))).toMatchObject({ value: "长期", unit: "", tone: "long" });
   });
 
   it("handles the today / expired boundary", () => {
     // 未来约 1 小时会向下取整成剩余 0 天
-    expect(formatExpireDays(inDays(0, 1))).toEqual({ value: "今日", unit: "", tone: "critical" });
+    expect(formatExpireDays(inDays(0, 1))).toMatchObject({ value: "今日", unit: "", tone: "critical" });
     // 已是过去时间
-    expect(formatExpireDays(inDays(-2))).toEqual({ value: "已过期", unit: "", tone: "critical" });
+    expect(formatExpireDays(inDays(-2))).toMatchObject({ value: "已过期", unit: "", tone: "critical" });
   });
 });
 

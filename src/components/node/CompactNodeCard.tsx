@@ -62,7 +62,7 @@ import type { NodeHistory } from "@/utils/nodeHistory";
 
 type CompactNode = NodeInfo & NodeMetrics;
 type CompactTag = { label: string; color: string };
-type CompactExpire = { value: string; unit: string };
+type CompactExpire = { value: string; unit: string; title: string };
 
 const CompactGauge = memo(function CompactGauge({
   icon,
@@ -616,6 +616,7 @@ const CompactNodeInfoStrip = memo(function CompactNodeInfoStrip({
           <CompactInfoRow
             icon={<Calendar size={12} strokeWidth={2} />}
             label="到期"
+            title={expire.title}
             value={`${expire.value}${expire.unit}`}
             color={expireColor}
           />
