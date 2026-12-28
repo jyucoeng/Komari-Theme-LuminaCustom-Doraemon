@@ -41,8 +41,7 @@ import { resolveOsInfo } from "@/components/ui/OsLogo";
 import { hasPingSeriesData } from "@/utils/pingMetrics";
 import { resolveOfflineSince } from "@/components/node/OfflineOverlay";
 import {
-  classifyPingCarrier,
-  PING_CARRIER_LABELS,
+  pingCarrierLabel,
   selectDisplayPingItems,
 } from "@/utils/pingTasks";
 import { isIpv4Blocked } from "@/utils/ipv4Blocked";
@@ -176,7 +175,7 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
     const multi = visible.length > 1;
 
     return visible.map(({ item, source }) => {
-      const carrier = classifyPingCarrier(item.taskName, item.taskTarget);
+      const carrierLabel = pingCarrierLabel(item.taskName, item.taskTarget);
       const buckets = cachedBuckets(source, pingBucketCount);
       // v1.0.5：窗口内无样本时后端可能给 loss=100，不能当真丢包显示，
       // 置空走「-- 无样本」；有样本全失败仍是真 100%。
@@ -185,7 +184,7 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
       return {
         taskId: item.taskId,
         label: multi
-          ? (carrier ? PING_CARRIER_LABELS[carrier] : (item.taskName ?? `任务 #${item.taskId ?? "-"}`))
+          ? (carrierLabel ?? (item.taskName ?? `任务 #${item.taskId ?? "-"}`))
           : "",
         ping,
         buckets,

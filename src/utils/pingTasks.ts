@@ -85,6 +85,26 @@ export function classifyPingCarrier(
   return null;
 }
 
+/** v1.0.65：任务名/目标含 v6 即 IPv6 任务（与 IPv4 被墙判定同口径）。 */
+export function isPingIpv6Task(name: string | undefined, target?: string): boolean {
+  return /v6/i.test(`${name ?? ""} ${target ?? ""}`);
+}
+
+/**
+ * v1.0.65：三网胶囊标签区分 v6——v6 任务显示「电信v6/联通v6/移动v6」，
+ * v4 保持「电信/联通/移动」；识别不了运营商返回 null（调用方用任务原名）。
+ */
+export function pingCarrierLabel(
+  name: string | undefined,
+  target?: string,
+): string | null {
+  const carrier = classifyPingCarrier(name, target);
+  if (!carrier) return null;
+  return isPingIpv6Task(name, target)
+    ? `${PING_CARRIER_LABELS[carrier]}v6`
+    : PING_CARRIER_LABELS[carrier];
+}
+
 /** 一条序列的「有效程度」：有延迟样本 > 有数据但全丢 > 空壳。 */
 function pingItemScore(item: PingOverviewItem): number {
   let score = 0;

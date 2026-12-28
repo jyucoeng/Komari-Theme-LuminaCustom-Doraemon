@@ -1,5 +1,5 @@
 import type { PingOverviewItem } from "@/types/komari";
-import { classifyPingCarrier } from "@/utils/pingTasks";
+import { classifyPingCarrier, isPingIpv6Task } from "@/utils/pingTasks";
 import { resolvePingSampleCounts } from "@/utils/pingMetrics";
 
 // Doraemon 定制：IPv4 被墙识别。纯靠首页已加载的 ping overview 候选
@@ -27,7 +27,7 @@ type PingItemLike = Pick<
 >;
 
 function isIpv6Task(item: PingItemLike): boolean {
-  return /v6/i.test(`${item.taskName ?? ""} ${item.taskTarget ?? ""}`);
+  return isPingIpv6Task(item.taskName, item.taskTarget);
 }
 
 function sampleCounts(item: PingItemLike): { total: number; valid: number } {

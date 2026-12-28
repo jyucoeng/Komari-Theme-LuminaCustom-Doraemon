@@ -96,18 +96,19 @@
    长数值「电信 310.00ms 21.67%」在等宽三列里不换行不截断；
    宽卡封顶原字号，窄卡自动收小。内边距同步收窄。
    v1.0.59：丢包数值常显（含 0.00%），系数/下限再收一档，
-   mini 窄卡（行宽约 234px、单胶囊约 75px）也不溢出。 */
+   mini 窄卡（行宽约 234px、单胶囊约 75px）也不溢出。
+   v1.0.65：v6 标签多 2 字符（电信v6），系数再收一档防窄卡溢出。 */
 :root .ping-task-tab {
-  font-size: clamp(7.8px, 2.4cqw, 10.5px);
+  font-size: clamp(7.4px, 2.25cqw, 10.5px);
   padding-inline: clamp(2px, 1.2cqw, 6px);
   color: var(--text-secondary);
 }
 :root .ping-task-tabs[data-size="small"] .ping-task-tab {
-  font-size: clamp(6.8px, 2.3cqw, 9.5px);
+  font-size: clamp(6.5px, 2.15cqw, 9.5px);
 }
 /* dense（列表）只显延迟一段，字号可放大一档。 */
 :root .ping-task-tabs[data-dense] .ping-task-tab {
-  font-size: clamp(8px, 3.15cqw, 10.5px);
+  font-size: clamp(8px, 2.95cqw, 10.5px);
 }
 /* 窄胶囊行藏选中圆点省 11px（选中态毛玻璃底仍可辨），数值优先。 */
 @container (max-width: 440px) {

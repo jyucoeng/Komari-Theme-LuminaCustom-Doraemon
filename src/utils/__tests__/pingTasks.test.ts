@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   classifyPingCarrier,
+  isPingIpv6Task,
   MAX_CANDIDATE_PING_TASKS,
+  pingCarrierLabel,
   resolvePublicPingTaskIds,
   selectDisplayPingItems,
 } from "@/utils/pingTasks";
@@ -109,5 +111,25 @@ describe("carrier classification and display selection", () => {
       item({ taskId: 4, taskName: "gx-ct", taskType: "tcp", loss: 100 }),
     ]);
     expect(selected).toHaveLength(1);
+  });
+});
+
+describe("pingCarrierLabel v6 区分 (v1.0.65)", () => {
+  it("v4 任务保持电信/联通/移动", () => {
+    expect(pingCarrierLabel("电信")).toBe("电信");
+    expect(pingCarrierLabel("联通")).toBe("联通");
+    expect(pingCarrierLabel("移动")).toBe("移动");
+    expect(pingCarrierLabel("电信TCP", "gx-ct-v4.ip.zstaticcdn.com:443")).toBe("电信");
+  });
+  it("v6 任务显示电信v6/联通v6/移动v6", () => {
+    expect(pingCarrierLabel("电信v6")).toBe("电信v6");
+    expect(pingCarrierLabel("联通v6")).toBe("联通v6");
+    expect(pingCarrierLabel("移动v6")).toBe("移动v6");
+    expect(pingCarrierLabel("电信", "gx-ct-v6.example.com:443")).toBe("电信v6");
+    expect(isPingIpv6Task("移动V6")).toBe(true);
+    expect(isPingIpv6Task("移动")).toBe(false);
+  });
+  it("识别不了运营商返回 null", () => {
+    expect(pingCarrierLabel("自定义任务v6")).toBeNull();
   });
 });
