@@ -774,3 +774,10 @@
   line-height: 1;
   vertical-align: -0.08em;
 }
+
+/* v1.0.70：「GB / ∞」∞ 放大后贴着 /，补左间距约 3px
+   （0.18em 按放大后字号算），与「GB / 数字」间距一致；
+   百分比位单独 ∞ 无此类，不受影响。 */
+.unlimited-symbol--after-slash {
+  margin-left: 0.18em;
+}

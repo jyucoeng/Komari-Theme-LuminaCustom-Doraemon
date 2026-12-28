@@ -243,6 +243,20 @@ describe("v1.0.69 ∞ 字号再放大", () => {
   });
 });
 
+describe("v1.0.70 / 与 ∞ 间距", () => {
+  it("after-slash 补左间距，单独 ∞ 不加", () => {
+    const at = auditCss.indexOf(".unlimited-symbol--after-slash {");
+    expect(at).toBeGreaterThan(0);
+    const block = auditCss.slice(at, auditCss.indexOf("}", at));
+    expect(block).toContain("margin-left: 0.18em");
+    const symbolSource = readFileSync(
+      new URL("../../components/node/UnlimitedSymbol.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(symbolSource).toContain('trimEnd().endsWith("/")');
+  });
+});
+
 describe("v1.0.67 OS 图标与国旗同高", () => {
   it("大卡国旗20/OS20、小15/15、mini14/14、列表国旗14/OS14", () => {
     const listSource = readFileSync(
