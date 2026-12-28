@@ -97,14 +97,24 @@
    宽卡封顶原字号，窄卡自动收小。内边距同步收窄。
    v1.0.59：丢包数值常显（含 0.00%），系数/下限再收一档，
    mini 窄卡（行宽约 234px、单胶囊约 75px）也不溢出。
-   v1.0.65：v6 标签多 2 字符（电信v6），系数再收一档防窄卡溢出。 */
+   v1.0.65：v6 标签多 2 字符（电信v6），系数再收一档防窄卡溢出。
+   v1.0.68：胶囊偏扁、字偏小——字号提一档：大卡系数 2.25→2.6cqw、
+   上限 10.5→12px；小/mini 系数 2.15→2.5cqw、上限 9.5→10.5px、
+   下限 6.5→7px。mini 窄卡（行宽约 234px）靠下限 7px，
+   横向省宽补偿：small 档 gap 3→2px、单位间距 3→2px、
+   padding-inline 收一档，最长组合「电信v6 350 ms 11.67%」不截断。 */
 :root .ping-task-tab {
-  font-size: clamp(7.4px, 2.25cqw, 10.5px);
+  font-size: clamp(8px, 2.6cqw, 12px);
   padding-inline: clamp(2px, 1.2cqw, 6px);
   color: var(--text-secondary);
 }
 :root .ping-task-tabs[data-size="small"] .ping-task-tab {
-  font-size: clamp(6.5px, 2.15cqw, 9.5px);
+  font-size: clamp(7px, 2.5cqw, 10.5px);
+  padding-inline: clamp(1.5px, 1cqw, 5px);
+}
+:root .ping-task-tabs[data-size="small"] .ping-task-tab-value small,
+:root .ping-task-tabs[data-size="small"] .ping-task-tab-loss small {
+  margin-left: 2px;
 }
 /* dense（列表）只显延迟一段，字号可放大一档。 */
 :root .ping-task-tabs[data-dense] .ping-task-tab {

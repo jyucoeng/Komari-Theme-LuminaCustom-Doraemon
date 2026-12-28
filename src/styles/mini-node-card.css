@@ -460,7 +460,7 @@ html[data-appearance="dark"] .mini-node-price-tag.is-free svg {
   .mini-node-ping-tabs .ping-task-tabs {
     gap: 6px; /* 等宽列数走基础 .ping-task-tabs 网格 */
   }
-  .mini-node-ping-tabs .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
+  .mini-node-ping-tabs .ping-task-tab { justify-content: center; padding: 6px 4px 8px; }
   .mini-node-ping-tabs .ping-task-tab-label { max-width: none; }
   .mini-node-health { gap: 8px; }
   .mini-node-health-item { padding: 7px 8px; }

@@ -259,3 +259,21 @@ describe("v1.0.67 OS 图标与国旗同高", () => {
     expect(listSource).toContain("<OsLogo value={node.os} size={14} />");
   });
 });
+
+describe("v1.0.68 三网胶囊加高+字号放大", () => {
+  it("大卡字号上限12px/系数2.6cqw，小mini上限10.5px/系数2.5cqw/下限7px", () => {
+    expect(auditCss).toContain("font-size: clamp(8px, 2.6cqw, 12px)");
+    expect(auditCss).toContain("font-size: clamp(7px, 2.5cqw, 10.5px)");
+    // mini 窄卡横向省宽：small 档 padding-inline 收一档、单位间距 2px。
+    expect(auditCss).toContain("padding-inline: clamp(1.5px, 1cqw, 5px)");
+  });
+
+  it("大卡上下 padding 4/6px、small 档 3/5px，列表 dense 行高不变", () => {
+    const nodeCardCss = readFileSync(new URL("../node-card.css", import.meta.url), "utf8");
+    const listCss = readFileSync(new URL("../node-list.css", import.meta.url), "utf8");
+    expect(nodeCardCss).toContain("padding: 4px 6px 6px");
+    expect(nodeCardCss).toContain("padding: 3px 5px 5px");
+    expect(listCss).toContain(":root .node-list-latency .ping-task-tab");
+    expect(listCss).toContain("padding: 1px 4px 3px");
+  });
+});

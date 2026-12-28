@@ -447,7 +447,9 @@
   gap: 4px;
 }
 
-.node-list-latency .ping-task-tab {
+/* v1.0.68：列表 dense 不跟随大/小/mini 加高——:root 提优先级，
+   压过 small 档新 padding（3/5px），列表行高不变。 */
+:root .node-list-latency .ping-task-tab {
   min-width: 0;
   min-height: 0;
   justify-content: center;

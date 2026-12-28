@@ -793,12 +793,14 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
-  /* 底部多留 2px 给延迟色条(::after),文字不会压在色条上。 */
-  padding: 2px 6px 4px;
+  /* 底部多留 2px 给延迟色条(::after),文字不会压在色条上。
+     v1.0.68：胶囊加高一档（上下 padding 2/4→4/6）+ 字号提一档
+     （上限 10.5→12px，cqw 系数见 audit-fixes），不再偏扁。 */
+  padding: 4px 6px 6px;
   color: var(--text-tertiary);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
@@ -839,14 +841,14 @@
 /* 触控设备加大命中区，避免多任务标签挤在一起时误点。 */
 @media (pointer: coarse), (max-width: 720px) {
   .ping-task-tab {
-    min-height: 32px;
-    padding: 5px 8px 7px;
+    min-height: 36px;
+    padding: 7px 8px 9px;
     touch-action: manipulation;
   }
 
   .ping-task-tabs[data-size="small"] .ping-task-tab {
-    min-height: 30px;
-    padding: 4px 7px 6px;
+    min-height: 34px;
+    padding: 6px 7px 8px;
   }
 }
 
@@ -889,10 +891,11 @@
 }
 
 .ping-task-tabs[data-size="small"] .ping-task-tab {
-  gap: 3px;
-  border-radius: 6px;
-  padding: 1px 5px 3px;
-  font-size: 9.5px;
+  gap: 2px;
+  border-radius: 7px;
+  /* v1.0.68：小视图/mini 同步加高（上下 1/3→3/5）+ 字号上限 9.5→10.5px。 */
+  padding: 3px 5px 5px;
+  font-size: 10.5px;
 }
 
 .ping-task-tabs[data-size="small"] .ping-task-tab-label {
@@ -1271,7 +1274,7 @@ html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
   .server-card .ping-task-tabs {
     gap: 6px; /* 等宽列数走基础 .ping-task-tabs 网格 */
   }
-  .server-card .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
+  .server-card .ping-task-tab { justify-content: center; padding: 7px 4px 9px; }
   .server-card .ping-task-tab-label { max-width: none; }
   .server-health-grid { gap: 8px; }
   .server-health-block { padding: 8px; }

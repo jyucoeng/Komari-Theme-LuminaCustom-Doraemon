@@ -604,7 +604,7 @@
   .compact-node-ping-tabs .ping-task-tabs {
     gap: 6px; /* 等宽列数走基础 .ping-task-tabs 网格 */
   }
-  .compact-node-ping-tabs .ping-task-tab { justify-content: center; padding: 5px 4px 7px; }
+  .compact-node-ping-tabs .ping-task-tab { justify-content: center; padding: 6px 4px 8px; }
   .compact-node-ping-tabs .ping-task-tab-label { max-width: none; }
   .compact-node-bottom { gap: 8px; }
   .compact-node-health-item { padding: 8px; }
