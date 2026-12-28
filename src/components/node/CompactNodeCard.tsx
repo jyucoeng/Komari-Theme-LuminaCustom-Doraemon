@@ -58,6 +58,7 @@ import type {
 } from "@/types/komari";
 import type { ByteRateDisplay } from "@/utils/format";
 import { UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL, type TrafficDisplay } from "@/utils/traffic";
+import { UnlimitedText } from "./UnlimitedSymbol";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
 type CompactNode = NodeInfo & NodeMetrics;
@@ -118,9 +119,9 @@ const CompactGauge = memo(function CompactGauge({
             </span>
           )}
         </span>
-        <strong className="tabular"><AnimatedValue text={value} /></strong>
+        <strong className="tabular"><UnlimitedText text={value} /></strong>
       </div>
-      {detail && <div className="compact-node-gauge-detail tabular">{detail}</div>}
+      {detail && <div className="compact-node-gauge-detail tabular"><UnlimitedText text={detail} /></div>}
       <div className="compact-node-gauge-track" aria-hidden />
     </div>
   );

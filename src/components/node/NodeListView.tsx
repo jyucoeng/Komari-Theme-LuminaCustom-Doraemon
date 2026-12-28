@@ -41,6 +41,7 @@ import {
   type NodeFieldId,
 } from "@/utils/nodeFields";
 import { trafficTypeLabel, UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL } from "@/utils/traffic";
+import { UnlimitedText } from "./UnlimitedSymbol";
 import { PriceChipIcon } from "./PriceChipIcon";
 import { LatencyBars } from "./LatencyBars";
 import { QualityBars } from "./QualityBars";
@@ -551,7 +552,7 @@ function renderDynamicCell(
           </div>
           <span className="node-list-traffic-quota-wrap">
             <span className="node-list-traffic-quota" style={{ color: traffic.color }}>
-              {usedPct}
+              <UnlimitedText text={usedPct} />
             </span>
             {/* Doraemon 定制：列表流量列口径标签显示后台英文原始值（sum/max/min/up/down），
                 叠在配额百分比下方弱化显示，title 带中文全称，无口径数据不显示。 */}
@@ -1099,7 +1100,7 @@ function renderDynamicCell(
     case "traffic_limit":
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
-          {node.traffic_limit > 0 ? formatBytes(node.traffic_limit) : <span title={UNLIMITED_TRAFFIC_LABEL}>{UNLIMITED_TRAFFIC_SYMBOL}</span>}
+          {node.traffic_limit > 0 ? formatBytes(node.traffic_limit) : <span className="unlimited-symbol" title={UNLIMITED_TRAFFIC_LABEL}>{UNLIMITED_TRAFFIC_SYMBOL}</span>}
         </div>
       );
 
@@ -1115,7 +1116,7 @@ function renderDynamicCell(
               noteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
             />
           ) : (
-            <span className="node-list-muted" title={UNLIMITED_TRAFFIC_LABEL}>{UNLIMITED_TRAFFIC_SYMBOL}</span>
+            <span className="node-list-muted unlimited-symbol" title={UNLIMITED_TRAFFIC_LABEL}>{UNLIMITED_TRAFFIC_SYMBOL}</span>
           )}
         </div>
       );

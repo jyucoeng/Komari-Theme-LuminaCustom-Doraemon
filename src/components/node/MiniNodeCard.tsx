@@ -49,6 +49,7 @@ import {
 import { formatPingHourStatsTitle } from "./pingBucketText";
 import { formatBytes, formatCapacityPair, formatNumber, type ByteRateDisplay } from "@/utils/format";
 import { UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL } from "@/utils/traffic";
+import { UnlimitedText } from "./UnlimitedSymbol";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/komari";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
@@ -233,13 +234,13 @@ const MiniMetricBar = memo(function MiniMetricBar({
           className="mini-metric-value tabular"
           title={valueTitle ?? `${label}${labelNote ? ` · ${labelNoteTitle ?? labelNote}` : ""} ${fullValue}`}
         >
-          <strong><AnimatedValue text={valueText} /></strong>
+          <strong><UnlimitedText text={valueText} /></strong>
           {unit && <small>{unit}</small>}
         </span>
       </div>
       {/* Doraemon 定制：mini 指标跟大卡一样带副信息行，普通文字色不变色。 */}
       <div className="mini-metric-detail" title={detailTitle ?? detailText}>
-        {detailText ?? "\u00A0"}
+        {detailText ? <UnlimitedText text={detailText} /> : "\u00A0"}
       </div>
       <span className="mini-metric-track" style={style} aria-hidden />
     </div>

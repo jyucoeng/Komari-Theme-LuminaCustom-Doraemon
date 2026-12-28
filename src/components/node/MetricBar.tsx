@@ -1,6 +1,6 @@
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { clamp01, metricBarPaint } from "./nodeCardShared";
-import { AnimatedValue } from "@/components/ui/AnimatedValue";
+import { UnlimitedText } from "./UnlimitedSymbol";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 
 interface MetricBarProps {
@@ -69,7 +69,7 @@ export const MetricBar = memo(function MetricBar({
           )}
         </div>
         <div title={valueTitle} className="tabular text-[13px] metric-value-text text-[var(--metric-value-color)] whitespace-nowrap overflow-hidden text-ellipsis max-w-full text-right">
-          <span className="font-semibold"><AnimatedValue text={valueText} /></span>
+          <span className="font-semibold"><UnlimitedText text={valueText} /></span>
           {unit && (
             <span className="ml-[1px] text-[11px] text-[var(--text-tertiary)]">{unit}</span>
           )}
@@ -82,7 +82,7 @@ export const MetricBar = memo(function MetricBar({
         data-empty={detailText ? "false" : "true"}
         aria-hidden={detailText ? undefined : true}
       >
-        {detailText ?? "\u00A0"}
+        {detailText ? <UnlimitedText text={detailText} /> : "\u00A0"}
       </div>
       <div
         className="metric-track"

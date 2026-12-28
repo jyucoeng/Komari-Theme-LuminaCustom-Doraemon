@@ -232,3 +232,13 @@ describe("手机深查", () => {
     expect(toolbarSource).not.toContain("{!isMobile && (");
   });
 });
+
+describe("v1.0.66 ∞ 字号放大", () => {
+  it("unlimited-symbol 放大约 2 号且不撑高行高", () => {
+    const at = auditCss.indexOf(".unlimited-symbol {");
+    expect(at).toBeGreaterThan(0);
+    const block = auditCss.slice(at, auditCss.indexOf("}", at));
+    expect(block).toContain("font-size: 1.16em");
+    expect(block).toContain("line-height: 1");
+  });
+});

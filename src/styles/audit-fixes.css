@@ -755,3 +755,11 @@
   /* v1.0.44：字号走 cqw clamp，不再固定 10px 覆盖。 */
   :root .ping-task-tab { padding-inline: 3px; gap: 2px; }
 }
+
+/* v1.0.66：∞ 字形比数字矮，同字号偏小——放大约 2 号（13px→约15px），
+   line-height 1 不撑高行高，基线微调与数字对齐。 */
+.unlimited-symbol {
+  font-size: 1.16em;
+  line-height: 1;
+  vertical-align: -0.05em;
+}
