@@ -48,6 +48,7 @@ import {
 } from "./nodeCardShared";
 import { formatPingHourStatsTitle } from "./pingBucketText";
 import { formatBytes, formatCapacityPair, formatNumber, type ByteRateDisplay } from "@/utils/format";
+import { UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL } from "@/utils/traffic";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/komari";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
@@ -183,8 +184,10 @@ const MiniMetricBar = memo(function MiniMetricBar({
   labelNote,
   labelNoteTitle,
   valueText,
+  valueTitle,
   unit,
   detailText,
+  detailTitle,
   fraction,
   paint,
 }: {
@@ -195,8 +198,12 @@ const MiniMetricBar = memo(function MiniMetricBar({
   /** Doraemon 定制：labelNote 的中文全称（如「取最大」），供 title 使用。 */
   labelNoteTitle?: string;
   valueText: string;
+  /** v1.0.64：数值悬停说明（如流量 ∞ 的「无限流量」）。 */
+  valueTitle?: string;
   unit?: string;
   detailText?: string;
+  /** v1.0.64：副信息悬停说明，缺省用 detailText 本身。 */
+  detailTitle?: string;
   fraction: number;
   paint: string;
 }) {
@@ -224,14 +231,14 @@ const MiniMetricBar = memo(function MiniMetricBar({
         </span>
         <span
           className="mini-metric-value tabular"
-          title={`${label}${labelNote ? ` · ${labelNoteTitle ?? labelNote}` : ""} ${fullValue}`}
+          title={valueTitle ?? `${label}${labelNote ? ` · ${labelNoteTitle ?? labelNote}` : ""} ${fullValue}`}
         >
           <strong><AnimatedValue text={valueText} /></strong>
           {unit && <small>{unit}</small>}
         </span>
       </div>
       {/* Doraemon 定制：mini 指标跟大卡一样带副信息行，普通文字色不变色。 */}
-      <div className="mini-metric-detail" title={detailText}>
+      <div className="mini-metric-detail" title={detailTitle ?? detailText}>
         {detailText ?? "\u00A0"}
       </div>
       <span className="mini-metric-track" style={style} aria-hidden />
@@ -243,8 +250,10 @@ const MiniMetricBar = memo(function MiniMetricBar({
   prev.labelNote === next.labelNote &&
   prev.labelNoteTitle === next.labelNoteTitle &&
   prev.valueText === next.valueText &&
+  prev.valueTitle === next.valueTitle &&
   prev.unit === next.unit &&
   prev.detailText === next.detailText &&
+  prev.detailTitle === next.detailTitle &&
   prev.paint === next.paint &&
   Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
   (prev.fraction >= 0.9) === (next.fraction >= 0.9));
@@ -302,9 +311,11 @@ const MiniVitals = memo(function MiniVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "不限" : formatNumber((traffic.fraction * 100))}
+        valueText={unlimited ? UNLIMITED_TRAFFIC_SYMBOL : formatNumber((traffic.fraction * 100))}
+        valueTitle={unlimited ? UNLIMITED_TRAFFIC_LABEL : undefined}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
+        detailTitle={unlimited ? `${traffic.detail} · ${UNLIMITED_TRAFFIC_LABEL}` : undefined}
         fraction={traffic.fraction}
         paint="var(--status-success)"
       />

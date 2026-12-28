@@ -57,7 +57,7 @@ import type {
   PingOverviewItem,
 } from "@/types/komari";
 import type { ByteRateDisplay } from "@/utils/format";
-import type { TrafficDisplay } from "@/utils/traffic";
+import { UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL, type TrafficDisplay } from "@/utils/traffic";
 import type { NodeHistory } from "@/utils/nodeHistory";
 
 type CompactNode = NodeInfo & NodeMetrics;
@@ -70,7 +70,9 @@ const CompactGauge = memo(function CompactGauge({
   labelNote,
   labelNoteTitle,
   value,
+  valueTitle,
   detail,
+  detailTitle,
   color,
   fraction,
 }: {
@@ -81,7 +83,11 @@ const CompactGauge = memo(function CompactGauge({
   /** Doraemon 定制：labelNote 的中文全称（如「取最大」），供 title 使用。 */
   labelNoteTitle?: string;
   value: string;
+  /** v1.0.64：数值悬停说明（如流量 ∞ 的「无限流量」），并入整块 title。 */
+  valueTitle?: string;
   detail?: string;
+  /** v1.0.64：副信息悬停说明，并入整块 title。 */
+  detailTitle?: string;
   color: string;
   fraction: number;
 }) {
@@ -99,7 +105,7 @@ const CompactGauge = memo(function CompactGauge({
     <div
       className="compact-node-gauge"
       style={style}
-      title={detail ? `${label}${labelNote ? ` · ${labelNoteTitle ?? labelNote}` : ""} ${value} · ${detail}` : `${label}${labelNote ? ` · ${labelNoteTitle ?? labelNote}` : ""} ${value}`}
+      title={`${label}${labelNote ? ` · ${labelNoteTitle ?? labelNote}` : ""} ${valueTitle ?? value}${detail ? ` · ${detailTitle ?? detail}` : ""}`}
     >
       <div className="compact-node-gauge-head">
         <span className="compact-node-gauge-label">
@@ -124,7 +130,9 @@ const CompactGauge = memo(function CompactGauge({
   prev.labelNote === next.labelNote &&
   prev.labelNoteTitle === next.labelNoteTitle &&
   prev.value === next.value &&
+  prev.valueTitle === next.valueTitle &&
   prev.detail === next.detail &&
+  prev.detailTitle === next.detailTitle &&
   prev.color === next.color &&
   Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
   (prev.fraction >= 0.9) === (next.fraction >= 0.9));
@@ -508,8 +516,10 @@ const CompactNodeVitals = memo(function CompactNodeVitals({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        value={unlimited ? "不限" : `${formatNumber((traffic.fraction * 100))}%`}
+        value={unlimited ? UNLIMITED_TRAFFIC_SYMBOL : `${formatNumber((traffic.fraction * 100))}%`}
+        valueTitle={unlimited ? UNLIMITED_TRAFFIC_LABEL : undefined}
         detail={traffic.detail}
+        detailTitle={unlimited ? `${traffic.detail} · ${UNLIMITED_TRAFFIC_LABEL}` : undefined}
         fraction={traffic.fraction}
         color="var(--status-success)"
       />

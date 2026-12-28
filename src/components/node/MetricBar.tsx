@@ -11,8 +11,12 @@ interface MetricBarProps {
   /** Doraemon 定制：labelNote 的中文全称（如「取最大」），供 title/aria 使用。 */
   labelNoteTitle?: string;
   valueText: string;
+  /** v1.0.64：数值悬停说明（如流量 ∞ 的「无限流量」），同时供 aria 读出。 */
+  valueTitle?: string;
   unit?: string;
   detailText?: string;
+  /** v1.0.64：副信息悬停说明，缺省用 detailText 本身。 */
+  detailTitle?: string;
   fraction: number; // 0..1
   paint: string; // 填充色 (CSS color)
 }
@@ -32,8 +36,10 @@ export const MetricBar = memo(function MetricBar({
   labelNote,
   labelNoteTitle,
   valueText,
+  valueTitle,
   unit,
   detailText,
+  detailTitle,
   fraction,
   paint,
 }: MetricBarProps) {
@@ -44,7 +50,7 @@ export const MetricBar = memo(function MetricBar({
     "--metric-track-color": metricBarPaint(paint, clamped, metricBarRedThresholdPct),
     "--metric-track-fill": `${(Math.round(clamped * 18) / 18) * 100}%`, // v1.0.42：填充按 18 段量化，段内变化不改样式不重绘（视觉本就是分段）
   };
-  const valueLabel = `${valueText}${unit ?? ""}`;
+  const valueLabel = valueTitle ?? `${valueText}${unit ?? ""}`;
   // Doraemon 定制：可见标签是英文原始值，aria 读中文全称。
   const labelText = labelNote ? `${label} · ${labelNoteTitle ?? labelNote}` : label;
   const meterLabel = detailText ? `${labelText} ${valueLabel}，${detailText}` : `${labelText} ${valueLabel}`;
@@ -62,7 +68,7 @@ export const MetricBar = memo(function MetricBar({
             </span>
           )}
         </div>
-        <div className="tabular text-[13px] metric-value-text text-[var(--metric-value-color)] whitespace-nowrap overflow-hidden text-ellipsis max-w-full text-right">
+        <div title={valueTitle} className="tabular text-[13px] metric-value-text text-[var(--metric-value-color)] whitespace-nowrap overflow-hidden text-ellipsis max-w-full text-right">
           <span className="font-semibold"><AnimatedValue text={valueText} /></span>
           {unit && (
             <span className="ml-[1px] text-[11px] text-[var(--text-tertiary)]">{unit}</span>
@@ -72,7 +78,7 @@ export const MetricBar = memo(function MetricBar({
       {/* Doraemon 定制：副信息（含 CPU 下负载三值）统一普通文字色，不单独变色。 */}
       <div
         className="metric-detail"
-        title={detailText}
+        title={detailTitle ?? detailText}
         data-empty={detailText ? "false" : "true"}
         aria-hidden={detailText ? undefined : true}
       >
@@ -96,8 +102,10 @@ export const MetricBar = memo(function MetricBar({
   prev.labelNote === next.labelNote &&
   prev.labelNoteTitle === next.labelNoteTitle &&
   prev.valueText === next.valueText &&
+  prev.valueTitle === next.valueTitle &&
   prev.unit === next.unit &&
   prev.detailText === next.detailText &&
+  prev.detailTitle === next.detailTitle &&
   prev.paint === next.paint &&
   Math.round(clamp01(prev.fraction) * 18) === Math.round(clamp01(next.fraction) * 18) &&
   (prev.fraction >= 0.9) === (next.fraction >= 0.9));

@@ -40,7 +40,7 @@ import {
   resolveIpStackLabel,
   type NodeFieldId,
 } from "@/utils/nodeFields";
-import { trafficTypeLabel } from "@/utils/traffic";
+import { trafficTypeLabel, UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL } from "@/utils/traffic";
 import { PriceChipIcon } from "./PriceChipIcon";
 import { LatencyBars } from "./LatencyBars";
 import { QualityBars } from "./QualityBars";
@@ -399,7 +399,7 @@ function renderDynamicCell(
       : def.align === "right"
         ? "is-align-right"
         : "is-align-left";
-  const usedPct = traffic.unlimited ? "不限" : `${formatNumber((clamp01(traffic.fraction) * 100))}%`;
+  const usedPct = traffic.unlimited ? UNLIMITED_TRAFFIC_SYMBOL : `${formatNumber((clamp01(traffic.fraction) * 100))}%`;
   const primaryPing = pingSeries[0]?.ping;
   const primaryLoss = worstSeriesLoss(pingSeries);
 
@@ -1099,7 +1099,7 @@ function renderDynamicCell(
     case "traffic_limit":
       return (
         <div key={colId} className={clsx("node-list-cell tabular", alignClass)}>
-          {node.traffic_limit > 0 ? formatBytes(node.traffic_limit) : "不限"}
+          {node.traffic_limit > 0 ? formatBytes(node.traffic_limit) : <span title={UNLIMITED_TRAFFIC_LABEL}>{UNLIMITED_TRAFFIC_SYMBOL}</span>}
         </div>
       );
 
@@ -1115,7 +1115,7 @@ function renderDynamicCell(
               noteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
             />
           ) : (
-            <span className="node-list-muted">不限</span>
+            <span className="node-list-muted" title={UNLIMITED_TRAFFIC_LABEL}>{UNLIMITED_TRAFFIC_SYMBOL}</span>
           )}
         </div>
       );
@@ -1326,7 +1326,7 @@ const NodeRow = memo(function NodeRow({
   });
   // 未命中关注时保留原本的「查看详情」提示 —— 只有真的需要关注才占用 title。
   const attentionProps = attentionAttrs(attention);
-  const usedPct = traffic.unlimited ? "不限" : `${formatNumber((clamp01(traffic.fraction) * 100))}%`;
+  const usedPct = traffic.unlimited ? UNLIMITED_TRAFFIC_SYMBOL : `${formatNumber((clamp01(traffic.fraction) * 100))}%`;
   const statusLabel =
     node.online === true
       ? "在线"
@@ -1344,7 +1344,7 @@ const NodeRow = memo(function NodeRow({
     `负载 ${formatNumber(node.load1)}`,
     `上行 ${upRate.value}${upRate.unit}`,
     `下行 ${downRate.value}${downRate.unit}`,
-    `流量使用 ${usedPct}`,
+    `流量使用 ${traffic.unlimited ? UNLIMITED_TRAFFIC_LABEL : usedPct}`,
     ...(hasHomepagePingBinding
       ? [`网络延迟 ${ping.lastValue == null ? "无样本" : `${formatNumber(ping.lastValue)} 毫秒`}`]
       : []),

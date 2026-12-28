@@ -4,6 +4,8 @@ import {
   resolveTrafficUsage,
   trafficTypeLabel,
   trafficTypeShortLabel,
+  UNLIMITED_TRAFFIC_LABEL,
+  UNLIMITED_TRAFFIC_SYMBOL,
 } from "@/utils/traffic";
 
 describe("computeTrafficUsed", () => {
@@ -96,5 +98,13 @@ describe("trafficTypeShortLabel", () => {
     expect(trafficTypeShortLabel(undefined)).toBe("");
     expect(trafficTypeShortLabel(null)).toBe("");
     expect(trafficTypeShortLabel("weird")).toBe("");
+  });
+});
+
+describe("unlimited traffic display (v1.0.64)", () => {
+  it("数值位显示 ∞，悬停/aria 文字说明为「无限流量」", () => {
+    expect(UNLIMITED_TRAFFIC_SYMBOL).toBe("∞");
+    expect(UNLIMITED_TRAFFIC_LABEL).toBe("无限流量");
+    expect(resolveTrafficUsage("max", 10, 20, 0).unlimited).toBe(true);
   });
 });

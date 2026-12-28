@@ -3,13 +3,17 @@ export interface TrafficDisplay {
   fraction: number;
   color: string;
   remainingLabel: string;
-  /** v1.0.5：无上限标记，百分比位显示「不限」不显示 ∞。 */
+  /** v1.0.64：无上限标记，数值位显示 ∞，title/aria 写「无限流量」。 */
   unlimited: boolean;
   detail: string;
   typeLabel: string;
   /** Doraemon 定制：卡片「流量」旁的口径标签，直接显示后台原始英文短词（sum/max/min/up/down），无口径数据为空串不显示；中文全称在 typeLabel（title/aria 用）。 */
   typeShortLabel: string;
 }
+
+/** v1.0.64：流量不限的数值显示符号与悬停/无障碍文字说明。 */
+export const UNLIMITED_TRAFFIC_SYMBOL = "∞";
+export const UNLIMITED_TRAFFIC_LABEL = "无限流量";
 
 function nonNegative(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;

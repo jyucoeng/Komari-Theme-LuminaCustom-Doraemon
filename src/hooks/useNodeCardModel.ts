@@ -31,6 +31,8 @@ import {
 } from "@/utils/metricTone";
 import {
   resolveTrafficUsage,
+  UNLIMITED_TRAFFIC_LABEL,
+  UNLIMITED_TRAFFIC_SYMBOL,
   trafficTypeLabel,
   trafficTypeShortLabel,
   type TrafficDisplay,
@@ -254,15 +256,15 @@ export function useNodeCardModel(uuid: string, pingBucketCount?: number, live = 
       meta.traffic_limit,
     );
     const trafficUsedLabel = formatBytes(trafficUsage.used);
-    // v1.0.5：不限量写「不限」不写 ∞（“剩余不限” + “2.73 GB / 不限”）。
-    const trafficLimitLabel = trafficUsage.unlimited ? "不限" : formatBytes(trafficUsage.limit);
+    // v1.0.64：不限量数值位写 ∞（“2.73 GB / ∞”），title/aria 写「无限流量」。
+    const trafficLimitLabel = trafficUsage.unlimited ? UNLIMITED_TRAFFIC_SYMBOL : formatBytes(trafficUsage.limit);
     const trafficColor = trafficUsage.unlimited
       ? "var(--status-success)"
       : trafficUsageColor(trafficUsage.fraction);
     const traffic: TrafficDisplay = {
       fraction: trafficUsage.fraction,
       color: trafficColor,
-      remainingLabel: trafficUsage.unlimited ? "不限" : formatBytes(trafficUsage.remaining),
+      remainingLabel: trafficUsage.unlimited ? UNLIMITED_TRAFFIC_LABEL : formatBytes(trafficUsage.remaining),
       unlimited: trafficUsage.unlimited,
       detail: `${trafficUsedLabel} / ${trafficLimitLabel}`,
       typeLabel: trafficTypeLabel(meta.traffic_limit_type),

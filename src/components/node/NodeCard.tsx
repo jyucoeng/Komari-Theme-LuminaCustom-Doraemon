@@ -47,7 +47,7 @@ import { speedRateColor } from "@/utils/metricTone";
 import { attentionAttrs } from "@/utils/nodeAttention";
 import { AttentionReasons } from "./AttentionReasons";
 import { AnimatedValue } from "@/components/ui/AnimatedValue";
-import type { TrafficDisplay } from "@/utils/traffic";import { clsx } from "clsx";
+import { UNLIMITED_TRAFFIC_LABEL, UNLIMITED_TRAFFIC_SYMBOL, type TrafficDisplay } from "@/utils/traffic";import { clsx } from "clsx";
 import type { NodeInfo, NodeMetrics, PingOverviewBucket, PingOverviewItem } from "@/types/komari";
 import type { ByteRateDisplay } from "@/utils/format";
 import { NodeCardSkeleton } from "./NodeCardSkeleton";
@@ -357,9 +357,11 @@ const NodeMetricSection = memo(function NodeMetricSection({
         label="流量"
         labelNote={traffic.typeShortLabel || undefined}
         labelNoteTitle={traffic.typeShortLabel ? traffic.typeLabel : undefined}
-        valueText={unlimited ? "不限" : formatNumber((traffic.fraction * 100))}
+        valueText={unlimited ? UNLIMITED_TRAFFIC_SYMBOL : formatNumber((traffic.fraction * 100))}
+        valueTitle={unlimited ? UNLIMITED_TRAFFIC_LABEL : undefined}
         unit={unlimited ? undefined : "%"}
         detailText={traffic.detail}
+        detailTitle={unlimited ? `${traffic.detail} · ${UNLIMITED_TRAFFIC_LABEL}` : undefined}
         fraction={traffic.fraction}
         paint="var(--status-success)"
       />
