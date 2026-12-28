@@ -94,16 +94,18 @@
    其他筛选选中深蓝不变。 */
 /* v1.0.44：字号随胶囊行宽度缩放（cqw，容器为 .ping-task-tabs），
    长数值「电信 310.00ms 21.67%」在等宽三列里不换行不截断；
-   宽卡封顶原字号，窄卡自动收小。内边距同步收窄。 */
+   宽卡封顶原字号，窄卡自动收小。内边距同步收窄。
+   v1.0.59：丢包数值常显（含 0.00%），系数/下限再收一档，
+   mini 窄卡（行宽约 234px、单胶囊约 75px）也不溢出。 */
 :root .ping-task-tab {
-  font-size: clamp(8.2px, 2.55cqw, 10.5px);
+  font-size: clamp(7.8px, 2.4cqw, 10.5px);
   padding-inline: clamp(2px, 1.2cqw, 6px);
   color: var(--text-secondary);
 }
 :root .ping-task-tabs[data-size="small"] .ping-task-tab {
-  font-size: clamp(7.8px, 2.5cqw, 9.5px);
+  font-size: clamp(6.8px, 2.3cqw, 9.5px);
 }
-/* dense（mini/列表）只显延迟一段，字号可放大一档。 */
+/* dense（列表）只显延迟一段，字号可放大一档。 */
 :root .ping-task-tabs[data-dense] .ping-task-tab {
   font-size: clamp(8px, 3.15cqw, 10.5px);
 }

@@ -874,7 +874,7 @@
   opacity: 0.72;
 }
 
-/* 只在真的丢包时渲染(见 LOSS_TEXT_THRESHOLD),所以这里不为常态的 "0.0%" 预留宽度。 */
+/* v1.0.59：大卡/小视图/mini 始终渲染丢包数值（含 0.00%、无数据 --%），字号走 audit-fixes 的 cqw clamp 收缩防溢出。 */
 .ping-task-tab-loss {
   flex: none;
   margin-left: 1px;

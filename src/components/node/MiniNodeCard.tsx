@@ -575,7 +575,6 @@ const MiniHealth = memo(function MiniHealth({
             activeIndex={activePingIndex}
             onSelect={onSelectPing}
             size="small"
-            dense
           />
         </div>
       )}

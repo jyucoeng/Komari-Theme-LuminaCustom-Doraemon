@@ -8,8 +8,9 @@ import type { NodePingSeries } from "@/hooks/useNodeCardModel";
 import { latencyBarColor, type LatencyBarStop } from "@/utils/metricTone";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 
-// 丢包低于这个百分比时只留底部色条,不追加数值 —— 用红色写一个接近 0 的
-// 百分比只会让人以为是渲染 bug。
+// 「真的在丢包」的判定阈值:只用于列表 dense 模式(无延迟样本时改显丢包)
+// 和 data-loss 状态分类。大卡/小视图/mini 胶囊始终显示丢包数值,含 0.00%
+// (v1.0.59:此前 <0.05% 不渲染,用户以为丢包率缺失)。
 const LOSS_TEXT_THRESHOLD = 0.05;
 
 export function densePingValue(
@@ -46,9 +47,9 @@ export function pingTaskStripColor(
 // 节点绑定了多个首页 Ping 任务时(最多 3 个,典型场景是三网延迟)渲染的任务标签行。
 // 三个任务的当前延迟同时可见,点击某个标签把下方的延迟/丢包柱状图切换到该任务。
 //
-// 丢包率不占固定宽度:每个标签底部常驻一条 2px 延迟色条(与下方延迟柱子同色,
-// v1.0.49 起统一口径,不再按丢包着色),只有真的在丢包时才追加具体百分比 ——
-// 丢包 99% 的时间是 0.0%,给它固定的版面预算并不划算。
+// 每个标签底部常驻一条延迟色条(与下方延迟柱子同色,v1.0.49 起统一口径,
+// 不再按丢包着色)。大卡/小视图/mini 始终在延迟后显示丢包百分比,含 0.00%,
+// 无数据显 --%(不编造 0);列表 dense 不占列,见下方 dense 说明。
 //
 // 只在 pingSeries.length > 1 时渲染:单任务卡片的视觉与改动前完全一致。
 // dense is the list layout: loss percent does not take a column (the bar and
@@ -129,8 +130,8 @@ function PingTaskTabsInner({
         const active = index === activeIndex;
         const { lastValue, loss } = entry.ping;
         const hasLoss = loss != null && Number.isFinite(loss) && loss >= LOSS_TEXT_THRESHOLD;
-        const lossState =
-          loss == null || !Number.isFinite(loss) || loss < 0 ? "none" : hasLoss ? "high" : "ok";
+        const lossValid = loss != null && Number.isFinite(loss) && loss >= 0;
+        const lossState = !lossValid ? "none" : hasLoss ? "high" : "ok";
         const denseValue = densePingValue(lastValue, loss);
         const showLossAsValue = dense && denseValue.asLoss;
         const valueText = dense
@@ -183,12 +184,12 @@ function PingTaskTabsInner({
               {valueText}
               {!showLossAsValue && <small>ms</small>}
             </span>
-            {!dense && hasLoss && (
+            {!dense && (
               <span
                 className="ping-task-tab-loss tabular"
-                style={{ color: entry.lossColor }}
+                style={lossValid ? { color: entry.lossColor } : undefined}
               >
-                {loss.toFixed(2)}
+                {lossValid ? loss.toFixed(2) : "--"}
                 <small>%</small>
               </span>
             )}
