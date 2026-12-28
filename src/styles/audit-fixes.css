@@ -781,3 +781,11 @@
 .unlimited-symbol--after-slash {
   margin-left: 0.18em;
 }
+
+/* v1.0.71：概览在线节点副数字「/ 总数」字号放大到主数字 60%
+   （原固定 11-14px 偏小，em 随各断点主数字等比缩放）。
+   数字颜色走主题设置 overviewOnlineValueColor（默认深绿，绑 online 卡
+   data-metric 不按位置），不在 CSS 写死。 */
+:root .home-overview .overview-cards-grid .overview-card[data-metric="online"] .overview-card-unit {
+  font-size: 0.6em;
+}

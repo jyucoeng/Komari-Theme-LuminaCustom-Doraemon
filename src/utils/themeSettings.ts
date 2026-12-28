@@ -248,6 +248,8 @@ export interface ResolvedThemeSettings {
   overviewCards: Record<OverviewCardKey, OverviewCardSettings>;
   /** Doraemon 定制 v1.0.10：总览九卡共用一个数值颜色，空 = 保持当前样子。 */
   overviewValueColor: string;
+  /** Doraemon 定制 v1.0.71：在线节点卡数字颜色（绑卡片 key，不按位置），默认深绿色。 */
+  overviewOnlineValueColor: string;
   enableBackgroundImage: boolean;
   backgroundImage: string;
   backgroundImageMobile: string;
@@ -381,6 +383,7 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
     bandwidthDown: { ...DEFAULT_OVERVIEW_CARDS.bandwidthDown },
   },
   overviewValueColor: "",
+  overviewOnlineValueColor: "#147b44",
   enableBackgroundImage: true,
   // Doraemon 定制 v1.0.23：浅色粉云图改名 bg-light-pink.webp 防浏览器缓存旧同名图
   // （v1.0.17 等高线曾占 bg-light.webp，强刷不清）。
@@ -871,7 +874,7 @@ function parseOverviewCardOrder(value: string): OverviewCardKey[] {
 
 function resolveOverviewCards(
   settings: (ThemeSettings & Record<string, unknown>) | null | undefined,
-): { overviewCards: Record<OverviewCardKey, OverviewCardSettings>; overviewValueColor: string } {
+): { overviewCards: Record<OverviewCardKey, OverviewCardSettings>; overviewValueColor: string; overviewOnlineValueColor: string } {
   const result = {} as Record<OverviewCardKey, OverviewCardSettings>;
   const legacyOrders = {} as Record<OverviewCardKey, number>;
   const legacyColors = {} as Record<OverviewCardKey, string>;
@@ -939,7 +942,12 @@ function resolveOverviewCards(
   // 旧单卡颜色（尤其带宽橙）不迁移，#f97316 是 v1.0.10 迁移签名按留空。
   const sharedColor = normalizeHexColor(settings?.overviewValueColor, "");
   const overviewValueColor = sharedColor === "#f97316" ? "" : sharedColor;
-  return { overviewCards: result, overviewValueColor };
+  // v1.0.71：在线节点数字颜色可调，空/非法回填默认深绿；绑 online 卡 key，排序变化跟着卡走。
+  const overviewOnlineValueColor = normalizeHexColor(
+    settings?.overviewOnlineValueColor,
+    DEFAULT_THEME_SETTINGS.overviewOnlineValueColor,
+  );
+  return { overviewCards: result, overviewValueColor, overviewOnlineValueColor };
 }
 
 // Doraemon 定制 v1.0.10：界面/数据动效合并为一个开关 enableAnimations。

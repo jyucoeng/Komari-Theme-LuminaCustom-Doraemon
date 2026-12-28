@@ -335,6 +335,8 @@ export interface ThemeSettings {
   overviewCardOrder?: string;
   /** Doraemon 定制 v1.0.10：总览九卡共用数值颜色，留空保持当前样子。 */
   overviewValueColor?: string;
+  /** v1.0.71：在线节点卡数字颜色，默认深绿色 #147b44。 */
+  overviewOnlineValueColor?: string;
   enableBackgroundImage?: boolean;
   backgroundImage?: string;
   backgroundImageMobile?: string;

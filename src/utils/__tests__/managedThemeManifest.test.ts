@@ -199,6 +199,7 @@ describe("komari-theme.json managed configuration", () => {
       "time,online,bandwidth,traffic,trafficUp,trafficDown,expiring,freeNodes,paidNodes",
     );
     expectDefault("overviewValueColor", DEFAULT_THEME_SETTINGS.overviewValueColor);
+    expectDefault("overviewOnlineValueColor", "#147b44");
     expectDefault("backgroundAlignment", DEFAULT_THEME_SETTINGS.backgroundAlignment);
     expectDefault("backgroundColorLight", DEFAULT_THEME_SETTINGS.backgroundColorLight);
     expectDefault("backgroundColorDark", DEFAULT_THEME_SETTINGS.backgroundColorDark);

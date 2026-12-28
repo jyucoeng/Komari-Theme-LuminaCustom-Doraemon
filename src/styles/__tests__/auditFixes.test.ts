@@ -257,6 +257,20 @@ describe("v1.0.70 / 与 ∞ 间距", () => {
   });
 });
 
+describe("v1.0.71 概览在线节点深绿+副数字放大", () => {
+  it("副数字 0.6em；颜色走设置 overviewOnlineValueColor 绑 online 卡不写死位置", () => {
+    const at = auditCss.lastIndexOf('.overview-card[data-metric="online"] .overview-card-unit {');
+    const block = auditCss.slice(at, auditCss.indexOf("}", at));
+    expect(block).toContain("font-size: 0.6em");
+    const gridSource = readFileSync(
+      new URL("../../components/node/NodeGrid.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(gridSource).toContain("overviewOnlineValueColor");
+    expect(gridSource).toContain('data-metric="online"');
+  });
+});
+
 describe("v1.0.67 OS 图标与国旗同高", () => {
   it("大卡国旗20/OS20、小15/15、mini14/14、列表国旗14/OS14", () => {
     const listSource = readFileSync(

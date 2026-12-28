@@ -499,12 +499,18 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
   groupFilterKey: string;
 }) {
   // Doraemon 定制：总览九卡每卡显隐、顺序一个排序框、数值一个共用颜色（主题设置「首页」）。
-  const { overviewCards, overviewValueColor: overviewColorSetting, showWorldMap } = useThemeSettings();
+  const { overviewCards, overviewValueColor: overviewColorSetting, overviewOnlineValueColor: overviewOnlineValueColorSetting, showWorldMap } = useThemeSettings();
   // Doraemon 定制：深色下保存的浅色深字（如 #111827）自动提亮到近白，浅色原样。
   const { resolvedAppearance } = usePreferences();
   // 九卡共用一个数值颜色（空 = 保持当前样子，带宽随速率变色）。
   const overviewValueColor = resolveOverviewValueColor(
     overviewColorSetting,
+    resolvedAppearance,
+  );
+  // v1.0.71：在线节点数字颜色绑 online 卡（data-metric/key），不按概览位置；
+  // 设置可调默认深绿，深色过暗自动提亮。
+  const overviewOnlineValueColor = resolveOverviewValueColor(
+    overviewOnlineValueColorSetting,
     resolvedAppearance,
   );
   const [trafficValue, trafficUnit] = formatOverviewBytes(
@@ -577,12 +583,14 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
           <span className="overview-card-icon" aria-hidden><OnlineIcon size={18} /></span>
         </div>
         <div className="overview-card-main">
-          <p
-            className="overview-card-value"
-            style={overviewValueColor ? { color: overviewValueColor } : undefined}
-          >
+          <p className="overview-card-value" style={{ color: overviewOnlineValueColor }}>
             <AnimatedValue text={String(overview.onlineNodes)} />
-            <span className="overview-card-unit">/ {overview.totalNodes}</span>
+            <span
+              className="overview-card-unit"
+              style={{ color: `color-mix(in srgb, ${overviewOnlineValueColor} 78%, var(--text-secondary))` }}
+            >
+              / {overview.totalNodes}
+            </span>
           </p>
         </div>
         {overview.totalNodes >= 5 && overview.totalNodes <= 10 ? (
