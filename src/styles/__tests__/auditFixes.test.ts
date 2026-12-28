@@ -269,6 +269,22 @@ describe("v1.0.71 概览在线节点深绿+副数字放大", () => {
     expect(gridSource).toContain("overviewOnlineValueColor");
     expect(gridSource).toContain('data-metric="online"');
   });
+
+  it("v1.0.72 仅主数字深绿：「/ 总数」无内联色、保持原副色", () => {
+    const gridSource = readFileSync(
+      new URL("../../components/node/NodeGrid.tsx", import.meta.url),
+      "utf8",
+    );
+    // 副数字 span 不带 style，颜色由 .overview-card-unit 的 --text-secondary 决定。
+    expect(gridSource).toContain(
+      '<span className="overview-card-unit">/ {overview.totalNodes}</span>',
+    );
+    expect(gridSource).not.toContain("overviewOnlineValueColor} 78%");
+    // 主数字仍走设置色。
+    expect(gridSource).toContain(
+      '<p className="overview-card-value" style={{ color: overviewOnlineValueColor }}>',
+    );
+  });
 });
 
 describe("v1.0.67 OS 图标与国旗同高", () => {

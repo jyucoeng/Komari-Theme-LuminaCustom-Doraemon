@@ -585,12 +585,8 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
         <div className="overview-card-main">
           <p className="overview-card-value" style={{ color: overviewOnlineValueColor }}>
             <AnimatedValue text={String(overview.onlineNodes)} />
-            <span
-              className="overview-card-unit"
-              style={{ color: `color-mix(in srgb, ${overviewOnlineValueColor} 78%, var(--text-secondary))` }}
-            >
-              / {overview.totalNodes}
-            </span>
+            {/* v1.0.72：只有主数字带深绿，「/ 总数」保持原副色（--text-secondary），不跟随主色。 */}
+            <span className="overview-card-unit">/ {overview.totalNodes}</span>
           </p>
         </div>
         {overview.totalNodes >= 5 && overview.totalNodes <= 10 ? (
