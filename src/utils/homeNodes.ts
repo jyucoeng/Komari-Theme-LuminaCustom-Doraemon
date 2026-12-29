@@ -144,3 +144,36 @@ export function sortHomeGroupOptions(groups: string[], order: string[]): string[
 
   return result;
 }
+
+// Doraemon 定制 v1.0.73：详情页服务器列表分组筛选。选项与首页胶囊同一口径
+// （trim 后分组名 + 可见节点计数、homeGroupOrder 排序），另把无分组节点单列
+// 「未分组」；筛选键用哨兵值，避免与真实分组名撞名。
+export const UNGROUPED_GROUP = "__ungrouped__";
+
+export interface GroupFilterOptions {
+  groups: HomeGroupOption[];
+  ungroupedCount: number;
+}
+
+export function getGroupFilterOptions(
+  nodes: Array<{ group: string }>,
+  order: string[],
+): GroupFilterOptions {
+  const facets = nodes.map((node) => ({ group: node.group, region: "" }));
+  return {
+    groups: sortHomeGroupOptionsWithCounts(getHomeGroupOptionsWithCounts(facets), order),
+    ungroupedCount: nodes.filter((node) => !getHomeGroupLabel(node.group)).length,
+  };
+}
+
+/** 按分组筛选键过滤节点：全部原样返回，未分组只留无分组节点，其余按分组名匹配。 */
+export function filterNodesByGroupSelection<T extends { group: string }>(
+  nodes: T[],
+  selection: string,
+): T[] {
+  if (selection === HOME_ALL_GROUP) return nodes;
+  if (selection === UNGROUPED_GROUP) {
+    return nodes.filter((node) => !getHomeGroupLabel(node.group));
+  }
+  return nodes.filter((node) => getHomeGroupLabel(node.group) === selection);
+}

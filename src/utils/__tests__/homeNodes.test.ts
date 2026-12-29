@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { HomeNodeSummary } from "@/services/wsStore";
 import {
+  filterNodesByGroupSelection,
+  getGroupFilterOptions,
   getHomeGroupOptions,
   getHomeGroupOptionsWithCounts,
   normalizeHomeGroupOrder,
   sortHomeGroupOptions,
   sortHomeGroupOptionsWithCounts,
+  UNGROUPED_GROUP,
+  HOME_ALL_GROUP,
 } from "@/utils/homeNodes";
 
 function node(partial: Partial<HomeNodeSummary> & Pick<HomeNodeSummary, "uuid">): HomeNodeSummary {
@@ -105,5 +109,41 @@ describe("home group ordering", () => {
 
   it("ignores configured groups that no longer exist and never duplicates", () => {
     expect(sortHomeGroupOptions(["US", "HK"], ["GONE", "HK", "HK"])).toEqual(["HK", "US"]);
+  });
+});
+
+// Doraemon 定制 v1.0.73：详情页服务器列表分组筛选。
+describe("sidebar group filter", () => {
+  const nodes = [
+    { uuid: "a", group: "dan" },
+    { uuid: "b", group: " game " },
+    { uuid: "c", group: "dan" },
+    { uuid: "d", group: "" },
+    { uuid: "e", group: "  " },
+  ];
+
+  it("counts groups like home capsules, honors homeGroupOrder, counts ungrouped", () => {
+    expect(getGroupFilterOptions(nodes, [])).toEqual({
+      groups: [
+        { label: "dan", count: 2 },
+        { label: "game", count: 1 },
+      ],
+      ungroupedCount: 2,
+    });
+    expect(getGroupFilterOptions(nodes, ["game", "dan"]).groups.map((g) => g.label)).toEqual([
+      "game",
+      "dan",
+    ]);
+  });
+
+  it("defaults to all, filters by group, and isolates ungrouped nodes", () => {
+    expect(filterNodesByGroupSelection(nodes, HOME_ALL_GROUP)).toBe(nodes);
+    expect(filterNodesByGroupSelection(nodes, "dan").map((n) => n.uuid)).toEqual(["a", "c"]);
+    expect(filterNodesByGroupSelection(nodes, "game").map((n) => n.uuid)).toEqual(["b"]);
+    expect(filterNodesByGroupSelection(nodes, UNGROUPED_GROUP).map((n) => n.uuid)).toEqual([
+      "d",
+      "e",
+    ]);
+    expect(filterNodesByGroupSelection(nodes, "不存在的组")).toEqual([]);
   });
 });

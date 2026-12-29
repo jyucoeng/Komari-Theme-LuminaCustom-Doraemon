@@ -491,6 +491,43 @@ body::after {
   text-transform: uppercase;
 }
 
+/* Doraemon 定制 v1.0.73：标题旁分组下拉，与列表同宽内弹性收缩，长分组名
+   在 select 内截断不撑破侧栏；本体与展开 option 用不透明底（同工具栏下拉）。 */
+.instance-sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.instance-sidebar-head .instance-sidebar-title {
+  flex: 0 0 auto;
+}
+
+.instance-sidebar-group-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-elev);
+  color: var(--text-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  outline: none;
+  cursor: pointer;
+}
+
+.instance-sidebar-group-select option {
+  background: var(--surface-elev);
+  color: var(--text-primary);
+}
+
+.instance-sidebar-group-select:focus {
+  border-color: var(--ring);
+}
+
 .instance-sidebar-list {
   display: flex;
   flex-direction: column;
