@@ -277,6 +277,15 @@ async function buildOverviewMap(
   }
 
   const { getPingOverviewBatch, getPublicPingTasks } = await import("@/services/api");
+  // Doraemon 定制 v1.0.81：合并查询不依赖任务列表，两者并行发，不再串行等
+  // 任务列表回来才查条数据（用户实测滚动时才填，根因是这条串行链太长）。
+  const batchPromise = withTimeoutSignal(
+    (requestSignal) =>
+      getPingOverviewBatch(hours, normalizedUuids, { signal: requestSignal }),
+    PING_REQUEST_TIMEOUT_MS,
+    signal,
+  );
+  batchPromise.catch(() => undefined);
   const publicTasks = await getPublicPingTasks();
   const publicTaskById = new Map(publicTasks.map((task) => [task.id, task] as const));
   const selectedTasksByClient = resolveSelectedTasks(
@@ -308,12 +317,7 @@ async function buildOverviewMap(
   const refreshIntervals: number[] = [];
 
   try {
-    const overview = await withTimeoutSignal(
-      (requestSignal) =>
-        getPingOverviewBatch(hours, normalizedUuids, { signal: requestSignal }),
-      PING_REQUEST_TIMEOUT_MS,
-      signal,
-    );
+    const overview = await batchPromise;
     const { records, tasks, stats, intervalSeconds } = overview;
     for (const taskId of selectedTaskIds) {
       successfulTaskIds.add(taskId);
@@ -393,14 +397,14 @@ interface PingOverviewStoreState {
   items: Map<string, PingOverviewItem[]>;
 }
 
-// Doraemon 定制 v1.0.77：上一轮 ping 条数据存 sessionStorage，刷新时先填
-// 上次的条再后台刷新，不再卡片先出、条空白等接口。只存 5 分钟内的。
+// Doraemon 定制 v1.0.77：上一轮 ping 条数据存 localStorage，刷新/重开先填
+// 上次的条再后台刷新，不再卡片先出、条空白等接口。30 分钟内有效。
 const PING_CACHE_KEY = "komari:ping-overview-cache";
-const PING_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
+const PING_CACHE_MAX_AGE_MS = 30 * 60 * 1000;
 
 function loadPingCache(): PingOverviewStoreState {
   try {
-    const raw = sessionStorage.getItem(PING_CACHE_KEY);
+    const raw = localStorage.getItem(PING_CACHE_KEY) ?? sessionStorage.getItem(PING_CACHE_KEY);
     if (!raw) throw new Error("empty");
     const parsed = JSON.parse(raw) as {
       savedAt: number;
@@ -425,7 +429,7 @@ function loadPingCache(): PingOverviewStoreState {
 
 function savePingCache(state: PingOverviewStoreState) {
   try {
-    sessionStorage.setItem(
+    localStorage.setItem(
       PING_CACHE_KEY,
       JSON.stringify({
         savedAt: Date.now(),

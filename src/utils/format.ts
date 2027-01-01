@@ -217,7 +217,8 @@ export function formatExpireDays(
           ? `到期 ${dateText} · 今天到期`
           : `到期 ${dateText} · 已过期 ${-days} 天`;
   if (days == null) return { value: "—", unit: "", tone, title };
-  if (tone === "long") return { value: "长期", unit: "", tone, title };
+  // Doraemon 定制 v1.0.81：「长期」不显示 hover tips（2226 年这种日期无意义）。
+  if (tone === "long") return { value: "长期", unit: "", tone, title: "" };
   // v1.0.5：超 365 天折算「X年Y天」，不再显示四位天数。
   if (days > 365) {
     const years = Math.floor(days / 365);

@@ -191,7 +191,7 @@ describe("getExpireDaysRemaining / formatExpireDays", () => {
   });
 
   it("treats >100y as a long-term purchase", () => {
-    expect(formatExpireDays(inDays(40_000))).toMatchObject({ value: "长期", unit: "", tone: "long" });
+    expect(formatExpireDays(inDays(40_000))).toMatchObject({ value: "长期", unit: "", tone: "long", title: "" });
   });
 
   it("handles the today / expired boundary", () => {

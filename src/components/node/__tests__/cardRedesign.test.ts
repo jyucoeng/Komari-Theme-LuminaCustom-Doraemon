@@ -136,7 +136,7 @@ describe("参考站 卡片重做", () => {
     expect(indexCss).toContain("--glass-sub-filter: none;");
     // v1.0.40 性能：时钟隔离小组件、屏外卡冻结订阅、ping 桶缓存、玻璃封顶。
     expect(gridSource).toContain("function OverviewClockCard");
-    expect(gridSource).toContain('rootMargin: "300px 0px"');
+    expect(gridSource).toContain('rootMargin: "1500px 0px"');
     expect(gridSource).toContain("live={live}");
     expect(cardCss).toMatch(/\.server-connections-line \{[^}]*border-top: 1px solid var\(--hairline\)/);
     // TCP 行上方只一条横线：大卡分区通用分隔线不得再叠一条（权重压过），

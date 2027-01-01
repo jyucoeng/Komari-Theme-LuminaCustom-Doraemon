@@ -1090,7 +1090,7 @@ function HomeLoadingSkeleton({ siteName }: { siteName: string }) {
 }
 
 // Doraemon 定制 v1.0.40 性能：屏外卡冻结实时订阅。32 张卡每 2s 全量重渲染
-// 是长任务主源之一；离视口 800px 外的卡暂停 metrics 订阅、保留最后快照，
+// 是长任务主源之一；离视口 1500px 外的卡暂停 metrics 订阅、保留最后快照，
 // 滚近再恢复（rootMargin 预热，滚到时已是最新数据）。共享一个 IO。
 type LiveListener = (live: boolean) => void;
 const liveListeners = new Map<Element, LiveListener>();
@@ -1104,7 +1104,7 @@ function subscribeCardLive(element: HTMLElement, listener: LiveListener) {
     (entries) => {
       for (const entry of entries) liveListeners.get(entry.target)?.(entry.isIntersecting);
     },
-    { rootMargin: "300px 0px" },
+    { rootMargin: "1500px 0px" },
   );
   liveListeners.set(element, listener);
   sharedLiveObserver.observe(element);
