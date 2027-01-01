@@ -283,7 +283,7 @@ describe("参考站 卡片重做", () => {
     expect(cardCss).toContain(".server-card.is-offline .server-card-title-row");
     expect(cardCss).toContain(".server-card.is-offline .server-card-subtitle,");
     expect(cardCss).toContain(
-      ".server-card.is-offline .dstatus-tags-row:not(.dstatus-tags-measure)",
+      ".server-card.is-offline .dstatus-tags-row",
     );
     expect(cardCss).toContain(".compact-node-card.is-offline .compact-node-header");
     expect(cardCss).toContain(".compact-node-card.is-offline .compact-node-subtitle");

@@ -235,10 +235,11 @@
   display: flex;
   min-width: 0;
   width: 100%;
-  max-height: 22px; /* Doraemon 定制：胶囊统一 22px 高，容器上限同步防裁切 */
+  /* Doraemon 定制：标签放不下换第二行完整显示。 */
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* 列表档标签字号比卡片略小,一行密集排列更耐看。

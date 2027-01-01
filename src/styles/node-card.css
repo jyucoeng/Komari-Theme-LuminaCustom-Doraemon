@@ -921,29 +921,20 @@
 /* 标签行 — 无上边框,pill 紧贴 footer meta 行之后 */
 .dstatus-tags-row {
   display: flex;
+  /* Doraemon 定制：标签放不下换第二行完整显示。 */
+  flex-wrap: wrap;
   align-items: center;
   min-width: 0;
   gap: 0.375rem;
-  overflow: hidden;
+  overflow: visible;
   padding-top: 0.125rem;
 }
 
-.dstatus-tags-measure {
-  position: absolute;
-  top: 0;
-  left: -9999px;
-  width: max-content;
-  overflow: visible;
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .dstatus-tag-chip {
-  /* 可收缩:单个超宽标签(无标签能完整放下时保留)会省略号截断到行宽而非溢出;
-     能放下的标签永不收缩,因为 measure 阶段已保证其总宽度放得下。 */
-  flex: 0 1 auto;
+  /* Doraemon 定制：标签不收缩截断，放不下换行；超宽单个标签以行宽为限。 */
+  flex: 0 0 auto;
   min-width: 0;
-  max-width: 10rem;
+  max-width: 100%;
   border: 1px solid var(--tag-border, color-mix(in srgb, var(--tag-fg) 14%, transparent)); /* Doraemon 定制：天青标签描边，其余标签淡描边 */
   border-radius: 999px; /* Doraemon 定制：标签胶囊全圆角 */
   /* Doraemon 定制：与价格/在线徽标同高 22px，上下内边距清零靠 flex 居中。 */
@@ -1221,7 +1212,7 @@ html[data-appearance="dark"] .dstatus-price-chip.is-free svg {
    这些元素祖先都不建堆叠上下文，position+z-index 9 即可压过蒙版。 */
 .server-card.is-offline .server-card-title-row,
 .server-card.is-offline .server-card-subtitle,
-.server-card.is-offline .dstatus-tags-row:not(.dstatus-tags-measure),
+.server-card.is-offline .dstatus-tags-row,
 .compact-node-card.is-offline .compact-node-header,
 .compact-node-card.is-offline .compact-node-subtitle,
 .compact-node-card.is-offline .compact-node-tag-lane,

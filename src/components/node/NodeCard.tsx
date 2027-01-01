@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Cpu,
@@ -653,9 +653,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
   prev.hoveredLatencyIndex === next.hoveredLatencyIndex &&
   prev.hoveredLossIndex === next.hoveredLossIndex);
 
-// 可见 footer 行和屏外测量行共用,免得改样式时两边走样。本身不带 title:可见行的
-// title 已经挂了完整 tag 列表,chip 不带 title 时 hover 会穿透到那一行,于是 hover
-// 任意 chip 都能看到全部 tag(包括 fit 阶段被丢掉的),而不只是这个 chip 的 label。
+// 标签 chip 不带 title，hover 穿透到标签行看完整列表。
 function FooterTagChip({ tag }: { tag: DisplayTag }) {
   return (
     <span
@@ -683,78 +681,11 @@ function PriceBadge({ renewalPrice }: { renewalPrice: string }) {
 }
 
 const NodeCardFooter = memo(function NodeCardFooter({ footerTags }: { footerTags: DisplayTag[] }) {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [visibleTagCount, setVisibleTagCount] = useState(footerTags.length);
-  const visibleTags = footerTags.slice(0, visibleTagCount);
-  // 完整 tag 列表挂在这一行的 tooltip 上;chip 不带自己的 title,hover 会穿透到行上 ——
-  // fit 阶段丢掉的 tag 就靠这个保持可见,不用显示"+N"角标。
-  const tagTitle = joinTagTitle(footerTags);
-
-  useLayoutEffect(() => {
-    const row = rowRef.current;
-    const measure = measureRef.current;
-    if (!row || !measure) return;
-
-    // chip 间距是个固定的 CSS token,每次 effect 跑读一次就够,不必每个 resize tick 都读。
-    const styles = window.getComputedStyle(measure);
-    const gap = Number.parseFloat(styles.columnGap || styles.gap || "0") || 0;
-
-    const updateVisibleTags = () => {
-      const availableWidth = row.clientWidth;
-      const children = Array.from(measure.children) as HTMLElement[];
-      const tagWidths = children.slice(0, footerTags.length).map((child) => child.offsetWidth);
-
-      let usedWidth = 0;
-      let nextVisibleCount = 0;
-
-      for (const width of tagWidths) {
-        const nextWidth = usedWidth + (usedWidth > 0 ? gap : 0) + width;
-        if (nextWidth > availableWidth) break;
-        usedWidth = nextWidth;
-        nextVisibleCount += 1;
-      }
-
-      // 绝不塌成空行:就算第一个 tag 比可用空间还宽,也照样显示,交给 CSS 省略号截断。
-      if (nextVisibleCount === 0 && tagWidths.length > 0) nextVisibleCount = 1;
-
-      setVisibleTagCount((current) =>
-        current === nextVisibleCount ? current : nextVisibleCount,
-      );
-    };
-
-    updateVisibleTags();
-
-    let cancelled = false;
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateVisibleTags);
-    if (observer) {
-      observer.observe(row);
-    } else {
-      window.addEventListener("resize", updateVisibleTags);
-    }
-    // 字体替换会在首次绘制后改变 tag 宽度;字体就绪后重新测量一次,
-    // 但若卡片在 promise resolve 前已卸载则跳过。
-    document.fonts?.ready.then(() => {
-      if (!cancelled) updateVisibleTags();
-    });
-
-    return () => {
-      cancelled = true;
-      observer?.disconnect();
-      if (!observer) window.removeEventListener("resize", updateVisibleTags);
-    };
-  }, [footerTags]);
-
   if (footerTags.length === 0) return null;
+  // Doraemon 定制：标签放不下就换到第二行完整显示，不再测量丢弃。
   return (
     <div className="server-card-footer">
-      <div className="dstatus-tags-row" ref={rowRef} title={tagTitle}>
-        {visibleTags.map((tag, index) => (
-          <FooterTagChip key={`${tag.label}-${index}`} tag={tag} />
-        ))}
-      </div>
-      <div className="dstatus-tags-row dstatus-tags-measure" ref={measureRef} aria-hidden>
+      <div className="dstatus-tags-row" title={joinTagTitle(footerTags)}>
         {footerTags.map((tag, index) => (
           <FooterTagChip key={`${tag.label}-${index}`} tag={tag} />
         ))}
@@ -762,7 +693,5 @@ const NodeCardFooter = memo(function NodeCardFooter({ footerTags }: { footerTags
     </div>
   );
 }, (prev, next) =>
-  // v1.0.43 性能：标签内容不变时跳过——否则每 tick 重渲染且
-  // useLayoutEffect 重新测量全部 chip 宽度（强制布局）。
   prev.footerTags.length === next.footerTags.length &&
   prev.footerTags.every((tag, i) => tag.label === next.footerTags[i].label && tag.color === next.footerTags[i].color));
