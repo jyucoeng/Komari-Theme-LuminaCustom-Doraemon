@@ -277,7 +277,7 @@ async function buildOverviewMap(
   }
 
   const { getPingOverviewBatch, getPublicPingTasks } = await import("@/services/api");
-  // Doraemon 定制 v1.0.81：合并查询不依赖任务列表，两者并行发，不再串行等
+  // Doraemon 定制 v1.0.82：合并查询不依赖任务列表，两者并行发，不再串行等
   // 任务列表回来才查条数据（用户实测滚动时才填，根因是这条串行链太长）。
   const batchPromise = withTimeoutSignal(
     (requestSignal) =>
