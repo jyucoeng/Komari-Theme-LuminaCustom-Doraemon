@@ -713,6 +713,24 @@ export async function getPingOverview(
   });
 }
 
+// Doraemon 定制 v1.0.77：首页全部 ping 任务合并一次查询（不带 task_id，
+// series 自带 task_id 标签），替代逐任务 6×(query+stats) 共 12 个请求等齐
+// 才填条；合并后 query+stats 两个请求并行，边界修复也只查一次。
+export async function getPingOverviewBatch(
+  hours = 1,
+  entityIds: string[],
+  options?: { signal?: AbortSignal },
+): Promise<PingOverviewResponse> {
+  return getPingMetricData({
+    hours,
+    entityIds,
+    maxPoints: OVERVIEW_METRIC_MAX_POINTS,
+    includeStats: true,
+    repairBoundary: true,
+    signal: options?.signal,
+  });
+}
+
 // ─── 版本号 ───────────────────────────────────────────────────────────────────
 
 export interface KomariVersion {

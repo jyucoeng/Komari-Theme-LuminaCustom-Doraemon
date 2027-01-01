@@ -276,7 +276,7 @@ async function buildOverviewMap(
     };
   }
 
-  const { getPingOverview, getPublicPingTasks } = await import("@/services/api");
+  const { getPingOverviewBatch, getPublicPingTasks } = await import("@/services/api");
   const publicTasks = await getPublicPingTasks();
   const publicTaskById = new Map(publicTasks.map((task) => [task.id, task] as const));
   const selectedTasksByClient = resolveSelectedTasks(
@@ -298,61 +298,46 @@ async function buildOverviewMap(
     };
   }
 
-  const overviewResults = await Promise.allSettled(
-    selectedTaskIds.map((taskId) =>
-      withTimeoutSignal(
-        async (requestSignal) => {
-          const entityIds = normalizedUuids.filter((uuid) =>
-            selectedTasksByClient.get(uuid)?.includes(taskId),
-          );
-          return {
-            taskId,
-            overview: await getPingOverview(hours, taskId, {
-              signal: requestSignal,
-              entityIds,
-            }),
-          };
-        },
-        PING_REQUEST_TIMEOUT_MS,
-        signal,
-      ),
-    ),
-  );
-
+  // Doraemon 定制 v1.0.77：全部任务合并一次查询，不再逐任务发请求等齐；
+  // records/stats 自带 task_id，逐任务拆分仍走 buildPingOverviewItems 过滤。
+  // 合并请求失败时整批回退上一轮数据（下方 successfulTaskIds 为空即回退）。
   const itemsByTask = new Map<number, Map<string, PingOverviewItem>>();
   const taskNames = new Map<number, string>();
   const taskMetas = new Map<number, { type?: string; target?: string }>();
   const successfulTaskIds = new Set<number>();
   const refreshIntervals: number[] = [];
 
-  for (const result of overviewResults) {
-    if (result.status !== "fulfilled") {
-      continue;
-    }
-
-    const {
-      taskId,
-      overview: { records, tasks, stats, intervalSeconds },
-    } = result.value;
-    successfulTaskIds.add(taskId);
-    const task = tasks.find((entry) => entry.id === taskId) ?? publicTaskById.get(taskId);
-    const taskName = task?.name?.trim() || undefined;
-    if (taskName) taskNames.set(taskId, taskName);
-    taskMetas.set(taskId, { type: task?.type, target: task?.target });
-    itemsByTask.set(
-      taskId,
-      buildPingOverviewItems(
-        taskId,
-        records,
-        stats,
-        intervalSeconds,
-        taskName,
-        task?.type,
-        task?.target,
-      ),
+  try {
+    const overview = await withTimeoutSignal(
+      (requestSignal) =>
+        getPingOverviewBatch(hours, normalizedUuids, { signal: requestSignal }),
+      PING_REQUEST_TIMEOUT_MS,
+      signal,
     );
-
-    refreshIntervals.push(normalizeRefreshInterval(task?.interval));
+    const { records, tasks, stats, intervalSeconds } = overview;
+    for (const taskId of selectedTaskIds) {
+      successfulTaskIds.add(taskId);
+      const task = tasks.find((entry) => entry.id === taskId) ?? publicTaskById.get(taskId);
+      const taskName = task?.name?.trim() || undefined;
+      if (taskName) taskNames.set(taskId, taskName);
+      taskMetas.set(taskId, { type: task?.type, target: task?.target });
+      itemsByTask.set(
+        taskId,
+        buildPingOverviewItems(
+          taskId,
+          records,
+          stats,
+          intervalSeconds,
+          taskName,
+          task?.type,
+          task?.target,
+        ),
+      );
+      refreshIntervals.push(normalizeRefreshInterval(task?.interval));
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    // 合并请求失败：successfulTaskIds 保持空，下方逐任务回退上一轮/占位。
   }
 
   const items = new Map<string, PingOverviewItem[]>();
@@ -408,11 +393,53 @@ interface PingOverviewStoreState {
   items: Map<string, PingOverviewItem[]>;
 }
 
-let pingOverviewState: PingOverviewStoreState = {
-  assignmentKey: "",
-  intervalMs: DEFAULT_PING_REFRESH_INTERVAL,
-  items: new Map(),
-};
+// Doraemon 定制 v1.0.77：上一轮 ping 条数据存 sessionStorage，刷新时先填
+// 上次的条再后台刷新，不再卡片先出、条空白等接口。只存 5 分钟内的。
+const PING_CACHE_KEY = "komari:ping-overview-cache";
+const PING_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
+
+function loadPingCache(): PingOverviewStoreState {
+  try {
+    const raw = sessionStorage.getItem(PING_CACHE_KEY);
+    if (!raw) throw new Error("empty");
+    const parsed = JSON.parse(raw) as {
+      savedAt: number;
+      assignmentKey: string;
+      intervalMs: number;
+      items: Array<[string, PingOverviewItem[]]>;
+    };
+    if (Date.now() - parsed.savedAt > PING_CACHE_MAX_AGE_MS) throw new Error("stale");
+    return {
+      assignmentKey: parsed.assignmentKey,
+      intervalMs: parsed.intervalMs,
+      items: new Map(parsed.items),
+    };
+  } catch {
+    return {
+      assignmentKey: "",
+      intervalMs: DEFAULT_PING_REFRESH_INTERVAL,
+      items: new Map(),
+    };
+  }
+}
+
+function savePingCache(state: PingOverviewStoreState) {
+  try {
+    sessionStorage.setItem(
+      PING_CACHE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        assignmentKey: state.assignmentKey,
+        intervalMs: state.intervalMs,
+        items: Array.from(state.items.entries()),
+      }),
+    );
+  } catch {
+    // 存储不可用/超限时静默，不影响正常刷新。
+  }
+}
+
+let pingOverviewState: PingOverviewStoreState = loadPingCache();
 let scheduledVisibleUuids: string[] = [];
 let scheduledPingTaskIds: number[] = [];
 let scheduledSelectionKey = "";
@@ -499,6 +526,7 @@ function commitPingOverview(
     intervalMs,
     items: nextItems,
   };
+  if (nextItems.size > 0) savePingCache(pingOverviewState);
 
   for (const key of touched) {
     const listeners = pingListeners.get(key);
@@ -634,6 +662,14 @@ export function useHomepagePingOverview() {
         : visibleUuids,
     [visibleUuids, hiddenUuids],
   );
+
+  // Doraemon 定制 v1.0.77：挂载即预取 ping 任务列表（与节点/设置数据并行），
+  // 不等 themeSettings 就绪才串行发，省掉首轮一条串行等待。
+  useEffect(() => {
+    void import("@/services/api")
+      .then(({ getPublicPingTasks }) => getPublicPingTasks())
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!themeSettings.isReady) return;
