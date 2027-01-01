@@ -128,8 +128,9 @@ describe("参考站 卡片重做", () => {
     expect(listSource.indexOf("<ConnectionsLine")).toBeLessThan(
       listSource.indexOf("<ListLatency"),
     );
-    // 性能：第一屏优先、屏外不绘、单帧 6ms/8 条、DPR 封顶、子块无嵌套 backdrop。
-    expect(canvasStripSource).toContain('rootMargin: "0px 0px"');
+    // v1.0.83：全部条预画（无屏外门控、无滚动暂停），单帧 6ms/8 条、DPR 封顶。
+    expect(canvasStripSource).not.toContain("IntersectionObserver");
+    expect(canvasStripSource).not.toContain("lastScrollAt");
     expect(canvasStripSource).toContain("performance.now() + 6");
     expect(canvasStripSource).toContain(".slice(0, 8)");
     expect(canvasStripSource).toContain("Math.min(devicePixelRatio, 1.25)");

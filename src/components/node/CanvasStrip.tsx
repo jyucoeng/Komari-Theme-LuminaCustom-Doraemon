@@ -10,14 +10,11 @@ interface CanvasStripProps {
 }
 
 type WidthListener = (width: number) => void;
-type VisibilityListener = (visible: boolean) => void;
 
 const observedWidths = new Map<Element, WidthListener>();
 const fallbackResizeListeners = new Set<() => void>();
 let sharedResizeObserver: ResizeObserver | null = null;
 let fallbackResizeListening = false;
-const observedVisibility = new Map<Element, VisibilityListener>();
-let sharedIntersectionObserver: IntersectionObserver | null = null;
 
 function normalizeWidth(width: number) {
   return Number.isFinite(width) && width > 0 ? Math.round(width * 100) / 100 : 0;
@@ -61,33 +58,6 @@ function subscribeToWidth(element: HTMLElement, listener: WidthListener) {
 
 function notifyFallbackResizeListeners() {
   for (const listener of fallbackResizeListeners) listener();
-}
-
-function subscribeToVisibility(element: HTMLElement, listener: VisibilityListener) {
-  if (typeof IntersectionObserver === "undefined") {
-    listener(true);
-    return () => undefined;
-  }
-
-  sharedIntersectionObserver ??= new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        observedVisibility.get(entry.target)?.(entry.isIntersecting);
-      }
-    },
-    { rootMargin: "0px 0px" },
-  );
-  observedVisibility.set(element, listener);
-  sharedIntersectionObserver.observe(element);
-
-  return () => {
-    observedVisibility.delete(element);
-    sharedIntersectionObserver?.unobserve(element);
-    if (observedVisibility.size === 0) {
-      sharedIntersectionObserver?.disconnect();
-      sharedIntersectionObserver = null;
-    }
-  };
 }
 
 // 缓存 CSS 变量，避免每张卡片每次重绘都触发样式计算。
@@ -302,30 +272,17 @@ export function fillRoundedRect(
 
 // ─── 共享 rAF 重绘调度器 ─────────────────────────────────────────────────────
 // 同一 React commit 内所有 CanvasStrip 的重绘合并到一帧执行，减少 layout thrashing。
-// Doraemon 定制：第一屏优先——队列按距视口顶距离排序，屏外（rootMargin 0）
-// 根本不入队；单帧时间预算 6ms 且最多 8 条，剩余延后到下一帧，避免
-// requestAnimationFrame violation 长任务（此前 24 条/帧仍可达 50-208ms，
-// 长任务来自 33 卡柱条同帧重绘叠加毛玻璃 backdrop 合成与地图光晕动画）。
+// Doraemon 定制 v1.0.83：全部条预画，不再屏外不绘。旧版 rootMargin 0
+// 门控让屏外延迟/丢包条滚进视口才画，用户肉眼看到滚动期间才填。
+// 现在挂载即入队按从上到下顺序画，单帧预算 6ms/最多 8 条摊开，
+// 33 卡约 99 条十几帧画完，滚下去时早已填好。
 const pendingRedraws = new Map<() => void, number>();
 let redrawFrame: number | null = null;
 
-// v1.0.43 性能：滚动中暂停 canvas 重绘，停稳 150ms 后再画。柱条数据
-// ≥30s 才变，滚动时重绘纯属与 backdrop 合成抢主线程；位图本身
-// 滚动中照常显示，停稳后补画最新数据，视觉无差。
-let lastScrollAt = 0;
-let scrollListenerBound = false;
-function bindScrollListener() {
-  if (scrollListenerBound || typeof window === "undefined") return;
-  scrollListenerBound = true;
-  window.addEventListener("scroll", () => { lastScrollAt = performance.now(); }, { passive: true, capture: true });
-}
-
+// v1.0.83：去掉滚动中暂停重绘——它让条在滚动停稳 150ms 后才补画，
+// 正是「滚动期间才填」的观感来源；单帧预算已足够防长任务。
 function flushRedraws() {
   redrawFrame = null;
-  if (performance.now() - lastScrollAt < 150) {
-    redrawFrame = requestAnimationFrame(flushRedraws);
-    return;
-  }
   const deadline = performance.now() + 6;
   const draws = [...pendingRedraws.entries()]
     .sort((a, b) => a[1] - b[1])
@@ -341,7 +298,6 @@ function flushRedraws() {
 }
 
 function scheduleRedraw(fn: () => void, priority: number): () => void {
-  bindScrollListener();
   pendingRedraws.set(fn, priority);
   if (redrawFrame == null) {
     redrawFrame = requestAnimationFrame(flushRedraws);
@@ -360,13 +316,10 @@ export function CanvasStrip({
   onHoverIndex,
 }: CanvasStripProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  // v1.0.42 性能：已绘制签名。canvas 位图在滚出/滚回时不消失，visible
-  // 翻转触发 effect 时若 draw/尺寸/redrawKey 都没变就跳过重绘——此前
-  // 滚动中每张卡进出视口都要把延迟/历史柱条整条重画一遍。
+  // v1.0.42 性能：已绘制签名，draw/尺寸/redrawKey 没变就跳过重绘。
   const drawnRef = useRef<{ draw: CanvasStripProps["draw"]; width: number; height: number; redrawKey?: string | number } | null>(null);
   const lastHoverIndexRef = useRef<number | null>(null);
   const [width, setWidth] = useState(0);
-  const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -382,13 +335,7 @@ export function CanvasStrip({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    return subscribeToVisibility(canvas, setVisible);
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !visible || width <= 0) return;
+    if (!canvas || width <= 0) return;
     const drawn = drawnRef.current;
     if (drawn && drawn.draw === draw && drawn.width === width && drawn.height === height && drawn.redrawKey === redrawKey) return;
 
@@ -418,7 +365,7 @@ export function CanvasStrip({
       draw(ctx, width, height);
       drawnRef.current = { draw, width, height, redrawKey };
     }, 0);
-  }, [draw, height, redrawKey, visible, width]);
+  }, [draw, height, redrawKey, width]);
 
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!getHoverIndex || !onHoverIndex || width <= 0) return;

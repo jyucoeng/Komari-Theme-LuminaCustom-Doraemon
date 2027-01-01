@@ -31,7 +31,7 @@ export const NodeHistoryStrip = memo(function NodeHistoryStrip({
 
   // 颜色在 draw 之外预解析。cpuHeatColor + safeCanvasColor 每次要走 hsl 字符串构造、
   // 正则解析、hslToRgb 一整套；放在 draw 里就是 96 格 × 每次重绘，而重绘不只在数据变化时
-  // 触发，滚动导致的可见性翻转也会（见 CanvasStrip 的 visible 依赖）。
+  // 触发。
   // 与 LatencyBars 的做法一致：draw 里只留几何。
   const bars = useMemo(
     () => {
