@@ -1424,9 +1424,9 @@ export function NodeGrid() {
     // 只按首次挂载视口估算，之后不随 resize 改首屏张数。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // Doraemon 定制 v1.0.78：延迟/丢包条按屏幕顺序分屏填（第一屏→
-  // 第二屏→第三屏后台提前补齐，不等滚动），一屏张数与首屏卡一致。
-  useHomepagePingOverview(orderedUuids, firstScreenCardCount);
+  // Doraemon 定制 v1.0.79：延迟/丢包条拿到数据后按展示顺序从上到下
+  // 一股脑填，不分屏逐帧等。
+  useHomepagePingOverview(orderedUuids);
   const contentRevision = `${selectedGroup}${UUID_KEY_SEPARATOR}${selectedRegion}`;
   // Doraemon 定制：清空全部筛选 = 分组+地区+状态+搜索+快速/字段条件全清。
   const clearAllFilters = () => {
