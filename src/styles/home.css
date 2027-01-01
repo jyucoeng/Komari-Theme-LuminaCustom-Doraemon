@@ -2041,3 +2041,5 @@
 .home-stage-map-placeholder-head { height: 18px; flex: none; }
 .home-stage-map-placeholder-body { visibility: hidden; }
 .home-stage-nodes-placeholder { min-height: 70vh; }
+/* v1.0.75：其余节点卡补齐前的等高占位，不加装饰。 */
+.home-stage-card-placeholder { visibility: hidden; }

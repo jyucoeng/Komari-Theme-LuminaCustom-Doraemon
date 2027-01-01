@@ -322,12 +322,13 @@ function HomeBrand({ siteName }: { siteName: string }) {
   );
 }
 
-// Doraemon 定制 v1.0.74：首页首次挂载分阶段上屏——阶段1概览九卡先 paint，
-// 阶段2下方搜索栏+节点卡区，阶段3右侧世界地图最后（用户指定 1→3→2）。
+// Doraemon 定制 v1.0.75：首页首次挂载分阶段上屏（用户最终顺序）——
+// 阶段1概览九卡，阶段2搜索栏+节点卡第一屏，阶段3右侧世界地图，
+// 阶段4其余节点卡补齐。
 // 每步双 requestAnimationFrame：等浏览器把上一阶段真正画出来再推进，
 // 不是同帧条件渲染。只在数据就绪后跑一次，筛选/视图切换/实时更新不重演；
 // 无地图时阶段2即终点。概览关闭时直接显示节点区。
-type HomeRenderStage = 1 | 2 | 3;
+type HomeRenderStage = 1 | 2 | 3 | 4;
 function useHomeRenderStage(ready: boolean, hasOverview: boolean, hasWorldMap: boolean): HomeRenderStage {
   const [stage, setStage] = useState<HomeRenderStage>(1);
   const startedRef = useRef(false);
@@ -336,9 +337,18 @@ function useHomeRenderStage(ready: boolean, hasOverview: boolean, hasWorldMap: b
     if (!ready || startedRef.current) return;
     startedRef.current = true;
     if (!hasOverview) {
-      doneRef.current = true;
       setStage(2);
-      return;
+      const frames: number[] = [];
+      frames.push(requestAnimationFrame(() => {
+        frames.push(requestAnimationFrame(() => {
+          doneRef.current = true;
+          setStage(4);
+        }));
+      }));
+      return () => {
+        frames.forEach((id) => cancelAnimationFrame(id));
+        if (!doneRef.current) startedRef.current = false;
+      };
     }
     const frames: number[] = [];
     const afterPaint = (fn: () => void) => {
@@ -348,13 +358,12 @@ function useHomeRenderStage(ready: boolean, hasOverview: boolean, hasWorldMap: b
     };
     afterPaint(() => {
       setStage(2);
-      if (!hasWorldMap) {
-        doneRef.current = true;
-        return;
-      }
       afterPaint(() => {
-        doneRef.current = true;
-        setStage(3);
+        if (hasWorldMap) setStage(3);
+        afterPaint(() => {
+          doneRef.current = true;
+          setStage(4);
+        });
       });
     });
     return () => {
@@ -390,7 +399,7 @@ function HomeOverviewLive({
   // v1.0.31 第六轮：透传给地图，分组筛选时双击缩放不误重置分组。
   // v1.0.36 第十轮：传分组名，待定筛选期间切到另一分组也能取消。
   groupFilterKey: string;
-  // v1.0.74 分阶段上屏：地图阶段3才挂载，此前等高占位。
+  // v1.0.75 分阶段上屏：地图阶段3才挂载，此前等高占位。
   renderStage: HomeRenderStage;
 }) {
   const nodes = useHomeNodeSummaries(true);
@@ -817,7 +826,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
         {showWorldMap && (renderStage >= 3 ? (
           <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterKey={groupFilterKey} />
         ) : (
-          // v1.0.74：地图最后上屏，占位与地图卡同格同宽高比，防布局跳动。
+          // v1.0.75：地图在节点卡第一屏之后上屏，占位与地图卡同格同宽高比。
           <article className="overview-card world-map-card home-stage-map-placeholder" aria-hidden>
             <div className="home-stage-map-placeholder-head" />
             <div className="world-map-svg home-stage-map-placeholder-body" />
@@ -1227,7 +1236,7 @@ export function NodeGrid() {
     return map;
   }, [visibleMeta]);
   const showHomeOverview = themeSettings.isReady && themeSettings.showHomeOverview;
-  // v1.0.74 分阶段上屏：1概览九卡 → 2节点区 → 3世界地图，仅首次挂载。
+  // v1.0.75 分阶段上屏：1概览 → 2节点卡第一屏 → 3地图 → 4其余节点卡。
   const renderStage = useHomeRenderStage(
     themeSettings.isReady && storeHydrated,
     showHomeOverview,
@@ -1390,6 +1399,18 @@ export function NodeGrid() {
     const Card = mode === "mini" ? MiniNodeCard : mode === "compact" ? CompactNodeCard : NodeCard;
     return orderedUuids.map((uuid) => <CardSlot key={uuid} uuid={uuid} Card={Card} />);
   }, [orderedUuids, mode]);
+  // v1.0.75：阶段2只挂首屏可见卡（按视口宽估列数、按视图估行数），
+  // 其余阶段4补齐；阶段完成后筛选/排序/切视图直接全量渲染不缺卡。
+  const firstScreenCardCount = useMemo(() => {
+    if (typeof window === "undefined") return 8;
+    if (mode === "list") return 12;
+    const cardHeight = mode === "mini" ? 240 : mode === "compact" ? 340 : 420;
+    const columns = Math.max(1, Math.floor((window.innerWidth - 32) / (themeSettings.cardMinWidthPx + themeSettings.cardGapPx)));
+    const rows = Math.max(1, Math.ceil(window.innerHeight / (cardHeight + themeSettings.cardGapPx)));
+    return Math.max(columns, columns * rows);
+    // 只按首次挂载视口估算，之后不随 resize 改首屏张数。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const contentRevision = `${selectedGroup}${UUID_KEY_SEPARATOR}${selectedRegion}`;
   // Doraemon 定制：清空全部筛选 = 分组+地区+状态+搜索+快速/字段条件全清。
   const clearAllFilters = () => {
@@ -1497,7 +1518,7 @@ export function NodeGrid() {
     <AttentionProvider value={attentionByUuid}>
       {homeHeader}
       {renderStage < 2 ? (
-        // v1.0.74：节点区阶段2上屏，此前等高占位防滚动位置跳动。
+        // v1.0.75：节点区阶段2上屏，此前等高占位防滚动位置跳动。
         <div className="home-stage-nodes-placeholder" aria-hidden />
       ) : (
       <>
@@ -1551,16 +1572,37 @@ export function NodeGrid() {
         </div>
       )}
       {isList ? (
-        <Suspense fallback={<NodeCardSkeleton />}>
-          <NodeListView uuids={orderedUuids} contentRevision={contentRevision} />
-        </Suspense>
+        <>
+          <Suspense fallback={<NodeCardSkeleton />}>
+            <NodeListView
+              uuids={renderStage >= 4 ? orderedUuids : orderedUuids.slice(0, firstScreenCardCount)}
+              contentRevision={contentRevision}
+            />
+          </Suspense>
+          {renderStage < 4 && orderedUuids.length > firstScreenCardCount && (
+            <div
+              className="home-stage-card-placeholder"
+              style={{ minHeight: (orderedUuids.length - firstScreenCardCount) * 56 }}
+              aria-hidden
+            />
+          )}
+        </>
       ) : (
         <TodayTrafficTotalsScope
           uuids={trafficUuids}
           enabled={themeSettings.isReady && themeSettings.showBillingBlock}
         >
           <div ref={gridRef} className={gridWrapClassName} style={gridStyle}>
-            {cards}
+            {renderStage >= 4 ? cards : cards?.slice(0, firstScreenCardCount)}
+            {renderStage < 4 &&
+              orderedUuids.slice(firstScreenCardCount).map((uuid) => (
+                <div
+                  key={`stage-placeholder-${uuid}`}
+                  className="min-w-0 home-stage-card-placeholder"
+                  style={{ minHeight: mode === "mini" ? 240 : mode === "compact" ? 340 : 420 }}
+                  aria-hidden
+                />
+              ))}
           </div>
         </TodayTrafficTotalsScope>
       )}
