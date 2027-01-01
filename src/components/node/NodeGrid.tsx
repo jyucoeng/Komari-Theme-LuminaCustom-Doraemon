@@ -73,7 +73,6 @@ import {
 } from "@/hooks/useTodayTrafficStats";
 import { useVersion } from "@/hooks/useVersion";
 import { HomeSortControl } from "./HomeSortControl";
-import { WorldMapCard } from "./WorldMapCard";
 import { NodeDataToolbar } from "./NodeDataToolbar";
 import { NodeCardSkeleton } from "./NodeCardSkeleton";
 import { resolveOverviewValueColor, type NodeViewMode } from "@/utils/themeSettings";
@@ -90,6 +89,11 @@ const MiniNodeCard = lazy(() =>
 const NodeListView = lazy(() =>
   import("./NodeListView").then((module) => ({ default: module.NodeListView })),
 );
+// v1.0.76 性能：世界地图轮廓数据约 611KB 源码，原先全在主包里阻塞首屏
+// 下载与解析；拆成独立 chunk，地图阶段（阶段3）才需要，首屏不等它。
+const loadWorldMapCard = () =>
+  import("./WorldMapCard").then((module) => ({ default: module.WorldMapCard }));
+const WorldMapCard = lazy(loadWorldMapCard);
 
 // 卡片视图网格密度；列表档由独立组件布局。
 const GRID_LAYOUT: Record<NodeViewMode, { className: string; minColumnWidth: number }> = {
@@ -358,6 +362,9 @@ function useHomeRenderStage(ready: boolean, hasOverview: boolean, hasWorldMap: b
     };
     afterPaint(() => {
       setStage(2);
+      // v1.0.76：节点第一屏上屏时预取地图 chunk，下载与渲染并行，
+      // 到阶段3时多半已就绪，不再等一轮网络。
+      if (hasWorldMap) void loadWorldMapCard();
       afterPaint(() => {
         if (hasWorldMap) setStage(3);
         afterPaint(() => {
@@ -824,7 +831,15 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
           ))}
         </div>
         {showWorldMap && (renderStage >= 3 ? (
-          <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterKey={groupFilterKey} />
+          // v1.0.76：地图 chunk 下载期间继续显示等高占位，不跳动。
+          <Suspense fallback={(
+            <article className="overview-card world-map-card home-stage-map-placeholder" aria-hidden>
+              <div className="home-stage-map-placeholder-head" />
+              <div className="world-map-svg home-stage-map-placeholder-body" />
+            </article>
+          )}>
+            <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterKey={groupFilterKey} />
+          </Suspense>
         ) : (
           // v1.0.75：地图在节点卡第一屏之后上屏，占位与地图卡同格同宽高比。
           <article className="overview-card world-map-card home-stage-map-placeholder" aria-hidden>
