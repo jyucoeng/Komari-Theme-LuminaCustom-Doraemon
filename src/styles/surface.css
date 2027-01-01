@@ -2395,14 +2395,3 @@ body::after {
   }
 }
 
-/* Doraemon 定制 v1.0.84：快速滚动防消失——滚动中关节点卡 backdrop
-   合成并加深底色，停稳恢复。玻璃半透明底在合成掉帧时整块近乎透明，
-   看起来像节点块消失；实底保证滚动中块始终可见。 */
-:root.is-scrolling .server-card,
-:root.is-scrolling .compact-node-card,
-:root.is-scrolling .mini-node-card,
-:root.is-scrolling .overview-card {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-}
