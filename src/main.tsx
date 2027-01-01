@@ -48,4 +48,24 @@ async function bootstrap() {
   loadThemeFonts();
 }
 
+// Doraemon 定制 v1.0.84：快速滚动时 33 张玻璃卡 backdrop 合成跟不上，
+// 节点块会整块消失。滚动中给 html 加 is-scrolling，CSS 临时关卡片
+// backdrop 并加深底色（块始终在），停稳 150ms 后恢复玻璃。
+function bindScrollGlassGuard() {
+  let timer: number | null = null;
+  window.addEventListener(
+    "scroll",
+    () => {
+      document.documentElement.classList.add("is-scrolling");
+      if (timer != null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = null;
+        document.documentElement.classList.remove("is-scrolling");
+      }, 150);
+    },
+    { passive: true, capture: true },
+  );
+}
+bindScrollGlassGuard();
+
 void bootstrap();
