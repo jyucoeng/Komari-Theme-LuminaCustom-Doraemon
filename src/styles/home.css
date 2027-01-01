@@ -2034,3 +2034,10 @@
   /* v1.0.32 第八轮：手机命中圈 r20（桌面 8.5）；v1.0.33 第九轮改
      JSX r 属性——CSS r 几何属性 Safari 不支持，iOS 上一直没生效。 */
 }
+
+/* Doraemon 定制 v1.0.74：分阶段上屏占位。地图占位与地图卡同格，
+   标题行+1000/395 宽高比与真地图一致；节点区占位撑住一屏高度，
+   两者都防阶段推进时布局跳动，视觉保持现有卡面不加新装饰。 */
+.home-stage-map-placeholder-head { height: 18px; flex: none; }
+.home-stage-map-placeholder-body { visibility: hidden; }
+.home-stage-nodes-placeholder { min-height: 70vh; }

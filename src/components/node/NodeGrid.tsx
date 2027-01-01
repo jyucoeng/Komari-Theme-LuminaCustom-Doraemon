@@ -322,6 +322,52 @@ function HomeBrand({ siteName }: { siteName: string }) {
   );
 }
 
+// Doraemon 定制 v1.0.74：首页首次挂载分阶段上屏——阶段1概览九卡先 paint，
+// 阶段2下方搜索栏+节点卡区，阶段3右侧世界地图最后（用户指定 1→3→2）。
+// 每步双 requestAnimationFrame：等浏览器把上一阶段真正画出来再推进，
+// 不是同帧条件渲染。只在数据就绪后跑一次，筛选/视图切换/实时更新不重演；
+// 无地图时阶段2即终点。概览关闭时直接显示节点区。
+type HomeRenderStage = 1 | 2 | 3;
+function useHomeRenderStage(ready: boolean, hasOverview: boolean, hasWorldMap: boolean): HomeRenderStage {
+  const [stage, setStage] = useState<HomeRenderStage>(1);
+  const startedRef = useRef(false);
+  const doneRef = useRef(false);
+  useEffect(() => {
+    if (!ready || startedRef.current) return;
+    startedRef.current = true;
+    if (!hasOverview) {
+      doneRef.current = true;
+      setStage(2);
+      return;
+    }
+    const frames: number[] = [];
+    const afterPaint = (fn: () => void) => {
+      frames.push(requestAnimationFrame(() => {
+        frames.push(requestAnimationFrame(fn));
+      }));
+    };
+    afterPaint(() => {
+      setStage(2);
+      if (!hasWorldMap) {
+        doneRef.current = true;
+        return;
+      }
+      afterPaint(() => {
+        doneRef.current = true;
+        setStage(3);
+      });
+    });
+    return () => {
+      frames.forEach((id) => cancelAnimationFrame(id));
+      // StrictMode 开发双挂载时允许重跑，正式完成过则不再分阶段。
+      if (!doneRef.current) startedRef.current = false;
+    };
+    // 只认首次就绪那一刻的概览/地图开关，后续设置变化不重演分阶段。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  return stage;
+}
+
 /** 总览卡独立订 live：父级 NodeGrid 在 default 排序时不必每 2s 跟着网速抖动重渲染。 */
 function HomeOverviewLive({
   dense,
@@ -332,6 +378,7 @@ function HomeOverviewLive({
   selectedRegion,
   onSelectRegion,
   groupFilterKey,
+  renderStage,
 }: {
   dense: boolean;
   onWarmTraffic: () => void;
@@ -343,6 +390,8 @@ function HomeOverviewLive({
   // v1.0.31 第六轮：透传给地图，分组筛选时双击缩放不误重置分组。
   // v1.0.36 第十轮：传分组名，待定筛选期间切到另一分组也能取消。
   groupFilterKey: string;
+  // v1.0.74 分阶段上屏：地图阶段3才挂载，此前等高占位。
+  renderStage: HomeRenderStage;
 }) {
   const nodes = useHomeNodeSummaries(true);
   const visibleNodes = useMemo(
@@ -443,6 +492,7 @@ function HomeOverviewLive({
       selectedRegion={selectedRegion}
       onSelectRegion={onSelectRegion}
       groupFilterKey={groupFilterKey}
+      renderStage={renderStage}
     />
   );
 }
@@ -488,6 +538,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
   selectedRegion,
   onSelectRegion,
   groupFilterKey,
+  renderStage,
 }: {
   overview: HomeOverview;
   dense: boolean;
@@ -497,6 +548,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
   selectedRegion: string;
   onSelectRegion: (code: string) => void;
   groupFilterKey: string;
+  renderStage: HomeRenderStage;
 }) {
   // Doraemon 定制：总览九卡每卡显隐、顺序一个排序框、数值一个共用颜色（主题设置「首页」）。
   const { overviewCards, overviewValueColor: overviewColorSetting, overviewOnlineValueColor: overviewOnlineValueColorSetting, showWorldMap } = useThemeSettings();
@@ -762,7 +814,15 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
             </div>
           ))}
         </div>
-        {showWorldMap && <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterKey={groupFilterKey} />}
+        {showWorldMap && (renderStage >= 3 ? (
+          <WorldMapCard nodes={nodes} selectedRegion={selectedRegion} onSelectRegion={onSelectRegion} groupFilterKey={groupFilterKey} />
+        ) : (
+          // v1.0.74：地图最后上屏，占位与地图卡同格同宽高比，防布局跳动。
+          <article className="overview-card world-map-card home-stage-map-placeholder" aria-hidden>
+            <div className="home-stage-map-placeholder-head" />
+            <div className="world-map-svg home-stage-map-placeholder-body" />
+          </article>
+        ))}
       </section>
       {/* Doraemon 定制：顶部四卡下方的汇总条隐藏（原自定义 Body CSS 隐藏段），
           四卡保留不动。 */}
@@ -773,7 +833,7 @@ const HomeOverviewCards = memo(function HomeOverviewCards({
   // 显示文本（2 位小数格式化后）不变时整区跳过重渲染；地图自带 memo。
   // hover TOP3 用最近一次渲染的 nodes，带宽显示值变了就会重渲染刷新。
   const a = prev.overview, b = next.overview;
-  return prev.dense === next.dense &&
+  return prev.dense === next.dense && prev.renderStage === next.renderStage &&
     prev.selectedRegion === next.selectedRegion &&
     prev.groupFilterKey === next.groupFilterKey &&
     prev.onSelectRegion === next.onSelectRegion &&
@@ -1167,6 +1227,12 @@ export function NodeGrid() {
     return map;
   }, [visibleMeta]);
   const showHomeOverview = themeSettings.isReady && themeSettings.showHomeOverview;
+  // v1.0.74 分阶段上屏：1概览九卡 → 2节点区 → 3世界地图，仅首次挂载。
+  const renderStage = useHomeRenderStage(
+    themeSettings.isReady && storeHydrated,
+    showHomeOverview,
+    showHomeOverview && themeSettings.showWorldMap,
+  );
   const hasNodes = visibleMeta.length > 0;
 
   useEffect(() => {
@@ -1406,6 +1472,7 @@ export function NodeGrid() {
           selectedRegion={selectedRegion}
           onSelectRegion={handleMapSelectRegion}
           groupFilterKey={selectedGroup}
+          renderStage={renderStage}
         />
       )}
     </>
@@ -1429,6 +1496,11 @@ export function NodeGrid() {
     // 卡片从 context 读各自的判定结果，避免每张卡再算一遍（见 useNodeAttention）。
     <AttentionProvider value={attentionByUuid}>
       {homeHeader}
+      {renderStage < 2 ? (
+        // v1.0.74：节点区阶段2上屏，此前等高占位防滚动位置跳动。
+        <div className="home-stage-nodes-placeholder" aria-hidden />
+      ) : (
+      <>
       {(showGroupTabs || showHomeSort) && (
         // 分组标签落首列、排序钉在末列右侧；窄屏时两者保持在同一控件栏内。
         <div className={controlsWrapClassName} style={controlsStyle}>
@@ -1491,6 +1563,8 @@ export function NodeGrid() {
             {cards}
           </div>
         </TodayTrafficTotalsScope>
+      )}
+      </>
       )}
       <BackToTopButton />
     </AttentionProvider>
