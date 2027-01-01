@@ -442,6 +442,10 @@ function savePingCache(state: PingOverviewStoreState) {
 let pingOverviewState: PingOverviewStoreState = loadPingCache();
 let scheduledVisibleUuids: string[] = [];
 let scheduledPingTaskIds: number[] = [];
+// Doraemon 定制 v1.0.78：屏幕顺序（展示排序）与一屏张数，只决定条的
+// 提交顺序，不参与 selectionKey，排序/筛选变化不因此重拉数据。
+let scheduledScreenOrder: string[] = [];
+let scheduledScreenChunkSize = 8;
 let scheduledSelectionKey = "";
 let currentTaskIdsByClient = new Map<string, number[]>();
 let pingRefreshInFlight = false;
@@ -535,6 +539,83 @@ function commitPingOverview(
   }
 }
 
+// Doraemon 定制 v1.0.78：按屏幕顺序分屏切分 uuid（第一屏→第二屏→
+// 第三屏），不在展示顺序里的（如筛选外节点）排最后。实测子集查询与
+// 全量耗时相同（固定开销主导），拆请求只增服务端负担，故保持单次
+// 合并查询，改为分帧提交：可见条先填、其余依次补，分散同帧重渲染。
+export function chunkUuidsByScreenOrder(
+  screenOrder: string[],
+  allUuids: string[],
+  chunkSize: number,
+): string[][] {
+  const size = Math.max(1, Math.floor(chunkSize) || 1);
+  const all = new Set(allUuids);
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  for (const uuid of screenOrder) {
+    if (all.has(uuid) && !seen.has(uuid)) {
+      seen.add(uuid);
+      ordered.push(uuid);
+    }
+  }
+  for (const uuid of allUuids) {
+    if (!seen.has(uuid)) ordered.push(uuid);
+  }
+  const chunks: string[][] = [];
+  for (let index = 0; index < ordered.length; index += size) {
+    chunks.push(ordered.slice(index, index + size));
+  }
+  return chunks;
+}
+
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => resolve());
+    } else {
+      setTimeout(resolve, 0);
+    }
+  });
+}
+
+// 分屏提交一屏的条：只合并本屏 uuid，其余保持上一轮/缓存先填的值，
+// 不空白等待；最后一屏提交后才写 sessionStorage 缓存。
+function commitPingOverviewChunk(
+  assignmentKey: string,
+  intervalMs: number,
+  items: Map<string, PingOverviewItem[]>,
+  taskIdsByClient: Map<string, number[]>,
+  chunkUuids: string[],
+  isLastChunk: boolean,
+) {
+  currentTaskIdsByClient = taskIdsByClient;
+  const nextItems = new Map(pingOverviewState.items);
+  const touched: string[] = [];
+  for (const uuid of chunkUuids) {
+    const next = items.get(uuid);
+    if (!next) continue;
+    if (equalPingItems(nextItems.get(uuid), next)) continue;
+    nextItems.set(uuid, next);
+    touched.push(uuid);
+  }
+  // 选择集外的旧条目在最后一屏统一清掉，避免分屏中途误删未填的屏。
+  if (isLastChunk) {
+    for (const key of Array.from(nextItems.keys())) {
+      if (!items.has(key)) {
+        nextItems.delete(key);
+        touched.push(key);
+      }
+    }
+  }
+  pingOverviewState = { assignmentKey, intervalMs, items: nextItems };
+  if (isLastChunk && nextItems.size > 0) savePingCache(pingOverviewState);
+  for (const key of touched) {
+    const listeners = pingListeners.get(key);
+    if (!listeners) continue;
+    for (const listener of listeners) listener();
+  }
+}
+
 async function refreshPingOverview() {
   if (pingRefreshInFlight) return;
 
@@ -561,13 +642,26 @@ async function refreshPingOverview() {
       pingOverviewState,
     );
     if (isCurrent()) {
-      commitPingOverview(
-        next.assignmentKey,
-        next.intervalMs,
-        next.items,
-        next.taskIdsByClient,
+      // Doraemon 定制 v1.0.78：按屏幕顺序分屏提交，第一屏先填，第二、
+      // 第三屏在后台逐帧提前补齐，不等滚动，滚下去时已经填好。
+      const chunks = chunkUuidsByScreenOrder(
+        scheduledScreenOrder,
+        Array.from(next.items.keys()),
+        scheduledScreenChunkSize,
       );
-      schedulePingRefresh(next.intervalMs);
+      for (let index = 0; index < chunks.length; index += 1) {
+        if (!isCurrent()) return;
+        commitPingOverviewChunk(
+          next.assignmentKey,
+          next.intervalMs,
+          next.items,
+          next.taskIdsByClient,
+          chunks[index],
+          index === chunks.length - 1,
+        );
+        if (index < chunks.length - 1) await nextFrame();
+      }
+      if (isCurrent()) schedulePingRefresh(next.intervalMs);
     }
   } catch {
     if (isCurrent()) {
@@ -643,7 +737,10 @@ function getPingSnapshot(uuid: string) {
   return pingOverviewState.items.get(uuid) ?? EMPTY_PING_LIST;
 }
 
-export function useHomepagePingOverview() {
+export function useHomepagePingOverview(
+  screenOrder: string[] = [],
+  screenChunkSize = 8,
+) {
   const { data: me } = useAuth();
   const visibleUuids = useVisibleNodeUuids(me?.logged_in === true);
   const allMeta = useAllNodeMeta();
@@ -670,6 +767,13 @@ export function useHomepagePingOverview() {
       .then(({ getPublicPingTasks }) => getPublicPingTasks())
       .catch(() => undefined);
   }, []);
+
+  // Doraemon 定制 v1.0.78：同步屏幕顺序供分屏提交用；只更新顺序，
+  // 不触发重拉，排序/筛选后下一轮按新顺序填。
+  useEffect(() => {
+    scheduledScreenOrder = screenOrder;
+    scheduledScreenChunkSize = Math.max(1, screenChunkSize);
+  }, [screenOrder, screenChunkSize]);
 
   useEffect(() => {
     if (!themeSettings.isReady) return;

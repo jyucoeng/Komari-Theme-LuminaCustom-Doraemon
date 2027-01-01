@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPingBuckets,
   buildPingOverviewItems,
+  chunkUuidsByScreenOrder,
 } from "@/hooks/usePingOverview";
 
 const MINUTE_MS = 60_000;
@@ -100,5 +101,23 @@ describe("homepage ping metric interval adaptation", () => {
 
     expect(buckets).toHaveLength(18);
     expect(buckets.filter((bucket) => bucket.total > 0)).toHaveLength(1);
+  });
+});
+
+describe("chunkUuidsByScreenOrder", () => {
+  it("fills first screen, then second, then third in display order", () => {
+    const order = ["a", "b", "c", "d", "e", "f", "g"];
+    expect(chunkUuidsByScreenOrder(order, [...order].reverse(), 3)).toEqual([
+      ["a", "b", "c"],
+      ["d", "e", "f"],
+      ["g"],
+    ]);
+  });
+
+  it("appends uuids outside display order last and dedupes", () => {
+    expect(chunkUuidsByScreenOrder(["b", "b", "x"], ["a", "b", "c"], 2)).toEqual([
+      ["b", "a"],
+      ["c"],
+    ]);
   });
 });
